@@ -1,0 +1,40 @@
+// Desktop layout choices per section of /home (768px and up). Phones always keep their own approved layouts.
+// Unset = the layout that ships today.
+
+export type LayoutChoices = {
+  hero?: "split" | "video";
+  /** Which hero /home shows. Unset = option A. */
+  heroOption?: "b" | "c" | "d";
+  packs?: "table" | "carousel";
+  faq?: "single";
+  journey?: "light";
+};
+
+export const DEFAULT_LAYOUT: LayoutChoices = {};
+
+export const LAYOUT_OPTIONS = {
+  hero: { label: "Hero", options: [["split", "Split"], ["video", "Full video"]], auto: "Centred" },
+  heroOption: { label: "Hero option", options: [["b", "B · Pick your path"], ["c", "C · Founder-led"], ["d", "D · Calculator first"]], auto: "A · Apple with a price tag" },
+  packs: { label: "Starter Packs", options: [["table", "Table"], ["carousel", "Carousel"]], auto: "Cards" },
+  faq: { label: "FAQ", options: [["single", "One column"]], auto: "Two columns" },
+  journey: { label: "Journey card", options: [["light", "Light"]], auto: "Dark" },
+} as const;
+
+const ALLOWED: Record<keyof LayoutChoices, readonly string[]> = {
+  hero: ["split", "video"],
+  heroOption: ["b", "c", "d"],
+  packs: ["table", "carousel"],
+  faq: ["single"],
+  journey: ["light"],
+};
+
+export function normalizeLayout(input: unknown): LayoutChoices {
+  const out: Record<string, string> = {};
+  if (input && typeof input === "object") {
+    (Object.keys(ALLOWED) as (keyof LayoutChoices)[]).forEach((k) => {
+      const v = (input as Record<string, unknown>)[k];
+      if (typeof v === "string" && ALLOWED[k].includes(v)) out[k] = v;
+    });
+  }
+  return out as LayoutChoices;
+}

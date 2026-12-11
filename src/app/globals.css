@@ -1,0 +1,342 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--fd-font-body);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--fd-font-heading);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* ---------- For Dents design tokens ----------
+  Every --fd-* variable below is a "tweak". The Dev Tools panel overrides
+  them on <html> at runtime; components only use the derived utilities
+  (bg-brand, rounded-card, shadow-card, py-section, max-w-page ...), so a
+  single change restyles all three variants. Defaults = the approved look.
+*/
+:root {
+  /* Colors: five bases, every other shade is mixed from them */
+  --fd-brand: #0F5E63;
+  --fd-glow: #2DD4BF;
+  --fd-ink: #0B1114;
+  --fd-mist: #F5F6F7;
+  --fd-night: #0B1114;
+  --fd-line-strength: 18%;
+
+  /* Shape */
+  --fd-radius: 1;                 /* multiplier for every corner */
+  --fd-radius-btn: 9999px;        /* buttons that are pills by default */
+  --fd-radius-control: calc(12px * var(--fd-radius));
+  --fd-border-w: 1px;             /* card border width */
+
+  /* Depth */
+  --fd-shadow: 0 0 #0000;         /* card shadow (none by default) */
+  --fd-lift: 0px;                 /* card hover lift */
+
+  /* Type */
+  --fd-font-body: var(--font-geist);
+  --fd-font-heading: var(--fd-font-body);
+  --fd-heading-weight: 600;
+  --fd-heading-tracking: -0.03em;
+
+  /* Layout */
+  --fd-density: 1;                /* section spacing multiplier */
+  --fd-container: 1200px;
+  --fd-space: 1;                  /* every padding / gap / size */
+
+  /* Type scale */
+  --fd-heading-scale: 1;
+  --fd-body-scale: 1;
+  --fd-leading: 1.625;
+  --fd-w-medium: 500;
+  --fd-w-semibold: 600;
+
+  /* Surface (page + card background) */
+  --fd-surface: #FFFFFF;
+}
+
+@theme inline {
+  --color-ink: var(--fd-ink);
+  --color-ink-2: var(--fd-ink-2, color-mix(in oklab, var(--fd-ink) 72%, white));
+  --color-ink-3: var(--fd-ink-3, color-mix(in oklab, var(--fd-ink) 55%, white));
+  --color-mist: var(--fd-mist);
+  --color-line: var(--fd-line, color-mix(in oklab, var(--fd-ink) var(--fd-line-strength), var(--fd-mist)));
+  --color-brand: var(--fd-brand);
+  --color-brand-hover: var(--fd-brand-hover, color-mix(in oklab, var(--fd-brand) 80%, black));
+  --color-brand-tint: var(--fd-brand-tint, color-mix(in oklab, var(--fd-brand) 10%, white));
+  --color-glow: var(--fd-glow);
+  --color-night: var(--fd-night);
+  --color-night-2: var(--fd-night-2, color-mix(in oklab, var(--fd-night) 94%, white));
+  --color-night-line: var(--fd-night-line, color-mix(in oklab, var(--fd-night) 86%, white));
+  --color-surface: var(--fd-surface);
+
+  /* Tailwind scales, multiplied by tweak values */
+  --spacing: calc(0.25rem * var(--fd-space));
+  --text-xs: calc(0.75rem * var(--fd-body-scale));
+  --text-sm: calc(0.875rem * var(--fd-body-scale));
+  --text-base: calc(1rem * var(--fd-body-scale));
+  --text-lg: calc(1.125rem * var(--fd-body-scale));
+  --text-xl: calc(1.25rem * var(--fd-body-scale));
+  --text-2xl: calc(1.5rem * var(--fd-heading-scale));
+  --text-3xl: calc(1.875rem * var(--fd-heading-scale));
+  --text-4xl: calc(2.25rem * var(--fd-heading-scale));
+  --text-5xl: calc(3rem * var(--fd-heading-scale));
+  --text-6xl: calc(3.75rem * var(--fd-heading-scale));
+  --text-7xl: calc(4.5rem * var(--fd-heading-scale));
+  --leading-relaxed: var(--fd-leading);
+  --font-weight-medium: var(--fd-w-medium);
+  --font-weight-semibold: var(--fd-w-semibold);
+
+  /* Motion system (lib/motion.ts): CSS transitions use the same curves */
+  --ease-out: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --default-transition-duration: 250ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-serif: var(--font-newsreader);
+
+  --radius-card-sm: calc(var(--fd-r-card-sm, 16px) * var(--fd-radius));
+  --radius-card: calc(var(--fd-r-card, 22px) * var(--fd-radius));
+  --radius-panel: calc(var(--fd-r-panel, 28px) * var(--fd-radius));
+  --radius-control: var(--fd-radius-control);
+  --radius-btn: var(--fd-radius-btn);
+
+  --shadow-card: var(--fd-shadow);
+
+  --spacing-section: calc(7rem * var(--fd-density));
+  --spacing-section-sm: calc(6rem * var(--fd-density));
+
+  --container-page: var(--fd-container);
+}
+
+:root {
+  --foreground: var(--fd-ink);
+  --primary: var(--fd-brand);
+  --primary-foreground: #ffffff;
+  --muted-foreground: color-mix(in oklab, var(--fd-ink) 72%, white);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--fd-glow);
+  --radius: 0.75rem;
+}
+
+html { scroll-behavior: smooth; }
+::selection { background: var(--fd-glow); color: var(--fd-ink); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.placeholder-grid {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+html[data-fd-ph="plain"] .placeholder-grid { background-image: none; }
+html[data-fd-ph="lines"] .placeholder-grid {
+  background-image: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 12px);
+  background-size: auto;
+}
+html[data-fd-ph="grid"] .placeholder-grid {
+  background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---------- Tweak hooks (unlayered on purpose, so they beat utilities) ---------- */
+.fd-card {
+  border-width: var(--fd-border-w);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+/* Card hover lift: only for visitors with a real hover (mouse) and no reduced-motion setting. It moves with a transform, so nothing re-lays out. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-fd-reduced]) .fd-card:hover { transform: translateY(calc(var(--fd-lift) * -1)); }
+}
+
+/* Press feedback on primary buttons: a quick 98% squeeze (transform only; off for reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-fd-reduced]) :is(a, button):is([class*="bg-brand"], [class*="bg-glow"], [class*="bg-ink"])[class*="rounded-"]:not(:disabled):not([data-fd-devtools] *) {
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms, color 200ms, border-color 200ms;
+  }
+  html:not([data-fd-reduced]) :is(a, button):is([class*="bg-brand"], [class*="bg-glow"], [class*="bg-ink"])[class*="rounded-"]:not(:disabled):not([data-fd-devtools] *):active {
+    transform: scale(0.98);
+  }
+}
+
+:is(h1, h2, h3, h4) { font-family: var(--fd-font-heading); }
+html[data-fd-weight] :is(h1, h2, h3, h4) { font-weight: var(--fd-heading-weight); }
+html[data-fd-tracking] :is(h1, h2, h3, h4) { letter-spacing: var(--fd-heading-tracking); }
+
+html[data-fd-btn-upper] .rounded-btn { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92em; }
+html[data-fd-btn-weight] .rounded-btn { font-weight: var(--fd-btn-weight); }
+html[data-fd-eyebrow="plain"] .fd-eyebrow { text-transform: none; letter-spacing: 0; }
+
+/* Dev Tools panel keeps its own fixed scale, whatever the tweaks say */
+.fd-devtools {
+  --fd-space: 1; --fd-heading-scale: 1; --fd-body-scale: 1; --fd-leading: 1.625;
+  --fd-w-medium: 500; --fd-w-semibold: 600; --fd-surface: #FFFFFF;
+}
+
+html[data-fd-motion="off"] *,
+html[data-fd-motion="off"] *::before,
+html[data-fd-motion="off"] *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-fd-outlines] body * { outline: 1px solid rgb(255 0 92 / 0.28); outline-offset: -1px; }
+
+/* Dev Tools pick mode */
+html[data-fd-picking] body *:not([data-fd-devtools], [data-fd-devtools] *) { cursor: crosshair !important; }
+
+/* Phase path: a node switches from resting to lit when the tooth marker arrives. */
+@keyframes fd-node-light {
+  from {
+    background-color: var(--node-off-bg, var(--fd-surface));
+    border-color: var(--node-off-border, var(--color-line));
+    color: var(--node-off-fg, var(--fd-brand));
+    box-shadow: none;
+  }
+}
+.fd-node-light {
+  animation-name: fd-node-light;
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
+}
+
+/* ---------- Journey card, light tone (Dev Tools > Layout). The default card is dark; these flip its white-on-dark colours. ---------- */
+[data-fd-journey-card][data-tone="light"] {
+  background-color: var(--fd-surface) !important;
+  color: var(--fd-ink) !important;
+  box-shadow: 0 0 0 1px var(--color-line), 0 40px 100px -50px rgb(11 17 20 / 0.25) !important;
+}
+[data-tone="light"] [class*="text-white"] { color: var(--fd-ink); }
+[data-tone="light"] [class*="text-white/"] { color: var(--color-ink-2); }
+[data-tone="light"] [class*="bg-white/"] { background-color: color-mix(in oklab, var(--fd-ink) 5%, transparent); }
+[data-tone="light"] [class*="ring-white/"] { --tw-ring-color: color-mix(in oklab, var(--fd-ink) 12%, transparent); }
+[data-tone="light"] [class*="border-white/"] { border-color: var(--color-line); }
+[data-tone="light"] [class*="text-glow"] { color: var(--fd-brand); }
+[data-tone="light"] a[class*="bg-glow"] { background-color: var(--fd-brand); color: #fff; }
+[data-tone="light"] a[class*="bg-glow"]:hover { background-color: var(--color-brand-hover); }
+[data-fd-journey-card][data-tone="light"] > div[aria-hidden] { opacity: 0.3; }
+
+/* Range sliders: a hit area of at least 24px on desktop and 44px on phones (WCAG 2.2 target size). The track and thumb look the same;
+   callers cancel the extra height with negative margins so the layout does not move. Dev Tools keeps its own sliders. */
+input[type="range"]:not(.fd-devtools input) { min-height: 24px; }
+@media (max-width: 767.98px) { input[type="range"]:not(.fd-devtools input) { min-height: 44px; } }

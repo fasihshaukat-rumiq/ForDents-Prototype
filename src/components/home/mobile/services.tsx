@@ -1,0 +1,76 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+import { SERVICES } from "@/lib/data";
+import { AddToPlanButton } from "@/components/plan/plan-controls";
+import { HighlightVisual } from "@/components/variants/highlight-visuals";
+import { PhoneHead, useSnap } from "./ui";
+
+/**
+ * "Get the highlights" on phones: the seven phases as a snap row with the next card peeking, "2 / 7" as the
+ * position marker (seven dots are too many) and no autoplay, so reading is never interrupted.
+ */
+export function PhoneServices() {
+  const n = SERVICES.length;
+  const { ref, index, onScroll, go } = useSnap(n);
+  return (
+    <section className="bg-mist py-14">
+      <div className="px-5">
+        <PhoneHead title="Get the highlights." sub="Seven phases, one team. Swipe through them." />
+      </div>
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Services by phase"
+        className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {SERVICES.map((s, i) => (
+          <article
+            key={s.id}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${n}: ${s.phase}`}
+            className="relative flex w-[84%] shrink-0 snap-center flex-col overflow-hidden rounded-panel bg-night text-white"
+          >
+            <div
+              aria-hidden
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(60% 70% at 78% 100%, color-mix(in oklab, var(--fd-brand) 55%, transparent), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
+              }}
+            />
+            <div className="relative flex flex-1 flex-col p-5">
+              <p className="text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
+                Phase {s.n} · {s.group}
+              </p>
+              <p className="mt-3 text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug">
+                {s.headline}. <span className="text-white/55">{s.desc}</span>
+              </p>
+              <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-white/50">{s.note}</p>
+              <div className="mt-auto pt-5">
+                <AddToPlanButton id={s.id} tone="appleDark" pill label="Add to plan" shortLabel="In your plan" className="h-12" />
+              </div>
+            </div>
+            {/* illustration bleeds off the bottom, like the desktop card */}
+            <div className="relative mx-4 -mb-4 h-[190px] shrink-0">
+              <HighlightVisual id={s.id} />
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="flex items-center justify-center gap-1 pt-1">
+        <button onClick={() => go(Math.max(0, index - 1))} disabled={index === 0} aria-label="Previous phase" className="grid size-11 place-items-center text-xl disabled:opacity-30">
+          ‹
+        </button>
+        <p aria-live="polite" className={cn("min-w-14 text-center text-[length:calc(15px*var(--fd-body-scale))] font-medium tabular-nums text-ink-2")}>
+          <span className="text-ink">{index + 1}</span> / {n}
+        </p>
+        <button onClick={() => go(Math.min(n - 1, index + 1))} disabled={index === n - 1} aria-label="Next phase" className="grid size-11 place-items-center text-xl disabled:opacity-30">
+          ›
+        </button>
+      </div>
+    </section>
+  );
+}

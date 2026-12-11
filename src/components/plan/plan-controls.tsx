@@ -1,0 +1,119 @@
+"use client";
+
+import { Check, ClipboardList, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { usePlan } from "./plan-provider";
+import { flyToPlan } from "@/components/motion/dental-motion";
+
+type Tone = "brand" | "outline" | "dark" | "light" | "glass" | "apple" | "appleDark";
+
+const toneOff: Record<Tone, string> = {
+  brand: "bg-brand text-white hover:bg-brand-hover",
+  outline: "border border-ink/80 text-ink hover:bg-ink hover:text-white",
+  dark: "bg-ink text-white hover:bg-ink/85",
+  light: "bg-surface text-ink hover:bg-white/90",
+  glass: "bg-white/10 text-white border border-white/15 hover:bg-white/20",
+  apple: "border border-brand text-brand hover:bg-brand hover:text-white",
+  appleDark: "border border-glow text-glow hover:bg-glow hover:text-ink",
+};
+
+const toneOn: Record<Tone, string> = {
+  brand: "bg-brand-tint text-brand border border-brand/30",
+  outline: "bg-brand-tint text-brand border border-brand/30",
+  dark: "bg-brand-tint text-brand border border-brand/30",
+  light: "bg-glow/15 text-glow border border-glow/40",
+  glass: "bg-glow/15 text-glow border border-glow/40",
+  apple: "bg-brand-tint text-brand border border-brand/30",
+  appleDark: "bg-glow/15 text-glow border border-glow/40",
+};
+
+export function AddToPlanButton({
+  id,
+  tone = "brand",
+  label = "Add to My Practice Plan",
+  shortLabel = "Added to plan",
+  className,
+  pill,
+}: {
+  id: string;
+  tone?: Tone;
+  label?: string;
+  shortLabel?: string;
+  className?: string;
+  pill?: boolean;
+}) {
+  const plan = usePlan();
+  const on = plan.has(id);
+  return (
+    <button
+      onClick={(e) => {
+        if (!on) flyToPlan(e.currentTarget);
+        plan.toggle(id);
+      }}
+      aria-pressed={on}
+      className={cn(
+        "group inline-flex h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-all duration-200 active:scale-[0.98]",
+        pill ? "rounded-btn" : "rounded-control",
+        on ? toneOn[tone] : toneOff[tone],
+        className,
+      )}
+    >
+      {on ? (
+        <Check key="on" className="size-4 animate-in zoom-in-50 duration-200" />
+      ) : (
+        <Plus key="off" className="size-4 transition-transform group-hover:rotate-90" />
+      )}
+      <span>{on ? shortLabel : label}</span>
+    </button>
+  );
+}
+
+export function PlanButton({ dark, className }: { dark?: boolean; className?: string }) {
+  const plan = usePlan();
+  return (
+    <button
+      data-plan-target
+      onClick={() => plan.setOpen(true)}
+      className={cn(
+        "inline-flex h-11 items-center gap-2 rounded-btn border pl-4 pr-1.5 text-sm font-medium transition-colors",
+        dark ? "border-white/15 text-white hover:bg-white/10" : "border-line bg-surface text-ink hover:bg-mist",
+        className,
+      )}
+    >
+      <ClipboardList className="size-4" />
+      <span className="hidden sm:inline">My Plan</span>
+      <span
+        key={plan.items.length}
+        className={cn(
+          "grid h-8 min-w-8 place-items-center rounded-full px-2 text-xs font-semibold animate-in zoom-in-75 duration-300",
+          dark ? "bg-glow text-ink" : "bg-brand text-white",
+        )}
+      >
+        {plan.items.length}
+      </span>
+    </button>
+  );
+}
+
+export function PlanFab({ className }: { className?: string }) {
+  const plan = usePlan();
+  return (
+    <button
+      data-plan-target
+      onClick={() => plan.setOpen(true)}
+      className={cn(
+        "fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-3 rounded-btn bg-ink pl-5 pr-2 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white shadow-[0_16px_40px_rgba(11,17,20,0.28)] transition-transform hover:-translate-y-0.5",
+        className,
+      )}
+    >
+      <ClipboardList className="size-5" />
+      My Practice Plan
+      <span
+        key={plan.items.length}
+        className="grid size-10 place-items-center rounded-full bg-glow text-sm text-ink animate-in zoom-in-75 duration-300"
+      >
+        {plan.items.length}
+      </span>
+    </button>
+  );
+}

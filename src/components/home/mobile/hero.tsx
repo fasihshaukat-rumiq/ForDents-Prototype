@@ -1,0 +1,162 @@
+"use client";
+
+import * as React from "react";
+import { Pause, Play } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { MEDIA } from "@/lib/media";
+import { MediaPlaceholder, Reveal, Sample } from "@/components/site/shared";
+import { useFx } from "@/components/motion/dental-motion";
+import {
+  EstimatorCard,
+  FounderPhoto,
+  H1_TEXT,
+  PathChips,
+  PriceLine,
+  PrimaryButton,
+  ProofStrip,
+  QuoteCard,
+  SecondaryLink,
+  SUB_TEXT,
+  useHeroOption,
+  usePathCopy,
+} from "../shared/hero-parts";
+
+/**
+ * Phone hero, four options (see shared/hero-parts). Text first, one full-width primary, the secondary as a link, a
+ * one-line proof strip, then cropped media. The film only loads when the visitor taps play, inside a sheet with its
+ * own pause button, so the first screen costs no video data.
+ */
+export function PhoneHero() {
+  const option = useHeroOption();
+  const [open, setOpen] = React.useState(false);
+  const path = usePathCopy();
+  const film = (
+    <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-[24px] bg-[color-mix(in_oklab,var(--fd-brand)_55%,black)]">
+      <MediaPlaceholder label="Operatory photo" media="operatory" priority sizes="100vw" className="absolute inset-0 rounded-none bg-[color-mix(in_oklab,var(--fd-brand)_55%,black)]" />
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_50%,rgb(0_0_0/0.5),rgb(0_0_0/0.2))]" />
+      <div className="relative flex h-full flex-col items-center justify-center gap-2 px-6 text-white">
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Play founder film"
+          className="grid size-16 place-items-center rounded-full bg-white/15 backdrop-blur-md active:bg-white/25"
+        >
+          <Play className="ml-1 size-6 fill-white" />
+        </button>
+        <p className="text-[length:calc(15px*var(--fd-body-scale))] text-white/85">Dr. Sheru on why For Dents exists</p>
+        <p className="text-xs text-white/65">
+          Stand-in footage · founder film in production
+          <Sample dark />
+        </p>
+      </div>
+    </div>
+  );
+  const eyebrow = <p className="text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-brand">By Dents, For Dents</p>;
+  const h1 = "mt-2 text-[length:calc(34px*var(--fd-heading-scale))] font-semibold tracking-[-0.025em]";
+  const sub = "mt-3 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-ink-2";
+
+  if (option === "c") {
+    return (
+      <section className="overflow-hidden px-5 pb-6 pt-5">
+        <Reveal instant>
+          {eyebrow}
+          <h1 className={cn(h1, "text-[length:calc(28px*var(--fd-heading-scale))]", "leading-[1.06]")}>You trained to treat patients, not to manage six vendors.</h1>
+          <p className={sub}>For Dents is one dentist-led team for your lease, design, equipment, financing guidance and after-care.</p>
+          <PriceLine className="mt-4 text-[length:calc(16px*var(--fd-body-scale))]" />
+          <div className="mt-4 flex flex-col items-stretch gap-0.5">
+            <PrimaryButton href="#visit">Book a free planning call</PrimaryButton>
+            <SecondaryLink href="#packs" className="justify-center">See Starter Packs</SecondaryLink>
+          </div>
+          <ProofStrip className="mt-2" />
+        </Reveal>
+        <div className="mt-5">
+          <FounderPhoto className="aspect-[3/1] rounded-[22px]" />
+          <QuoteCard className="relative z-10 -mt-7 mx-3 p-4" />
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="overflow-hidden px-5 pb-6 pt-5 text-center">
+      <Reveal instant>
+        {eyebrow}
+        <h1 className={cn(h1, "leading-[1.06]")}>{H1_TEXT}</h1>
+        <p className={cn(sub, "mx-auto max-w-[340px]")}>{SUB_TEXT}</p>
+        {option === "b" && (
+          <div className="mt-4">
+            <PathChips />
+          </div>
+        )}
+        {option === "d" ? (
+          <div className="mt-5">
+            <EstimatorCard />
+          </div>
+        ) : (
+          <>
+            {option === "a" ? (
+              <PriceLine className="mt-4 text-[length:calc(16px*var(--fd-body-scale))]" />
+            ) : (
+              <p className="mt-4 text-[length:calc(16px*var(--fd-body-scale))] font-semibold tabular-nums">
+                {path.line}
+                {path.sample && <Sample />}
+              </p>
+            )}
+            <div className="mt-3 flex flex-col items-stretch gap-0.5">
+              <PrimaryButton href={option === "a" ? "#packs" : path.href}>{option === "a" ? "See Starter Packs & prices" : path.cta}</PrimaryButton>
+              <SecondaryLink href="#finance" className="justify-center">Estimate my monthly cost</SecondaryLink>
+            </div>
+          </>
+        )}
+        <ProofStrip className={option === "d" ? "mt-4" : "mt-2"} />
+      </Reveal>
+      {/* Option D replaces the media with the estimator, which keeps the first screen light. */}
+      {option !== "d" && film}
+      {option !== "d" && <FilmSheet open={open} onOpenChange={setOpen} />}
+    </section>
+  );
+}
+
+function FilmSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const fx = useFx();
+  const video = React.useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = React.useState(false);
+  const clip = MEDIA.filmOperatory;
+  const toggle = () => {
+    const v = video.current;
+    if (!v) return;
+    if (v.paused) void v.play();
+    else v.pause();
+  };
+  return (
+    <Sheet open={open} onOpenChange={(o) => { if (!o) setPlaying(false); onOpenChange(o); }}>
+      <SheetContent side="bottom" showCloseButton className="gap-0 rounded-t-[28px] bg-night p-0 text-white">
+        <SheetTitle className="px-5 pb-3 pt-5 text-left text-[length:calc(17px*var(--fd-body-scale))] font-semibold">Founder film · stand-in footage</SheetTitle>
+        <div className="relative aspect-video w-full bg-black">
+          {/* Mounted only while the sheet is open: closing it stops the download. Autoplays only when motion is allowed. */}
+          {open && (
+            <video
+              ref={video}
+              src={clip.src}
+              aria-label={clip.alt}
+              muted
+              playsInline
+              preload="metadata"
+              autoPlay={fx}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              className="absolute inset-0 size-full object-cover"
+            />
+          )}
+        </div>
+        <div className="flex items-center justify-between px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-4">
+          <button onClick={toggle} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white/10 px-5 text-[length:calc(15px*var(--fd-body-scale))] font-medium">
+            {playing ? <Pause className="size-4 fill-current" /> : <Play className="size-4 fill-current" />}
+            {playing ? "Pause" : "Play"}
+          </button>
+          <p className="text-xs text-white/55">Clip: {clip.credit}</p>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

@@ -1,0 +1,98 @@
+"use client";
+
+import * as React from "react";
+import { FONTS } from "@/lib/tweaks";
+import { HOME_SECTION_IDS, hiddenLinksCss } from "@/lib/sections";
+import { useSectionPlan } from "@/components/devtools/tweaks-provider";
+import { AppleFooter, LocalNav } from "@/components/variants/variant-d";
+import { SkipLink } from "@/components/site/shared";
+import { SectionPair, ViewportOnly } from "./section-pair";
+import { HomeStateProvider } from "./shared/home-state";
+import { JourneySection } from "./desktop/journey";
+import { FaqSection } from "./desktop/faq";
+import { PricedPacks } from "./desktop/packs";
+import { PaymentCalculator } from "./desktop/finance";
+import { HowWePaid } from "./desktop/how-we-earn";
+import { AfterCarePromise } from "./desktop/aftercare-promise";
+import { ShowroomBooking } from "./desktop/visit";
+import { FinalCta } from "./desktop/final-cta";
+import { LocationsDesktop, ProtectDesktop, ServicesDesktop } from "./desktop/variant-d-sections";
+import { HeroOptionsDesktop } from "./desktop/hero-options";
+import * as M from "./mobile/sections";
+import { PhoneHeader } from "./mobile/header";
+import { PhoneBottomBar } from "./mobile/bottom-bar";
+import { PhoneFooter } from "./mobile/footer";
+
+const APPLE_FONT = FONTS.system.css;
+// Dev Tools sets --fd-app-font / --fd-app-heading only when a font other than the default is chosen.
+const APP_BODY = `var(--fd-app-font, ${APPLE_FONT})`;
+const APP_HEADING = `var(--fd-app-heading, ${APPLE_FONT})`;
+
+/*
+  The combined homepage: D's Apple-style look, B's journey tour, and the sections the
+  market research called for (prices, payments, how we're paid, an after-care promise,
+  online booking). Order follows the homepage plan.
+*/
+export function HomePage() {
+  // Dev Tools > Content can hide or reorder these. LocalNav, Hero and AppleFooter stay put.
+  const order = useSectionPlan(HOME_SECTION_IDS);
+  const hiddenCss = hiddenLinksCss(HOME_SECTION_IDS.filter((id) => !order.includes(id)));
+  // Tag each section root so element edits can be stored relative to it (survives hide and reorder).
+  const main = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    const roots = Array.from(main.current?.children ?? []).slice(1); // after the hero
+    if (roots.length === order.length) roots.forEach((el, i) => el.setAttribute("data-fd-section", order[i]));
+  }, [order]);
+  // Each section is ONE root element: the phone copy and the desktop copy, switched by CSS. The anchor id sits here.
+  const sections: Record<string, React.ReactNode> = {
+    journey: <SectionPair id="journey" mobile={<M.JourneyMobile />} desktop={<JourneySection />} />,
+    packs: <SectionPair id="packs" mobile={<M.PacksMobile />} desktop={<PricedPacks />} />,
+    finance: <SectionPair id="finance" mobile={<M.FinanceMobile />} desktop={<PaymentCalculator />} />,
+    "how-we-earn": <SectionPair id="how-we-earn" mobile={<M.HowWePaidMobile />} desktop={<HowWePaid />} />,
+    services: <SectionPair id="services" aliases={[{ id: "roadmap" }]} mobile={<M.ServicesMobile />} desktop={<ServicesDesktop />} />,
+    "aftercare-promise": <SectionPair mobile={<M.AfterCareMobile />} desktop={<AfterCarePromise />} />,
+    protect: <SectionPair id="aftercare" mobile={<M.ProtectMobile />} desktop={<ProtectDesktop />} />,
+    locations: <SectionPair id="resources" aliases={[{ id: "book", bottom: "7rem" }]} mobile={<M.LocationsMobile />} desktop={<LocationsDesktop />} />,
+    visit: <SectionPair id="visit" mobile={<M.VisitMobile />} desktop={<ShowroomBooking />} />,
+    faq: <SectionPair id="faq" mobile={<M.FaqMobile />} desktop={<FaqSection />} />,
+    "final-cta": <SectionPair mobile={<M.FinalCtaMobile />} desktop={<FinalCta />} />,
+  };
+  return (
+    <HomeStateProvider>
+    <div
+      id="top"
+      className="bg-surface text-ink antialiased"
+      style={{ fontFamily: APP_BODY, ["--fd-font-heading" as string]: APP_HEADING }}
+    >
+      {/* Desktop nav from 768px (display: contents keeps it sticky); the phone header below 768px. */}
+      <div className="hidden md:contents">
+        <ViewportOnly only="desktop">
+          <LocalNav overviewHref="#journey" phone />
+        </ViewportOnly>
+      </div>
+      <ViewportOnly only="mobile">
+        <PhoneHeader />
+      </ViewportOnly>
+      <SkipLink />
+      {hiddenCss && <style>{hiddenCss}</style>}
+      {/* Target for "#plan" links (the plan drawer opens from plan-provider). Fixed, so following it never scrolls the page. */}
+      <span id="plan" aria-hidden className="pointer-events-none fixed left-0 top-0 size-px" />
+      <main ref={main} id="main-content" tabIndex={-1} className="outline-none">
+        <SectionPair id="about" data-fd-hero mobile={<M.HeroMobile />} desktop={<HeroOptionsDesktop />} />
+        {order.map((id) => (
+          <React.Fragment key={id}>{sections[id]}</React.Fragment>
+        ))}
+      </main>
+      <div className="hidden md:block">
+        <ViewportOnly only="desktop">
+          <AppleFooter />
+        </ViewportOnly>
+      </div>
+      <ViewportOnly only="mobile">
+        <PhoneFooter />
+        <PhoneBottomBar />
+      </ViewportOnly>
+    </div>
+    </HomeStateProvider>
+  );
+}
