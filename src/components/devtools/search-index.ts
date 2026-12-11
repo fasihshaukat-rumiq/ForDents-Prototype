@@ -1,11 +1,19 @@
 // Every Dev Tools setting by name, so the search box can find it and jump to its tab and group.
 // [label, tab, group (the group's title on that tab), extra search words]
 
-import type { PanelTab } from "./nav";
+import { TAB_INFO, type PanelTab, type View } from "./views";
 
-export type Entry = { label: string; tab: PanelTab; group?: string; words: string };
+/** tab is the screen to open ("Quick" and "Changes" are screens of their own, the rest are settings tabs). */
+export type Entry = { label: string; tab: Exclude<View, "All" | "Picked">; group?: string; words: string };
 
-const rows: [string, PanelTab, string | undefined, string][] = [
+const rows: [string, Entry["tab"], string | undefined, string][] = [
+  // Quick screen, changes and the panel itself
+  ["Quick settings (the most used)", "Quick", undefined, "home start palette hero spacing text size motion presenting share reset"],
+  ["Hold to see original", "Quick", undefined, "compare before after default temporary original look"],
+  ["Dock panel left or right", "Quick", undefined, "move side position panel"],
+  ["What I changed (changes list)", "Changes", undefined, "undo item reset all changes modified chip count"],
+  ["Reset all settings", "Changes", undefined, "start over default clear"],
+  ["Readability warnings", "Quick", undefined, "guardrails contrast aa warning unreadable skip cards"],
   // Brand
   ["Brand name", "Brand", "Name and mark", "company title"],
   ["Logo mark letters", "Brand", "Name and mark", "initials fd"],
@@ -42,7 +50,7 @@ const rows: [string, PanelTab, string | undefined, string][] = [
   ["Body font", "Typography", "Fonts", "family"],
   ["Google Font", "Typography", "Fonts", "load custom family"],
   ["Heading size", "Typography", "Overall sizes and weights", "scale all headings"],
-  ["Body text size", "Typography", "Overall sizes and weights", "scale"],
+  ["Body text size", "Typography", "Overall sizes and weights", "scale larger smaller text size"],
   ["Paragraph line height", "Typography", "Overall sizes and weights", "leading"],
   ["Heading weight", "Typography", "Overall sizes and weights", "bold"],
   ["Heading letter spacing", "Typography", "Overall sizes and weights", "tracking"],
@@ -110,7 +118,7 @@ const rows: [string, PanelTab, string | undefined, string][] = [
   ["Video autoplay", "Icons & media", "Photos and clips", "clips"],
   ["Swap a photo or clip", "Icons & media", "Swap a photo or clip", "replace image video url"],
   // Motion
-  ["Animations on or off", "Motion", "Animations overall", "switch"],
+  ["Animations on or off", "Motion", "Animations overall", "switch motion"],
   ["Animation speed", "Motion", "Animations overall", "faster slower"],
   ["Focus ring", "Motion", "States", "keyboard outline width colour"],
   ["Pressed state", "Motion", "States", "active press scale"],
@@ -130,12 +138,13 @@ const rows: [string, PanelTab, string | undefined, string][] = [
   ["Heading outline", "Accessibility", "Heading outline", "h1 structure"],
   ["Reduced motion preview", "Accessibility", "Preview as another visitor", ""],
   // Page
+  ["Section style (Current / Equipment brand)", "Layout", "Section layouts (desktop)", "premium equipment brand kavo dentsply exploded operatory timeline comparison table map ?style= current brand rhythm"],
   ["Hero option", "Layout", "Section layouts (desktop)", "hero a b c d pick your path founder calculator price tag review /heroes"],
   ["Hero layout", "Layout", "Section layouts (desktop)", "centred split full video text over film"],
   ["Starter Packs layout", "Layout", "Section layouts (desktop)", "cards table carousel compare"],
   ["FAQ layout", "Layout", "Section layouts (desktop)", "two columns one column single sticky"],
   ["Journey card light or dark", "Layout", "Section layouts (desktop)", "tone stage tour"],
-  ["Section spacing", "Layout", "Spacing", "density compact spacious"],
+  ["Section spacing", "Layout", "Spacing", "density compact spacious comfortable"],
   ["Padding and gaps", "Layout", "Spacing", "space"],
   ["Content width", "Layout", "Width", "container"],
   ["Image placeholders", "Layout", "Image placeholders", "dots grid lines plain"],
@@ -144,22 +153,23 @@ const rows: [string, PanelTab, string | undefined, string][] = [
   ["Service desk phone", "Content", "Phone and response times", "number"],
   ["Response times", "Content", "Phone and response times", "triage visit hours"],
   ["Show, hide, reorder sections", "Content", "Sections on /home", "layout order"],
-  ["Presenting (hide Sample tags)", "Content", undefined, "sample present"],
+  ["Presenting mode (hide Sample tags)", "Content", undefined, "sample present meeting"],
   ["Edit text on the page", "Content", undefined, "inline copy"],
   // Tools
-  ["Pick an element", "Element", undefined, "inspector css"],
-  ["Look presets", "Looks", undefined, "apple minimal warm clinic bold luxury"],
+  ["Pick an element", "Element", undefined, "inspector css click edit one"],
+  ["Saved element edits", "Element", undefined, "remove all list css inspector edits"],
+  ["Style presets", "Looks", undefined, "look presets apple minimal warm clinic bold luxury"],
   ["Undo and redo", "Versions", "Undo and redo", "history"],
   ["Share link", "Versions", "Share link", "url copy"],
   ["Compare versions", "Versions", "Compare two versions", "diff"],
   ["Named versions", "Versions", "Named versions", "save load"],
-  ["Export CSS", "Export", "Export the current look", "paste"],
-  ["Export Tailwind theme", "Export", "Export the current look", "@theme v4"],
-  ["Export design tokens", "Export", "Export the current look", "json w3c"],
-  ["Layout grid overlay", "Debug", "Overlays", "columns"],
-  ["Outline every element", "Debug", "Overlays", "debug"],
-  ["Breakpoint badge", "Debug", "Overlays", "screen width"],
-  ["Import or export settings JSON", "Debug", "Share settings", "backup"],
+  ["Copy styles for developers (CSS)", "Export", "Export the current look", "export css copy paste globals"],
+  ["Copy Tailwind theme (developers)", "Export", "Export the current look", "export tailwind @theme v4"],
+  ["Copy design tokens (developers)", "Export", "Export the current look", "export design tokens json w3c"],
+  ["Show layout grid", "Debug", "Overlays", "grid overlay columns debug"],
+  ["Outline every element", "Debug", "Overlays", "debug boxes"],
+  ["Screen width badge", "Debug", "Overlays", "breakpoint badge screen width"],
+  ["Back up or load settings (JSON)", "Debug", "Share settings", "import export json backup send teammate"],
   ["Keyboard shortcuts", "Debug", "Shortcuts", "alt"],
 ];
 
@@ -167,11 +177,13 @@ export const SEARCH_INDEX: Entry[] = rows.map(([label, tab, group, words]) => ({
 
 /** Entries that contain every word of the query, best matches first. */
 export function searchSettings(query: string, limit = 8): Entry[] {
-  const q = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // "cards" finds "card": a trailing s is ignored on longer words.
+  const q = query.trim().toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w));
   if (!q.length) return [];
   return SEARCH_INDEX.map((e) => {
     const label = e.label.toLowerCase();
-    const hay = `${label} ${e.words} ${e.tab} ${e.group ?? ""}`.toLowerCase();
+    const tabLabel = e.tab in TAB_INFO ? TAB_INFO[e.tab as PanelTab].label : e.tab;
+    const hay = `${label} ${e.words} ${e.tab} ${tabLabel} ${e.group ?? ""}`.toLowerCase();
     if (!q.every((w) => hay.includes(w))) return null;
     const score = q.reduce((s, w) => s + (label.startsWith(w) ? 3 : label.includes(w) ? 2 : 1), 0);
     return { e, score };

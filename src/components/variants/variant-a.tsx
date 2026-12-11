@@ -14,16 +14,18 @@ import { ScrollFilm } from "@/components/motion/dental-motion";
 function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-page items-center gap-6 px-6">
-        <Logo />
-        <nav className="hidden flex-1 items-center gap-7 whitespace-nowrap text-sm text-ink/80 xl:flex">
+      <div className="mx-auto flex h-16 max-w-page items-center gap-6 whitespace-nowrap px-6">
+        <div className="shrink-0">
+          <Logo />
+        </div>
+        <nav className="hidden flex-1 items-center gap-5 whitespace-nowrap text-sm text-ink/80 xl:flex">
           {NAV.map((n) => (
             <a key={n.label} href={n.href} className="inline-flex min-h-11 items-center transition-colors hover:text-ink">
               {n.label}
             </a>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2 xl:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
           <a href="#aftercare" className="hidden min-h-11 items-center px-2 text-sm font-semibold text-red-700 hover:text-red-800 md:inline-flex">
             Need service?
           </a>
@@ -83,7 +85,7 @@ export function VariantA() {
 
       <Reveal instant className="mx-auto max-w-page px-6">
         <ScrollFilm>
-          <MediaPlaceholder dark kind="video" label="Founder film — Dr. Sheru · 90 seconds" media="filmOperatory" caption="Sample footage · founder film in production" priority className="aspect-[16/9] md:aspect-[21/9]" />
+          <MediaPlaceholder dark kind="video" label="Founder film — Dr. Sheryar Khan · 90 seconds" media="filmOperatory" caption="Sample footage · founder film in production" priority className="aspect-[16/9] md:aspect-[21/9]" />
           </ScrollFilm>
       </Reveal>
 
@@ -257,14 +259,14 @@ export function VariantA() {
       {/* FOUNDER */}
       <section id="about" className="mx-auto grid max-w-page items-center gap-14 px-6 py-section md:grid-cols-2">
         <Reveal>
-          <MediaPlaceholder kind="video" label="Dr. Sheru in clinic" media="filmTeam" caption="Sample footage" className="aspect-[4/3]" />
+          <MediaPlaceholder kind="video" label="Dr. Sheryar Khan in clinic" media="filmTeam" caption="Sample footage" className="aspect-[4/3]" />
         </Reveal>
         <Reveal delay={0.1}>
           <p className="font-serif text-[length:calc(34px*var(--fd-heading-scale))] italic leading-[1.2] md:text-[length:calc(44px*var(--fd-heading-scale))]">
             “I built For Dents because opening my own practice meant juggling six vendors who never talked to each
             other.”
           </p>
-          <p className="mt-6 text-[length:calc(15px*var(--fd-body-scale))] text-ink-2">Dr. Sheru, Co-founder<Sample /></p>
+          <p className="mt-6 text-[length:calc(15px*var(--fd-body-scale))] text-ink-2">Dr. Sheryar Khan, Co-founder<Sample /></p>
           <div className="mt-8 flex gap-6 text-[length:calc(15px*var(--fd-body-scale))] font-medium">
             <a href="#resources" data-demo="The founder video" className="inline-flex min-h-11 items-center gap-1 text-brand hover:underline">
               Watch on YouTube <ArrowUpRight className="size-4" />
@@ -309,7 +311,7 @@ export function VariantA() {
                 Equipment down? Find a technician near you.
               </h2>
               <p className="mt-5 max-w-md text-[length:calc(17px*var(--fd-body-scale))] leading-relaxed text-white/65">
-                Florida and Northern Virginia. Response times will be shown once coverage is confirmed.
+                Florida, Georgia, North & South Carolina. Response times will be shown once coverage is confirmed.
               </p>
             </Reveal>
             <Reveal delay={0.1}>
@@ -376,7 +378,7 @@ export function VariantA() {
             <div className="flex h-full flex-col rounded-panel bg-mist p-10">
               <h3 className="text-[length:calc(28px*var(--fd-heading-scale))] font-semibold leading-tight tracking-tight md:min-h-[3lh] lg:min-h-[2lh]">Startup guides by state</h3>
               <p className="mt-3 text-[length:calc(15px*var(--fd-body-scale))] leading-relaxed text-ink-2">
-                Licensing, permits, lease markets and real costs, written by dentists for Florida and Virginia.
+                Licensing, permits, lease markets and real costs, written by dentists for Florida, Georgia and the Carolinas.
               </p>
               <a href="#resources" data-demo="The resource library" className="mt-auto inline-flex min-h-11 items-center gap-1 self-start pt-6 font-semibold text-brand hover:underline">
                 Browse resources <ArrowRight className="size-4" />

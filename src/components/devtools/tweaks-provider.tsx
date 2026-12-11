@@ -14,7 +14,13 @@ import { DEFAULT_LAYOUT } from "@/lib/layout-settings";
 import { DEFAULT_INTERACT, type FxKey } from "@/lib/interact-settings";
 
 type Ctx = {
+  /** What the site shows right now: the saved settings, or the defaults while "Hold to see original" is pressed. */
   tweaks: Tweaks;
+  /** The saved settings (what Dev Tools edits), whatever the site is showing. */
+  saved: Tweaks;
+  /** True while the original look is shown temporarily. Nothing is saved or changed. */
+  original: boolean;
+  setOriginal: (v: boolean) => void;
   setTweaks: (next: Tweaks) => void;
   patch: (p: Partial<Tweaks>) => void;
   reset: () => void;
@@ -38,6 +44,8 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
   const future = React.useRef<Tweaks[]>([]);
   const lastPush = React.useRef(0);
   const [counts, setCounts] = React.useState({ undo: 0, redo: 0 });
+  const [original, setOriginal] = React.useState(false);
+  const mounted = React.useRef(false);
   const bump = React.useCallback(() => setCounts({ undo: past.current.length, redo: future.current.length }), []);
 
   const commit = React.useCallback((next: Tweaks) => {
@@ -71,6 +79,18 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {}
   }, [commit]);
+
+  // "Hold to see original": show the defaults without touching saved settings, history or storage.
+  React.useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    const shown = original ? DEFAULT_TWEAKS : current.current;
+    applyTweaks(shown);
+    applyHead(shown);
+    setIconChoice(shown.ui.icons);
+  }, [original]);
 
   /** A user change: recorded in the undo history. */
   const setTweaks = React.useCallback(
@@ -108,7 +128,10 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
 
   const value = React.useMemo<Ctx>(
     () => ({
-      tweaks,
+      tweaks: original ? DEFAULT_TWEAKS : tweaks,
+      saved: tweaks,
+      original,
+      setOriginal,
       setTweaks,
       patch: (p) => setTweaks({ ...current.current, ...p }),
       reset: () => {
@@ -120,7 +143,7 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
       canUndo: counts.undo > 0,
       canRedo: counts.redo > 0,
     }),
-    [tweaks, setTweaks, undo, redo, counts],
+    [tweaks, original, setTweaks, undo, redo, counts],
   );
 
   // One reduced-motion switch for the whole site: the visitor's OS setting, or "always" while Dev Tools previews it.

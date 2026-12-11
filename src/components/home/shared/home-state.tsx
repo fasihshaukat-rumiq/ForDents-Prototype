@@ -25,7 +25,7 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
   const [stageId, setStageId] = React.useState<string | null>(null);
   const [touring, setTouring] = React.useState(true);
   const [calc, setCalc] = React.useState<CalcState>({ amountPick: null, yearsPick: null, ratePick: null, defer: true });
-  const [booking, setBooking] = React.useState<BookingState>({ typePick: null, day: 0, slot: null, sent: false });
+  const [booking, setBooking] = React.useState<BookingState>({ typePick: null, day: -1, slot: null, sent: false });
   const patchCalc = React.useCallback((p: Partial<CalcState>) => setCalc((c) => ({ ...c, ...p })), []);
   const patchBooking = React.useCallback((p: Partial<BookingState>) => setBooking((b) => ({ ...b, ...p })), []);
 

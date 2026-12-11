@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FONTS, fontCss, type BuiltinFont, type FontKey } from "@/lib/tweaks";
+import { groupKey, setPanelPrefs, usePanelPrefs } from "@/lib/panel-prefs";
 
 /* Small, self-styled controls used only inside the Dev Tools panel. */
 
@@ -277,7 +278,19 @@ export function ContrastRow({ label, ratio }: { label: string; ratio: number }) 
   );
 }
 
-/** Collapsible group with a "changed" dot and a reset button for just this group. */
+/** Which tab a group lives on, so two groups with the same title on different tabs remember their own state. */
+export const GroupScope = React.createContext("");
+
+/**
+  When set, only groups whose title starts with one of these are drawn (all open). Used by "Pick element" to show just
+  the settings that affect the picked element, with the real controls.
+*/
+const GroupFilter = React.createContext<readonly string[] | null>(null);
+export function OnlyGroups({ titles, children }: { titles: readonly string[]; children: React.ReactNode }) {
+  return <GroupFilter.Provider value={titles}>{children}</GroupFilter.Provider>;
+}
+
+/** Collapsible group with a "changed" dot and a reset button for just this group. Remembers if it is open. */
 export function CollapsibleGroup({
   title,
   changed,
@@ -291,8 +304,14 @@ export function CollapsibleGroup({
   defaultOpen?: boolean;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = React.useState(defaultOpen);
+  const filter = React.useContext(GroupFilter);
+  const scope = React.useContext(GroupScope);
+  const prefs = usePanelPrefs();
+  const key = groupKey(scope, title);
+  const open = filter ? true : (prefs.open[key] ?? defaultOpen);
+  const setOpen = (fn: (o: boolean) => boolean) => setPanelPrefs({ open: { ...prefs.open, [key]: fn(open) } });
   const id = React.useId();
+  if (filter && !filter.some((f) => title === f || title.startsWith(`${f} (`) || title.startsWith(f))) return null;
   return (
     <section className="border-t border-black/10 pt-3 first:border-t-0 first:pt-0">
       <div className="flex items-center gap-2">

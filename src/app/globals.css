@@ -291,6 +291,14 @@ html[data-fd-eyebrow="plain"] .fd-eyebrow { text-transform: none; letter-spacing
   --fd-w-medium: 500; --fd-w-semibold: 600; --fd-surface: #FFFFFF;
 }
 
+/* Dev Tools touch targets: at least 24px on desktop, 44px on phones (WCAG 2.2). The panel is a bottom sheet on phones. */
+.fd-devtools [role="dialog"] :is(button, [role="tab"], [role="switch"], select, summary, input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"])) { min-height: 24px; }
+@media (max-width: 767.98px) {
+  .fd-devtools :is(button, [role="tab"], [role="switch"], select, summary, input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"])),
+  .fd-devtools label:has(> input[type="color"]) { min-height: 44px; min-width: 44px; }
+  .fd-devtools [role="dialog"] input[type="range"] { min-height: 44px; }
+}
+
 html[data-fd-motion="off"] *,
 html[data-fd-motion="off"] *::before,
 html[data-fd-motion="off"] *::after {
@@ -340,3 +348,44 @@ html[data-fd-picking] body *:not([data-fd-devtools], [data-fd-devtools] *) { cur
    callers cancel the extra height with negative margins so the layout does not move. Dev Tools keeps its own sliders. */
 input[type="range"]:not(.fd-devtools input) { min-height: 24px; }
 @media (max-width: 767.98px) { input[type="range"]:not(.fd-devtools input) { min-height: 44px; } }
+
+
+/* Calculator sliders on /home: 6px track filled up to --p, 20px thumb with a white ring, 44px tall hit area. */
+.fd-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+@media (min-width: 768px) { .fd-range { height: 48px; } }
+.fd-range:focus-visible { outline: 2px solid var(--fd-brand); outline-offset: 2px; border-radius: 8px; }
+.fd-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--fd-brand) var(--p, 0%), color-mix(in oklab, var(--fd-ink) 16%, white) var(--p, 0%));
+}
+.fd-range::-moz-range-track { height: 6px; border-radius: 999px; background: color-mix(in oklab, var(--fd-ink) 16%, white); }
+.fd-range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--fd-brand); }
+.fd-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 999px;
+  background: var(--fd-brand);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--fd-ink) 25%, white), 0 2px 6px rgb(0 0 0 / 0.25);
+}
+.fd-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--fd-brand);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--fd-ink) 25%, white), 0 2px 6px rgb(0 0 0 / 0.25);
+}

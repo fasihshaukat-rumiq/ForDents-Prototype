@@ -34,7 +34,7 @@ export function Footer({ dark }: { dark?: boolean }) {
             dark ? "border-night-line text-white/50" : "border-line text-ink-2",
           )}
         >
-          <span>© For Dents · Florida · Northern Virginia · New Jersey coming soon</span>
+          <span>© For Dents · Florida · Georgia · North & South Carolina</span>
           <span>Institutional buyers: procurement details on request</span>
         </div>
       </div>

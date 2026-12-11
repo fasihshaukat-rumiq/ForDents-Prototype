@@ -46,7 +46,7 @@ export function PhoneFooter() {
         ))}
         <div className="space-y-1 pt-6">
           <p>{`Copyright © 2026 ${brand.name}. All rights reserved.`}</p>
-          <p>Florida · Northern Virginia · New Jersey (coming soon)</p>
+          <p>Florida · Georgia · North & South Carolina</p>
         </div>
       </div>
     </footer>

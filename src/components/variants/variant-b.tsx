@@ -379,7 +379,7 @@ export function VariantB() {
                 <MediaPlaceholder
                   dark
                   kind="video"
-                  label="Dr. Sheru — founder video"
+                  label="Dr. Sheryar Khan — founder video"
                   media="filmClinic"
                   caption="Sample footage"
                   className="aspect-[4/3] rounded-card"
@@ -388,7 +388,7 @@ export function VariantB() {
                   “Built by a dentist who did it the hard way.”
                 </p>
                 <p className="mt-auto text-sm text-white/60">
-                  Dr. Sheru, Co-founder
+                  Dr. Sheryar Khan, Co-founder
                   <Sample dark />
                 </p>
               </div>

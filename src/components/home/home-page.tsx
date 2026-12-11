@@ -19,6 +19,11 @@ import { FinalCta } from "./desktop/final-cta";
 import { LocationsDesktop, ProtectDesktop, ServicesDesktop } from "./desktop/variant-d-sections";
 import { HeroOptionsDesktop } from "./desktop/hero-options";
 import * as M from "./mobile/sections";
+import { useIsBrand } from "./shared/section-style";
+import { BrandHowWePaidDesktop, BrandHowWePaidMobile } from "./brand/how-we-earn";
+import { BrandAftercareDesktop, BrandAftercareMobile } from "./brand/aftercare";
+import { BrandProtectDesktop, BrandProtectMobile } from "./brand/protect";
+import { BrandLocationsDesktop, BrandLocationsMobile } from "./brand/locations";
 import { PhoneHeader } from "./mobile/header";
 import { PhoneBottomBar } from "./mobile/bottom-bar";
 import { PhoneFooter } from "./mobile/footer";
@@ -34,6 +39,8 @@ const APP_HEADING = `var(--fd-app-heading, ${APPLE_FONT})`;
   online booking). Order follows the homepage plan.
 */
 export function HomePage() {
+  // Dev Tools > Layout > Section style (or ?style=brand): five sections swap to the equipment-brand versions.
+  const brand = useIsBrand();
   // Dev Tools > Content can hide or reorder these. LocalNav, Hero and AppleFooter stay put.
   const order = useSectionPlan(HOME_SECTION_IDS);
   const hiddenCss = hiddenLinksCss(HOME_SECTION_IDS.filter((id) => !order.includes(id)));
@@ -48,11 +55,11 @@ export function HomePage() {
     journey: <SectionPair id="journey" mobile={<M.JourneyMobile />} desktop={<JourneySection />} />,
     packs: <SectionPair id="packs" mobile={<M.PacksMobile />} desktop={<PricedPacks />} />,
     finance: <SectionPair id="finance" mobile={<M.FinanceMobile />} desktop={<PaymentCalculator />} />,
-    "how-we-earn": <SectionPair id="how-we-earn" mobile={<M.HowWePaidMobile />} desktop={<HowWePaid />} />,
+    "how-we-earn": <SectionPair id="how-we-earn" mobile={brand ? <BrandHowWePaidMobile /> : <M.HowWePaidMobile />} desktop={brand ? <BrandHowWePaidDesktop /> : <HowWePaid />} />,
     services: <SectionPair id="services" aliases={[{ id: "roadmap" }]} mobile={<M.ServicesMobile />} desktop={<ServicesDesktop />} />,
-    "aftercare-promise": <SectionPair mobile={<M.AfterCareMobile />} desktop={<AfterCarePromise />} />,
-    protect: <SectionPair id="aftercare" mobile={<M.ProtectMobile />} desktop={<ProtectDesktop />} />,
-    locations: <SectionPair id="resources" aliases={[{ id: "book", bottom: "7rem" }]} mobile={<M.LocationsMobile />} desktop={<LocationsDesktop />} />,
+    "aftercare-promise": <SectionPair mobile={brand ? <BrandAftercareMobile /> : <M.AfterCareMobile />} desktop={brand ? <BrandAftercareDesktop /> : <AfterCarePromise />} />,
+    protect: <SectionPair id="aftercare" mobile={brand ? <BrandProtectMobile /> : <M.ProtectMobile />} desktop={brand ? <BrandProtectDesktop /> : <ProtectDesktop />} />,
+    locations: <SectionPair id="resources" aliases={[{ id: "book", bottom: "7rem" }]} mobile={brand ? <BrandLocationsMobile /> : <M.LocationsMobile />} desktop={brand ? <BrandLocationsDesktop /> : <LocationsDesktop />} />,
     visit: <SectionPair id="visit" mobile={<M.VisitMobile />} desktop={<ShowroomBooking />} />,
     faq: <SectionPair id="faq" mobile={<M.FaqMobile />} desktop={<FaqSection />} />,
     "final-cta": <SectionPair mobile={<M.FinalCtaMobile />} desktop={<FinalCta />} />,

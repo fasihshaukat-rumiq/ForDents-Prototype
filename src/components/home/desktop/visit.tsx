@@ -1,164 +1,169 @@
 "use client";
 
 import * as React from "react";
-import { CalendarDays, Check, MonitorPlay, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usePlan } from "@/components/plan/plan-provider";
-import { Reveal, Sample, SlideHighlight } from "@/components/site/shared";
-import { useBookingState } from "../shared/home-state";
+import { Reveal, Sample } from "@/components/site/shared";
+import { useFx } from "@/components/motion/dental-motion";
+import { DAY_LEFT, NextChip, SLOTS, SummaryBox, Success, TrustRow, VISIT_TYPES, WhatYouGet, fmtDate, focusStep, nextWeekdays, useBooking, useRadioNav } from "../shared/booking-parts";
 import { SectionHead } from "./section-head";
+import { useIsBrand } from "../shared/section-style";
 
-export const VISIT_TYPES = [
-  { id: "showroom", icon: Store, t: "Showroom visit", d: "Orlando · 60 min" },
-  { id: "call", icon: CalendarDays, t: "Planning call", d: "Video · 30 min" },
-  { id: "demo", icon: MonitorPlay, t: "Digital demo", d: "Scanner and mill · 45 min" },
-];
-export const SLOTS = ["9:00 AM", "10:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"];
+// The phone copy and anything else importing these keeps working.
+export { SLOTS, VISIT_TYPES, nextWeekdays };
 
-/** Next 10 weekdays from today. */
-export function nextWeekdays(count: number) {
-  const out: Date[] = [];
-  const d = new Date();
-  while (out.length < count) {
-    d.setDate(d.getDate() + 1);
-    if (d.getDay() !== 0 && d.getDay() !== 6) out.push(new Date(d));
-  }
-  return out;
-}
+const LABEL = "flex h-9 items-center justify-between gap-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2";
+const STEP_NO = "mr-1.5 font-semibold text-brand";
 
 export function ShowroomBooking() {
-  const uid = React.useId();
-  const plan = usePlan();
-  // Choices are shared with the phone copy; the dates themselves are rebuilt per copy.
-  const [{ typePick, day, slot, sent }, patch] = useBookingState();
-  const type = typePick ?? VISIT_TYPES[0].id;
-  const setType = (typePick: string) => patch({ typePick });
-  const setDay = (day: number) => patch({ day });
-  const setSlot = (slot: string | null) => patch({ slot });
-  const setSent = (sent: boolean) => patch({ sent });
-  const [days, setDays] = React.useState<Date[]>([]);
+  const brand = useIsBrand();
+  const fx = useFx();
+  const b = useBooking();
+  const dayRef = React.useRef<HTMLDivElement>(null);
+  const timeRef = React.useRef<HTMLDivElement>(null);
+  const typeNav = useRadioNav(VISIT_TYPES.length, VISIT_TYPES.findIndex((v) => v.id === b.type), (i) => b.patch({ typePick: VISIT_TYPES[i].id }));
+  const dayNav = useRadioNav(10, b.day, (i) => b.patch({ day: i }), (i) => !b.days.length || DAY_LEFT[i] === 0);
+  const slotNav = useRadioNav(SLOTS.length, b.slot ? SLOTS.indexOf(b.slot) : -1, (i) => b.patch({ slot: SLOTS[i] }));
 
-  // Dates depend on today, so build them after mount (server and client HTML match).
-  React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only dates
-    setDays(nextWeekdays(10));
-  }, []);
-
-  const visit = VISIT_TYPES.find((v) => v.id === type)!;
-  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-US", o);
+  const booked = b.sent && Boolean(b.date && b.slot);
+  const onCta = () => {
+    if (!b.date) focusStep(dayRef.current, fx);
+    else if (!b.slot) focusStep(timeRef.current, fx);
+    else b.patch({ sent: true });
+  };
 
   return (
     <section className="py-section">
       <div className="mx-auto max-w-[1100px] px-6">
         <SectionHead
           eyebrow="Book online"
-          title="See it. Sit in it. Then decide."
+          center={!brand}
+          title={brand ? "Visit the Orlando showroom." : "See it. Sit in it. Then decide."}
           sub="Pick a time that works. No forms, no waiting for a rep to call back."
         />
+        <Reveal className="mt-6">
+          <TrustRow className={cn(!brand && "justify-center")} />
+        </Reveal>
 
         <Reveal className="mt-12">
           <div className="fd-card shadow-card overflow-hidden rounded-panel bg-surface ring-1 ring-line">
-            {sent ? (
-              <div className="flex flex-col items-center px-6 py-16 text-center">
-                <span className="grid size-14 place-items-center rounded-full bg-brand text-white">
-                  <Check className="size-7" strokeWidth={2.5} />
-                </span>
-                <p className="mt-6 text-[length:calc(28px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">Request received</p>
-                <p className="mt-2 max-w-md text-ink-2">
-                  {visit.t}, {days[day] && fmt(days[day], { weekday: "long", month: "long", day: "numeric" })} at {slot}.
-                  <Sample />
-                  {plan.items.length > 0 && ` We’ll bring your plan (${plan.items.length} ${plan.items.length === 1 ? "item" : "items"}).`}
-                </p>
-                <p className="mt-1 text-sm text-ink-2">We’ll confirm your time by email.</p>
-                <button onClick={() => setSent(false)} className="mt-6 min-h-11 text-brand">
-                  Change time
-                </button>
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-[1fr_1.4fr]">
-                {/* What */}
-                <div className="space-y-2 border-line p-6 md:border-r md:p-8">
-                  <p className="mb-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">What would you like?</p>
-                  {VISIT_TYPES.map((v) => (
-                    <button
-                      key={v.id}
-                      onClick={() => setType(v.id)}
-                      aria-pressed={type === v.id}
-                      className={cn(
-                        "relative flex w-full items-center gap-4 rounded-card-sm border p-4 text-left transition-colors",
-                        type === v.id ? "border-transparent" : "border-line hover:border-ink/25",
-                      )}
-                    >
-                      {type === v.id && <SlideHighlight layoutId={`${uid}-type`} className="rounded-card-sm border border-brand bg-brand-tint" />}
-                      <span className={cn("relative grid size-11 place-items-center rounded-xl", type === v.id ? "bg-brand text-white" : "bg-mist text-ink-2")}>
-                        <v.icon className="size-5" strokeWidth={2} />
-                      </span>
-                      <span className="relative">
-                        <span className="block font-semibold">{v.t}</span>
-                        <span className="block text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">{v.d}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-
-                {/* When */}
-                <div className="p-6 md:p-8">
-                  <p className="mb-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">Pick a day</p>
-                  <div className="grid grid-cols-5 gap-2">
-                    {(days.length ? days : Array.from({ length: 10 }, () => null)).map((d, i) => (
-                      <button
-                        key={i}
-                        disabled={!d}
-                        onClick={() => {
-                          setDay(i);
-                          setSlot(null);
-                        }}
-                        aria-pressed={day === i}
-                        className={cn(
-                          "relative flex min-h-16 flex-col items-center justify-center rounded-card-sm border text-center transition-colors",
-                          day === i ? "border-transparent text-white" : "border-line hover:border-ink/25",
-                        )}
-                      >
-                        {day === i && <SlideHighlight layoutId={`${uid}-day`} className="rounded-card-sm bg-brand" />}
-                        <span className={cn("relative text-[11px] uppercase tracking-[0.08em]", day === i ? "text-white/80" : "text-ink-2")}>
-                          {d ? fmt(d, { weekday: "short" }) : "—"}
-                        </span>
-                        <span className="relative text-[length:calc(18px*var(--fd-body-scale))] font-semibold tabular-nums">{d ? d.getDate() : ""}</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  <p className="mb-3 mt-7 text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">
-                    Pick a time <span className="font-normal">(Eastern)</span>
-                    <Sample />
+            <div className="grid md:grid-cols-[1fr_1.4fr]">
+              {/* 1 · What */}
+              <div className="flex flex-col gap-6 p-6 md:border-r md:border-line md:p-8">
+                <div>
+                  <p className={LABEL}>
+                    <span className="flex h-5 items-center">
+                      <span className={STEP_NO}>1 ·</span>What would you like?
+                    </span>
                   </p>
-                  <div className="flex flex-wrap gap-2">
-                    {SLOTS.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => setSlot(s)}
-                        aria-pressed={slot === s}
-                        className={cn(
-                          "relative min-h-11 rounded-full border px-4 text-[length:calc(14px*var(--fd-body-scale))] font-medium tabular-nums transition-colors",
-                          slot === s ? "border-transparent text-white" : "border-line hover:border-ink/30",
-                        )}
-                      >
-                        {slot === s && <SlideHighlight layoutId={`${uid}-slot`} className="rounded-full bg-brand" />}
-                        <span className="relative">{s}</span>
-                      </button>
-                    ))}
+                  <div role="radiogroup" aria-label="Visit type" className="mt-3 grid gap-2">
+                    {VISIT_TYPES.map((v, i) => {
+                      const on = b.type === v.id;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          {...typeNav(i)}
+                          onClick={() => b.patch({ typePick: v.id })}
+                          className={cn("flex min-h-[76px] w-full items-center gap-4 rounded-card-sm border-2 p-4 text-left transition-colors", on ? "border-brand bg-brand-tint" : "border-line hover:border-ink/25")}
+                        >
+                          <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl", on ? "bg-brand text-white" : "bg-mist text-ink-2")}>
+                            <v.icon className="size-5" strokeWidth={2} />
+                          </span>
+                          <span>
+                            <span className="block font-semibold">{v.t}</span>
+                            <span className="block text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">{v.d}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
+                </div>
+                <WhatYouGet type={b.type} className="flex-1" />
+              </div>
 
-                  <button
-                    disabled={!slot || !days.length}
-                    onClick={() => setSent(true)}
-                    className="mt-8 h-12 w-full rounded-full bg-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-ink-3/50"
-                  >
-                    {slot && days[day] ? `Request ${fmt(days[day], { weekday: "short", month: "short", day: "numeric" })}, ${slot}` : "Choose a day and time"}
-                  </button>
+              {/* 2 · When */}
+              <div className="flex flex-col gap-6 p-6 md:p-8">
+                {/* Form and success share one grid cell, so the box keeps the same height whichever shows. The hidden one is invisible and inert. */}
+                <div className="grid flex-1">
+                  {booked && b.date && b.slot && b.summary && (
+                    <Success className="col-start-1 row-start-1" summary={b.summary} date={b.date} slot={b.slot} title={b.visit.t} planCount={b.planCount} onChange={() => b.patch({ sent: false })} />
+                  )}
+                  <div className={cn("col-start-1 row-start-1 flex flex-col gap-6", booked && "invisible")} inert={booked}>
+                    <div>
+                      <div className={LABEL}>
+                        <span className="flex h-5 items-center">
+                          <span className={STEP_NO}>2 ·</span>Pick a day
+                          <Sample />
+                        </span>
+                        <NextChip label={b.next?.label ?? null} onClick={b.pickNext} />
+                      </div>
+                      <div ref={dayRef} role="radiogroup" aria-label="Pick a day" className="mt-3 grid grid-cols-5 gap-2">
+                        {(b.days.length ? b.days : Array.from({ length: 10 }, () => null)).map((d, i) => {
+                          const left = DAY_LEFT[i];
+                          const full = !d || left === 0;
+                          const on = b.day === i;
+                          return (
+                            <button
+                              key={i}
+                              type="button"
+                              disabled={full}
+                              {...dayNav(i)}
+                              onClick={() => b.patch({ day: i })}
+                              aria-label={d ? `${fmtDate(d, { weekday: "long", month: "long", day: "numeric" })}, ${full ? "full" : `${left} left`}` : undefined}
+                              className={cn(
+                                "flex min-h-[88px] w-full flex-col items-center justify-center rounded-card-sm border-2 text-center transition-colors",
+                                on ? "border-brand bg-brand text-white" : full ? "cursor-not-allowed border-line bg-mist text-ink-2" : "border-line hover:border-ink/25",
+                              )}
+                            >
+                              <span className={cn("text-[11px] uppercase tracking-[0.08em]", on ? "text-white/85" : "text-ink-2")}>{d ? fmtDate(d, { weekday: "short" }) : "—"}</span>
+                              <span className="text-[length:calc(20px*var(--fd-body-scale))] font-semibold leading-tight tabular-nums">{d ? d.getDate() : ""}</span>
+                              <span className={cn("text-[12px] font-medium", on ? "text-white/90" : "text-ink-2", full && "line-through decoration-ink-2/50")}>{d ? (full ? "Full" : `${left} left`) : ""}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className={LABEL}>
+                        <span className="flex h-5 items-center">
+                          <span className={STEP_NO}>3 ·</span>Pick a time&nbsp;<span className="font-normal">(Eastern)</span>
+                        </span>
+                      </p>
+                      <div ref={timeRef} role="radiogroup" aria-label="Pick a time" className="mt-3 grid grid-cols-5 gap-2">
+                        {SLOTS.map((s, i) => {
+                          const on = b.slot === s;
+                          return (
+                            <button
+                              key={s}
+                              type="button"
+                              {...slotNav(i)}
+                              onClick={() => b.patch({ slot: s })}
+                              className={cn(
+                                "min-h-11 w-full rounded-xl border-2 text-[length:calc(14px*var(--fd-body-scale))] font-medium tabular-nums transition-colors",
+                                on ? "border-brand bg-brand text-white" : "border-line hover:border-ink/25",
+                              )}
+                            >
+                              {s}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <SummaryBox summary={b.summary} />
+
+                    <button
+                      type="button"
+                      onClick={onCta}
+                      className="mt-auto h-12 w-full rounded-full bg-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white transition-colors hover:bg-brand-hover"
+                    >
+                      {b.ctaLabel}
+                    </button>
+                  </div>
                 </div>
               </div>
-            )}
+            </div>
           </div>
         </Reveal>
       </div>

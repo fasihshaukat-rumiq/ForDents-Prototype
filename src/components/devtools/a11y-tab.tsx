@@ -24,7 +24,7 @@ function flash(el: Element) {
   window.setTimeout(() => el.removeAttribute("data-fd-flash"), 2200);
 }
 
-type Pair = {
+export type Pair = {
   id: string;
   label: string;
   fg: string;
@@ -33,7 +33,7 @@ type Pair = {
   apply: (t: Tweaks, hex: string) => Partial<Tweaks>;
 };
 
-const PAIRS: Pair[] = [
+export const PAIRS: Pair[] = [
   { id: "ink", label: "Main text on page", fg: "--fd-ink", bg: "--fd-surface", change: "fg", apply: (t, h) => ({ colors: { ...t.colors, ink: h } }) },
   { id: "ink2", label: "Secondary text on page", fg: "--color-ink-2", bg: "--fd-surface", change: "fg", apply: (t, h) => ({ shades: { ...t.shades, "ink-2": h } }) },
   { id: "ink3", label: "Muted text on page", fg: "--color-ink-3", bg: "--fd-surface", change: "fg", apply: (t, h) => ({ shades: { ...t.shades, "ink-3": h } }) },
@@ -52,7 +52,7 @@ const PAIRS: Pair[] = [
   })),
 ];
 
-const resolve = (v: string) => (v.startsWith("#") ? v : cssVarHex(v));
+export const resolve = (v: string) => (v.startsWith("#") ? v : cssVarHex(v));
 
 function Badge({ ratio }: { ratio: number }) {
   const g = grade(ratio);

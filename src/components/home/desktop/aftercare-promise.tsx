@@ -6,7 +6,7 @@ import { Reveal, Sample } from "@/components/site/shared";
 
 const PROMISE = [
   { icon: Video, big: "4 hrs", t: "Video triage", d: "A technician on video within 4 business hours." },
-  { icon: Wrench, big: "Next day", t: "On-site visit", d: "Next business day in Orlando and Northern Virginia." },
+  { icon: Wrench, big: "Next day", t: "On-site visit", d: "Next business day across Florida, Georgia, North & South Carolina." },
   { icon: Clock, big: "Same day", t: "Loaner handpieces", d: "Shipped the day yours goes in for repair." },
   { icon: ShieldCheck, big: "US", t: "Our own technicians", d: "Factory-trained, based in the states we serve." },
 ];

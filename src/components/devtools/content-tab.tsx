@@ -27,7 +27,7 @@ function clean(c: Content): Content {
     const max = o.max !== undefined && o.max !== p.max ? o.max : undefined;
     if (min !== undefined || max !== undefined) out.packs[p.id] = { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) };
   });
-  (["rate", "years", "deferMonths"] as const).forEach((k) => {
+  (["rate", "years", "deferMonths", "crownFee"] as const).forEach((k) => {
     if (c.finance[k] !== undefined && c.finance[k] !== FINANCE_SAMPLE[k]) out.finance[k] = c.finance[k];
   });
   if (c.phone && c.phone !== DEFAULT_PHONE) out.phone = c.phone;
@@ -132,6 +132,16 @@ export function ContentTab({ t, patch, onEditText }: Props) {
           format={(v) => `${v} mo`}
           defaultValue={FINANCE_SAMPLE.deferMonths}
           onChange={(v) => set({ ...c, finance: { ...c.finance, deferMonths: v } })}
+        />
+        <Slider
+          label="Average crown fee"
+          value={c.finance.crownFee ?? FINANCE_SAMPLE.crownFee}
+          min={500}
+          max={2500}
+          step={50}
+          format={(v) => `$${v.toLocaleString("en-US")}`}
+          defaultValue={FINANCE_SAMPLE.crownFee}
+          onChange={(v) => set({ ...c, finance: { ...c.finance, crownFee: v } })}
         />
       </CollapsibleGroup>
 

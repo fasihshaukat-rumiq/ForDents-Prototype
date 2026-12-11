@@ -43,7 +43,7 @@ export function PhoneHero() {
         >
           <Play className="ml-1 size-6 fill-white" />
         </button>
-        <p className="text-[length:calc(15px*var(--fd-body-scale))] text-white/85">Dr. Sheru on why For Dents exists</p>
+        <p className="text-[length:calc(15px*var(--fd-body-scale))] text-white/85">Dr. Sheryar Khan on why For Dents exists</p>
         <p className="text-xs text-white/65">
           Stand-in footage · founder film in production
           <Sample dark />

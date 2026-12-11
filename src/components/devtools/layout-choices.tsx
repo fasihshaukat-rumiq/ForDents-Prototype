@@ -15,7 +15,7 @@ export function LayoutChoicesGroup({ t, patch }: { t: Tweaks; patch: (p: Partial
   };
   return (
     <CollapsibleGroup title="Section layouts (desktop)" changed={Object.keys(t.layout).length > 0} onReset={() => patch({ layout: {} })}>
-      <p className="text-[11px] text-black/50">Layouts apply from 768px wide. Phones keep their own approved layouts. The hero option applies at every width; ?hero=a|b|c|d previews one without saving.</p>
+      <p className="text-[11px] text-black/50">Layouts apply from 768px wide. Phones keep their own approved layouts. The hero option and Section style apply at every width; ?hero=a|b|c|d and ?style=current|brand preview one without saving.</p>
       {(Object.keys(LAYOUT_OPTIONS) as (keyof LayoutChoices)[]).map((k) => {
         const o = LAYOUT_OPTIONS[k];
         return (

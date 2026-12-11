@@ -3,13 +3,13 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { monthlyPayment } from "@/lib/data";
 import { useFinance, usePacks } from "@/components/devtools/tweaks-provider";
 import { PlusMinus, Sample } from "@/components/site/shared";
 import { useFx } from "@/components/motion/dental-motion";
 import { DUR, EASE } from "@/lib/motion";
 import { usd } from "../shared/format";
 import { useCalcState } from "../shared/home-state";
+import { CrownsCard, PackCards, RangeField, RepayBar, SwitchRow, Timeline, Tween, calcResults } from "../shared/finance-parts";
 import { PhoneHead } from "./ui";
 
 const TERMS = [5, 7, 10, 15];
@@ -17,21 +17,20 @@ const TERMS = [5, 7, 10, 15];
 /**
  * Financing on phones. The payment sits on top and stays under the header while the inputs scroll past, so the
  * number is always in view while a slider moves. Rate and interest-only are folded away (the defaults suit most visitors).
+ * Results (timeline, what you repay, crowns) sit in a dark block under the controls.
  */
 export function PhoneFinance() {
   const PACKS = usePacks();
-  const FINANCE = useFinance();
+  const FIN = useFinance();
   const [{ amountPick, yearsPick, ratePick, defer }, patch] = useCalcState();
   const amount = amountPick ?? PACKS[1].min;
-  const years = yearsPick ?? FINANCE.years;
-  const rate = ratePick ?? FINANCE.rate;
-  const monthly = monthlyPayment(amount, rate, years);
-  const interestOnly = (amount * rate) / 100 / 12;
-  const total = monthly * years * 12 + (defer ? interestOnly * FINANCE.deferMonths : 0);
-  const activePack = PACKS.find((p) => p.min === amount);
+  const years = yearsPick ?? FIN.years;
+  const rate = ratePick ?? FIN.rate;
+  const r = calcResults({ amount, rate, years, defer, deferMonths: FIN.deferMonths, crownFee: FIN.crownFee });
   const fx = useFx();
   const [adjust, setAdjust] = React.useState(false);
   const adjustId = React.useId();
+  const uid = React.useId();
 
   return (
     <section className="bg-mist px-5 py-14">
@@ -39,56 +38,29 @@ export function PhoneFinance() {
 
       <div className="fd-card shadow-card mt-8 rounded-panel bg-surface">
         {/* No overflow-hidden on the card or its parents: the payment strip below must stick to the viewport. */}
-        <div className="sticky top-13 z-10 rounded-t-panel bg-night px-5 py-4 text-white">
-          <p className="text-[length:calc(13px*var(--fd-body-scale))] text-white/60">Estimated monthly payment</p>
+        <div className="sticky top-13 z-10 rounded-t-panel bg-night p-5 text-white">
+          <p className="text-[length:calc(13px*var(--fd-body-scale))] text-white/70">Estimated monthly payment</p>
           <p className="font-semibold tracking-[-0.03em] tabular-nums">
-            <span className="text-[length:calc(44px*var(--fd-heading-scale))] leading-none">{usd(monthly)}</span>
-            <span className="text-[length:calc(17px*var(--fd-body-scale))] text-white/60">/mo</span>
+            <span className="text-[length:calc(44px*var(--fd-heading-scale))] leading-none">
+              <Tween value={r.monthly} />
+            </span>
+            <span className="text-[length:calc(17px*var(--fd-body-scale))] text-white/70">/mo</span>
           </p>
-          <p className="mt-1 text-[length:calc(13px*var(--fd-body-scale))] text-white/70">
-            {years} years{defer && FINANCE.deferMonths > 0 ? ` + ${FINANCE.deferMonths} months interest-only` : ""} · {usd(total)} total repaid
-            {defer && <> · about {usd(interestOnly)}/mo for the first {FINANCE.deferMonths} months</>}
+          <p className="mt-1 text-[length:calc(13px*var(--fd-body-scale))] text-white/75">
+            {years} years{r.deferred ? ` + ${FIN.deferMonths} months interest-only` : ""} · {usd(r.total)} total repaid
+            {defer && <> · about {usd(r.interestOnly)}/mo for the first {FIN.deferMonths} months</>}
           </p>
         </div>
 
         <div className="space-y-7 p-5">
           <div>
             <p className="text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">Start from a pack</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {PACKS.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => patch({ amountPick: p.min })}
-                  aria-pressed={activePack?.id === p.id}
-                  className={cn(
-                    "min-h-11 rounded-full border px-4 text-[length:calc(14px*var(--fd-body-scale))] font-medium",
-                    activePack?.id === p.id ? "border-brand bg-brand text-white" : "border-line",
-                  )}
-                >
-                  {p.name.replace(" Starter Pack", "")}
-                </button>
-              ))}
+            <div className="mt-2">
+              <PackCards packs={PACKS} amount={amount} onPick={(min) => patch({ amountPick: min })} />
             </div>
           </div>
 
-          <label className="block">
-            <span className="flex items-baseline justify-between text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">
-              Amount to finance <span className="text-[length:calc(19px*var(--fd-body-scale))] font-semibold text-ink">{usd(amount)}</span>
-            </span>
-            <input
-              type="range"
-              min={25000}
-              max={600000}
-              step={5000}
-              value={amount}
-              onChange={(e) => patch({ amountPick: Number(e.target.value) })}
-              className="mt-1 h-11 w-full accent-[var(--fd-brand)]"
-            />
-            <span className="flex justify-between text-xs text-ink-3">
-              <span>$25k</span>
-              <span>$600k</span>
-            </span>
-          </label>
+          <RangeField id={`${uid}-amount`} label="Amount to finance" value={amount} display={usd(amount)} min={25000} max={600000} step={5000} onChange={(v) => patch({ amountPick: v })} ends={["$25k", "$600k"]} />
 
           <div>
             <p className="text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">Term</p>
@@ -127,32 +99,23 @@ export function PhoneFinance() {
                   transition={{ duration: DUR.ui, ease: EASE.ui }}
                   className="overflow-hidden"
                 >
-            <div className="space-y-4 px-4 pb-4">
-              <label className="block">
-                <span className="flex items-baseline justify-between text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">
-                  Interest rate <span className="font-semibold text-ink">{rate.toFixed(2)}%</span>
-                </span>
-                <input
-                  type="range"
-                  min={4}
-                  max={12}
-                  step={0.25}
-                  value={rate}
-                  onChange={(e) => patch({ ratePick: Number(e.target.value) })}
-                  className="mt-1 h-11 w-full accent-[var(--fd-brand)]"
-                />
-              </label>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[length:calc(15px*var(--fd-body-scale))]">
-                <input type="checkbox" checked={defer} onChange={(e) => patch({ defer: e.target.checked })} className="size-5 shrink-0 accent-[var(--fd-brand)]" />
-                Interest-only for the first {FINANCE.deferMonths} months while you open
-              </label>
-            </div>
+                  <div className="space-y-4 px-4 pb-4">
+                    <RangeField id={`${uid}-rate`} label="Interest rate" value={rate} display={`${rate.toFixed(2)}%`} min={4} max={12} step={0.25} onChange={(v) => patch({ ratePick: v })} />
+                    <SwitchRow checked={defer} onChange={(v) => patch({ defer: v })}>
+                      Interest-only for the first {FIN.deferMonths} months while you open
+                    </SwitchRow>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
+        </div>
 
-          <a href="#visit" className="flex h-12 items-center justify-center rounded-full bg-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white">
+        <div className="flex flex-col gap-7 rounded-b-panel bg-night p-5 text-white">
+          <Timeline r={r} years={years} deferMonths={FIN.deferMonths} />
+          <RepayBar amount={amount} r={r} />
+          <CrownsCard monthly={r.monthly} crownFee={FIN.crownFee} />
+          <a href="#visit" className="flex h-12 items-center justify-center rounded-full bg-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25">
             Talk to a financing advisor
           </a>
         </div>

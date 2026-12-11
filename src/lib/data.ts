@@ -230,8 +230,8 @@ export const ROUTES: { t: string; d: string; cta: string; sample?: boolean }[] =
 
 export const LOCATIONS: { t: string; d: string; status: string; sample?: boolean }[] = [
   { t: "Florida", d: "Orlando showroom — see equipment in person.", status: "Launch market" },
-  { t: "Northern Virginia", d: "Local planning, delivery and service.", status: "Launch market" },
-  { t: "New Jersey", d: "Our first Northeast market, opening 2027.", status: "Coming soon", sample: true },
+  { t: "Georgia", d: "Local planning, delivery and service.", status: "Launch market" },
+  { t: "North & South Carolina", d: "Local planning, delivery and service.", status: "Launch market" },
 ];
 
 export const NAV = [
@@ -240,7 +240,7 @@ export const NAV = [
   { label: "Services", href: "#services" },
   { label: "After-care", href: "#aftercare" },
   { label: "Resources", href: "#resources" },
-  { label: "About", href: "#about" },
+  { label: "About Dr. Sheryar Khan", href: "#about" },
 ];
 
 /** Footer columns, shared by every variant. Every link points at a section that
@@ -284,7 +284,7 @@ export const FOOTER_COLS: { t: string; l: { label: string; href: string }[] }[] 
   {
     t: "For Dents",
     l: [
-      { label: "About Dr. Sheru", href: "#about" },
+      { label: "About Dr. Sheryar Khan", href: "#about" },
       { label: "Referral program", href: "#faq" },
       { label: "FAQ", href: "#faq" },
       { label: "Contact", href: "#book" },
@@ -336,7 +336,7 @@ export const FAQS: { q: string; a: string; sample?: boolean }[] = [
   },
   {
     q: "Which states do you serve?",
-    a: "Florida and Northern Virginia at launch, with New Jersey following in 2027.",
+    a: "Florida, Georgia, North Carolina and South Carolina at launch.",
     sample: true,
   },
   {
@@ -351,7 +351,7 @@ export const FAQS: { q: string; a: string; sample?: boolean }[] = [
   },
   {
     q: "Are you dentists?",
-    a: "Yes. For Dents is dentist-led and co-founded by Dr. Sheru, a practicing dentist who has been through the startup journey firsthand.",
+    a: "Yes. For Dents is dentist-led and co-founded by Dr. Sheryar Khan, a practicing dentist who has been through the startup journey firsthand.",
     sample: true,
   },
 ];
@@ -372,7 +372,8 @@ export function monthlyPayment(amount: number, ratePct: number, years: number) {
 }
 
 /** Sample financing assumptions for the calculator (to be replaced by partner terms). */
-export const FINANCE_SAMPLE = { rate: 7.5, years: 10, deferMonths: 6 };
+/** Sample finance assumptions. crownFee = average fee for one crown, used by the calculator's "covered by about N crowns a month" line. */
+export const FINANCE_SAMPLE = { rate: 7.5, years: 10, deferMonths: 6, crownFee: 1100 };
 
 /** After-care plans (prices per operatory). Shared by the Protect section on desktop and phones. */
 export const AFTERCARE_PLANS: { name: string; price: string; desc: string; rows: string[]; featured?: boolean }[] = [

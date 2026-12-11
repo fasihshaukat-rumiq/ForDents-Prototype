@@ -64,8 +64,7 @@ export function VariantC() {
         </Reveal>
         <Reveal instant delay={0.1} className="mt-12 flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <p className="max-w-[540px] text-lg leading-relaxed text-white/65 md:text-xl">
-            Equipment, space, design, financing, marketing and software from one dentist-led team. Florida and
-            Northern Virginia.
+            Equipment, space, design, financing, marketing and software from one dentist-led team. Florida, Georgia, North & South Carolina.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
@@ -78,7 +77,7 @@ export function VariantC() {
               href="#about"
               className="inline-flex h-13 items-center justify-center rounded-btn border border-white/20 px-7 text-[length:calc(15px*var(--fd-body-scale))] font-medium hover:bg-white/5"
             >
-              Watch Dr. Sheru
+              Watch Dr. Sheryar Khan
             </a>
           </div>
         </Reveal>
@@ -197,7 +196,7 @@ export function VariantC() {
           <p className="font-serif text-[length:calc(38px*var(--fd-heading-scale))] italic leading-[1.15] md:text-[length:calc(52px*var(--fd-heading-scale))]">
             “Dentists shouldn’t need six vendors to open one practice.”
           </p>
-          <p className="mt-6 text-[length:calc(15px*var(--fd-body-scale))] text-white/55">Dr. Sheru, Co-founder<Sample dark /></p>
+          <p className="mt-6 text-[length:calc(15px*var(--fd-body-scale))] text-white/55">Dr. Sheryar Khan, Co-founder<Sample dark /></p>
           <div className="mt-8 flex gap-6 text-[length:calc(15px*var(--fd-body-scale))] font-medium">
             <a href="#about" data-demo="The founder video" className="inline-flex min-h-11 items-center gap-1 text-glow hover:underline">
               YouTube <ArrowUpRight className="size-4" />
@@ -208,7 +207,7 @@ export function VariantC() {
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <MediaPlaceholder dark kind="video" label="Dr. Sheru — founder video" media="filmHandpieces" caption="Sample footage" className="aspect-[16/11]" />
+          <MediaPlaceholder dark kind="video" label="Dr. Sheryar Khan — founder video" media="filmHandpieces" caption="Sample footage" className="aspect-[16/11]" />
         </Reveal>
       </section>
 

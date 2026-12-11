@@ -63,7 +63,7 @@ export function ProofStrip({ className, center, dark }: { className?: string; ce
   const items: { full: string; short: string; sample?: boolean }[] = [
     { full: "Founded by a practicing dentist", short: "Dentist-founded" },
     { full: "US technicians, next-day service", short: "Next-day service", sample: true },
-    { full: "Orlando showroom · Florida & N. Virginia", short: "Orlando showroom" },
+    { full: "Orlando showroom · FL, GA, NC & SC", short: "Orlando showroom" },
   ];
   return (
     <ul
@@ -193,7 +193,7 @@ export function QuoteCard({ className }: { className?: string }) {
         “I opened my own practice and saw how hard it is. For Dents is what I wish I’d had.”
         <Sample />
       </blockquote>
-      <figcaption className="mt-3 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Dr. Sheru, co-founder</figcaption>
+      <figcaption className="mt-3 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Dr. Sheryar Khan, co-founder</figcaption>
     </figure>
   );
 }

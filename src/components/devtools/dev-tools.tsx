@@ -1,40 +1,21 @@
 "use client";
 
 import * as React from "react";
-import {
-  ArrowLeftRight,
-  Check,
-  ClipboardPaste,
-  Crosshair,
-  RotateCcw,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft, Crosshair, Eye, PanelLeft, PanelRight, Redo2, SlidersHorizontal, Undo2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  DEFAULT_TWEAKS,
-  fontCss,
-  KEEP_ON_LOOK,
-  LOOKS,
-  SHADOWS,
-  normalizeTweaks,
-  type Tweaks,
-} from "@/lib/tweaks";
+import { DUR, EASE, DIST } from "@/lib/motion";
+import type { Tweaks } from "@/lib/tweaks";
+import { listChanges } from "@/lib/changes";
+import { setPanelPrefs, usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
 import { BreakpointBadge, GridOverlay } from "./overlays";
-import {
-  CopyButton,
-  Group,
-  SectionLabel,
-  Segmented,
-  Slider,
-  Toggle,
-} from "./controls";
-import { exportCss } from "@/lib/export";
+import { GroupScope } from "./controls";
 import { ThemeStyle } from "./theme-style";
 import { BrandTab } from "./brand-tab";
-import { LayoutChoicesGroup } from "./layout-choices";
-import { PanelNav, jumpToGroup, type PanelTab } from "./nav";
+import { AllSettings, SearchBox, ViewTabs, jumpToGroup } from "./nav";
+import { VIEW_LABEL, type PanelTab, type View } from "./views";
 import type { Entry } from "./search-index";
 import { ComponentsTab } from "./components-tab";
 import { ShapeTab } from "./shape-tab";
@@ -48,71 +29,108 @@ import { TypographyTab } from "./type-tab";
 import { ContentTab } from "./content-tab";
 import { VersionsTab } from "./versions-tab";
 import { InlineTextEditor } from "./inline-edit";
-import {
-  EditsApplier,
-  EditsList,
-  ElementEditor,
-  PickLayer,
-  SelectionBox,
-} from "./inspector";
+import { DebugTab, LayoutTab, LooksTab } from "./misc-tabs";
+import { QuickScreen } from "./quick";
+import { ChangesView } from "./changes-view";
+import { GuardBanner, useGuardrails } from "./guard";
+import { PickedScreen } from "./element-settings";
+import { EditsApplier, EditsList, ElementEditor, PickLayer, SelectionBox } from "./inspector";
 
 /*
-  Developer-only design panel. Site-wide settings write CSS variables on <html>
-  (lib/tweaks.ts); the Element tab adds CSS rules for single elements
-  (inspector.tsx). Everything is saved in localStorage. Remove before launch.
+  Design panel for the founder and team (not for visitors). It opens on the Quick screen with the settings people use
+  most; everything else is under "All settings". Site-wide settings write CSS variables on <html> (lib/tweaks.ts);
+  picking an element adds CSS rules for that one element (inspector.tsx). Everything is saved in localStorage.
+  Remove before launch.
 */
 
-type Tab = PanelTab;
-
-
-const D = DEFAULT_TWEAKS;
 const DEMO_KEY = "fordents-demo-v1";
-const pct = (v: number) => `${Math.round(v * 100)}%`;
+const MOBILE_QUERY = "(max-width: 767.98px)";
+
+function subscribeMobile(cb: () => void) {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+/** True on phones, where the panel becomes a bottom sheet. */
+function useIsMobile() {
+  return React.useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false,
+  );
+}
 
 export function DevTools() {
-  const { tweaks: t, patch, reset, setTweaks, undo, redo } = useTweaks();
+  const { tweaks: live, saved: t, patch, reset, setTweaks, undo, redo, canUndo, canRedo, original, setOriginal } = useTweaks();
+  const pathname = usePathname();
+  const prefs = usePanelPrefs();
+  const side = prefs.side;
+  const isMobile = useIsMobile();
+
   const [inlineEdit, setInlineEdit] = React.useState(false);
   const [targetsOn, setTargetsOn] = React.useState(false);
-
   const [open, setOpen] = React.useState(false);
-  const [tab, setTab] = React.useState<Tab>("Brand");
-  const [side, setSide] = React.useState<"left" | "right">("left");
+  const [view, setView] = React.useState<View>("Quick");
   const [picking, setPicking] = React.useState(false);
   const [selected, setSelected] = React.useState<Element | null>(null);
   const searchRef = React.useRef<HTMLInputElement>(null);
-  const jump = React.useCallback((e: Entry) => {
-    setTab(e.tab);
-    setPicking(false);
-    window.setTimeout(() => jumpToGroup(e.group), 120);
-  }, []);
+  const bodyRef = React.useRef<HTMLDivElement>(null);
 
-  const changed = JSON.stringify(t) !== JSON.stringify(D);
-  const setEdits = React.useCallback(
-    (edits: Tweaks["edits"]) => patch({ edits }),
-    [patch],
+  const changes = React.useMemo(() => listChanges(t), [t]);
+  const changeCount = changes.length;
+  const goTab = React.useCallback((tab: View, group?: string) => {
+    setView(tab);
+    setPicking(false);
+    if (group) window.setTimeout(() => jumpToGroup(group), 120);
+  }, []);
+  const jump = React.useCallback(
+    (e: Entry) => {
+      goTab(e.tab, e.group);
+      if (!e.group) bodyRef.current?.scrollTo({ top: 0 });
+    },
+    [goTab],
   );
+
+  const warnings = useGuardrails({
+    t,
+    live,
+    patch,
+    open,
+    original,
+    pathname,
+    review: () => goTab("Accessibility", "Scan this page"),
+  });
+
+  const setEdits = React.useCallback((edits: Tweaks["edits"]) => patch({ edits }), [patch]);
 
   const onPick = React.useCallback((el: Element) => {
     setSelected(el);
     setPicking(false);
     setOpen(true);
-    setTab("Element");
+    setView("Picked");
   }, []);
   const stopPicking = React.useCallback(() => setPicking(false), []);
+  const startPicking = React.useCallback(() => {
+    setInlineEdit(false);
+    setOpen(true);
+    setPicking(true);
+  }, []);
 
   // Drop the selection if the element leaves the page (e.g. switching variants).
   React.useEffect(() => {
     if (!selected) return;
-    const id = window.setInterval(
-      () => !selected.isConnected && setSelected(null),
-      500,
-    );
+    const id = window.setInterval(() => !selected.isConnected && setSelected(null), 500);
     return () => window.clearInterval(id);
   }, [selected]);
 
+  // Bring the body back to the top when the screen changes.
+  React.useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [view]);
+
   const exitInline = React.useCallback(() => setInlineEdit(false), []);
 
-  // Keyboard: Alt+D toggles the panel, Alt+E starts picking, Alt+T edits text,
+  // Keyboard: Alt+D toggles the panel, Alt+E starts picking, Alt+T edits text, Ctrl/Cmd+K searches,
   // Ctrl/Cmd+Z and Shift+Z undo and redo while the panel is open.
   React.useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -144,15 +162,12 @@ export function DevTools() {
       }
       if (e.code === "KeyE") {
         e.preventDefault();
-        setInlineEdit(false);
-        setOpen(true);
-        setTab("Element");
-        setPicking(true);
+        startPicking();
       }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [open, undo, redo]);
+  }, [open, undo, redo, startPicking]);
 
   // Demo mode hides the launcher for presenting: open any page with ?demo=1
   // (?demo=0 brings it back). Alt+D still opens the panel.
@@ -164,59 +179,246 @@ export function DevTools() {
     setDemo(localStorage.getItem(DEMO_KEY) === "1");
   }, []);
 
+  const doReset = React.useCallback(() => {
+    reset();
+    setSelected(null);
+  }, [reset]);
+
   const pos = side === "left" ? "left-5" : "right-5";
+  const detail = view !== "Quick" && view !== "All" && view !== "Changes";
+  const showSheet = open && !(isMobile && picking);
+
+  /** One settings tab, with its own open-group memory. */
+  const renderTab = (tab: PanelTab): React.ReactNode => {
+    const body = (() => {
+      switch (tab) {
+        case "Content":
+          return (
+            <ContentTab
+              t={t}
+              patch={patch}
+              onEditText={() => {
+                setPicking(false);
+                setInlineEdit(true);
+              }}
+            />
+          );
+        case "Versions":
+          return <VersionsTab t={t} setTweaks={setTweaks} />;
+        case "Looks":
+          return <LooksTab t={t} setTweaks={setTweaks} />;
+        case "Brand":
+          return <BrandTab t={t} patch={patch} />;
+        case "Colors":
+          return <ColorsTab t={t} patch={patch} />;
+        case "Components":
+          return <ComponentsTab t={t} patch={patch} />;
+        case "Shape & depth":
+          return <ShapeTab t={t} patch={patch} />;
+        case "Icons & media":
+          return <IconsMediaTab t={t} patch={patch} />;
+        case "Typography":
+          return <TypographyTab t={t} patch={patch} />;
+        case "Motion":
+          return <MotionTab t={t} patch={patch} />;
+        case "Accessibility":
+          return <A11yTab t={t} patch={patch} targetsOn={targetsOn} setTargetsOn={setTargetsOn} />;
+        case "Export":
+          return <ExportTab t={t} />;
+        case "Layout":
+          return <LayoutTab t={t} patch={patch} />;
+        case "Element":
+          return selected ? (
+            <ElementEditor el={selected} edits={t.edits} setEdits={setEdits} onSelect={setSelected} onClose={() => setSelected(null)} />
+          ) : (
+            <EditsList edits={t.edits} setEdits={setEdits} onPick={startPicking} />
+          );
+        case "Debug":
+          return <DebugTab t={t} patch={patch} setTweaks={setTweaks} />;
+      }
+    })();
+    return <GroupScope.Provider value={tab}>{body}</GroupScope.Provider>;
+  };
+
+  const panelBody = (
+    <>
+      {/* Header */}
+      <div className="flex shrink-0 items-center gap-1.5 border-b border-black/10 px-4 py-3">
+        <SlidersHorizontal className="size-4 shrink-0" aria-hidden />
+        <p className="min-w-0 flex-1 truncate text-[14px] font-semibold">Dev Tools</p>
+        <button
+          onClick={() => (picking ? stopPicking() : startPicking())}
+          title="Click an element on the page to edit it (Alt+E)"
+          className={cn(
+            "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium",
+            picking ? "bg-[#C2004E] text-white" : "bg-[#2563EB]/10 text-[#1D4ED8] hover:bg-[#2563EB]/15",
+          )}
+        >
+          <Crosshair className="size-3.5" aria-hidden />
+          {picking ? "Picking…" : "Pick element"}
+        </button>
+        {!isMobile && (
+          <button
+            onClick={() => setPanelPrefs({ side: side === "left" ? "right" : "left" })}
+            aria-label={`Dock the panel on the ${side === "left" ? "right" : "left"}`}
+            title={`Dock on the ${side === "left" ? "right" : "left"} (now ${side})`}
+            className="grid size-8 place-items-center rounded-full hover:bg-black/5"
+          >
+            {side === "left" ? <PanelRight className="size-4" /> : <PanelLeft className="size-4" />}
+          </button>
+        )}
+        <button onClick={() => setOpen(false)} aria-label="Close Dev Tools" className="grid size-8 place-items-center rounded-full hover:bg-black/5">
+          <X className="size-4" />
+        </button>
+      </div>
+
+      <SearchBox onJump={jump} searchRef={searchRef} />
+      <ViewTabs view={view} setView={goTab} changeCount={changeCount} />
+
+      {detail && (
+        <div className="flex shrink-0 items-center gap-1 px-3 pt-2">
+          <button onClick={() => goTab(view === "Picked" ? "Quick" : "All")} className="inline-flex h-8 items-center gap-1 rounded-lg pr-2 text-[12px] font-medium text-[#1D4ED8] hover:bg-black/5">
+            <ArrowLeft className="size-3.5" aria-hidden />
+            {view === "Picked" ? "Quick settings" : "All settings"}
+          </button>
+          <h2 className="min-w-0 flex-1 truncate text-right text-[13px] font-semibold">{VIEW_LABEL[view]}</h2>
+        </div>
+      )}
+
+      <div className="pt-2">
+        <GuardBanner warnings={warnings} />
+      </div>
+
+      {/* Body */}
+      <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+        <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DUR.fast, ease: [...EASE.ui] }}>
+          {view === "Quick" && (
+            <QuickScreen
+              t={t}
+              patch={patch}
+              changeCount={changeCount}
+              onReset={doReset}
+              goTo={(tab, group) => goTab(tab, group)}
+            />
+          )}
+          {view === "All" && <AllSettings onOpen={(x) => goTab(x)} editsCount={t.edits.length} />}
+          {view === "Changes" && <ChangesView changes={changes} t={t} setTweaks={setTweaks} onReset={doReset} />}
+          {view === "Picked" &&
+            (selected ? (
+              <PickedScreen el={selected} renderTab={renderTab} edits={t.edits} setEdits={setEdits} onSelect={setSelected} onClose={() => setSelected(null)} onPick={startPicking} />
+            ) : (
+              <div className="rounded-xl border border-dashed border-black/20 p-5 text-center">
+                <p className="text-[13px] font-medium">Click an element on the page</p>
+                <p className="mt-1 text-[12px] text-black/60">Dev Tools will then show only the settings that change it.</p>
+                <button onClick={startPicking} className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-[13px] font-medium text-white hover:bg-[#1D4ED8]">
+                  <Crosshair className="size-3.5" aria-hidden /> Pick element
+                </button>
+              </div>
+            ))}
+          {detail && view !== "Picked" && renderTab(view as PanelTab)}
+        </motion.div>
+      </div>
+
+      {/* Footer: compare with the original, and undo */}
+      <div className="flex shrink-0 items-center gap-2 border-t border-black/10 p-3">
+        <button
+          onPointerDown={(e) => {
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {}
+            setOriginal(true);
+          }}
+          onPointerUp={() => setOriginal(false)}
+          onPointerCancel={() => setOriginal(false)}
+          onLostPointerCapture={() => setOriginal(false)}
+          onBlur={() => setOriginal(false)}
+          onKeyDown={(e) => {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              setOriginal(true);
+            }
+          }}
+          onKeyUp={(e) => {
+            if (e.key === " " || e.key === "Enter") setOriginal(false);
+          }}
+          onContextMenu={(e) => e.preventDefault()}
+          aria-pressed={original}
+          title="Press and hold to see the original design. Let go to come back."
+          className={cn(
+            "inline-flex h-10 min-w-0 flex-1 touch-none select-none items-center justify-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium",
+            original ? "border-black bg-black text-white" : "border-black/15 hover:bg-black/5",
+          )}
+        >
+          <Eye className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">Hold to see original</span>
+        </button>
+        <button onClick={undo} disabled={!canUndo} aria-label="Undo last change" title="Undo (Ctrl/⌘ Z)" className="grid size-10 place-items-center rounded-lg border border-black/15 hover:bg-black/5 disabled:opacity-40">
+          <Undo2 className="size-4" />
+        </button>
+        <button onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Shift Ctrl/⌘ Z)" className="grid size-10 place-items-center rounded-lg border border-black/15 hover:bg-black/5 disabled:opacity-40">
+          <Redo2 className="size-4" />
+        </button>
+      </div>
+    </>
+  );
 
   return (
     <>
-      <ThemeStyle tweaks={t} />
-      {(targetsOn || (open && tab === "Accessibility")) && <A11yLayer targets={targetsOn} />}
-      <EditsApplier edits={t.edits} />
+      <ThemeStyle tweaks={live} />
+      {(targetsOn || (open && view === "Accessibility")) && <A11yLayer targets={targetsOn} />}
+      <EditsApplier edits={live.edits} />
       <InlineTextEditor active={inlineEdit} onExit={exitInline} edits={t.edits} setEdits={setEdits} />
-      {t.grid && <GridOverlay />}
-      {t.breakpoint && <BreakpointBadge />}
+      {live.grid && <GridOverlay />}
+      {live.breakpoint && <BreakpointBadge />}
       {picking && <PickLayer onPick={onPick} onCancel={stopPicking} />}
-      {selected && !picking && open && tab === "Element" && (
-        <SelectionBox el={selected} />
-      )}
+      {selected && !picking && open && (view === "Picked" || view === "Element") && <SelectionBox el={selected} />}
 
-      <div
-        data-fd-devtools
-        className="fd-devtools"
-        style={{ fontFamily: "var(--font-geist), system-ui, sans-serif" }}
-      >
-        {!demo && (
-          <button
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-label="Dev Tools"
-            title="Dev Tools (Alt+D)"
+      <div data-fd-devtools className="fd-devtools" style={{ fontFamily: "var(--font-geist), system-ui, sans-serif" }}>
+        {!demo && !(open && isMobile) && (
+          <div
             className={cn(
-              "fixed bottom-20 max-md:bottom-[calc(88px+env(safe-area-inset-bottom))] z-[60] inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white pl-3 pr-4 text-[14px] font-medium text-[#0B1114] shadow-[0_10px_30px_rgba(0,0,0,0.15)] transition-transform hover:-translate-y-0.5",
+              "fixed bottom-20 max-md:bottom-[calc(88px+env(safe-area-inset-bottom))] z-[60] inline-flex h-11 items-center gap-1 rounded-full border border-black/10 bg-white pl-1 pr-1 text-[14px] font-medium text-[#0B1114] shadow-[0_10px_30px_rgba(0,0,0,0.15)]",
               pos,
             )}
           >
-            <span className="flex -space-x-1">
-              {(["brand", "glow", "night"] as const).map((k) => (
-                <span
-                  key={k}
-                  className="size-4 rounded-full ring-2 ring-white"
-                  style={{ background: t.colors[k] }}
-                />
-              ))}
-            </span>
-            Dev Tools
-            {changed && (
-              <span
-                className="size-1.5 rounded-full bg-amber-500"
-                aria-label="Changed from default"
-              />
+            <button
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-label="Dev Tools"
+              title="Dev Tools (Alt+D)"
+              className="inline-flex h-9 items-center gap-2 rounded-full pl-2.5 pr-2 hover:bg-black/5"
+            >
+              <span className="flex -space-x-1">
+                {(["brand", "glow", "night"] as const).map((k) => (
+                  <span key={k} className="size-4 rounded-full ring-2 ring-white" style={{ background: t.colors[k] }} />
+                ))}
+              </span>
+              Dev Tools
+            </button>
+            {changeCount > 0 && (
+              <button
+                onClick={() => {
+                  setOpen(true);
+                  goTab("Changes");
+                }}
+                title="See what you changed"
+                className="inline-flex h-8 items-center rounded-full bg-[#0B1114] px-3 text-[12px] font-medium text-white hover:bg-black"
+              >
+                {changeCount} change{changeCount === 1 ? "" : "s"}
+              </button>
             )}
-          </button>
+          </div>
+        )}
+
+        {original && (
+          <div role="status" className="fixed left-1/2 top-4 z-[70] -translate-x-1/2 rounded-full bg-[#0B1114] px-4 py-2 text-[13px] text-white shadow-xl">
+            Showing the original design. Let go to come back.
+          </div>
         )}
 
         {inlineEdit && (
           <div className="fixed left-1/2 top-4 z-[70] flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#0B1114] py-2 pl-4 pr-2 text-[13px] text-white shadow-xl">
-            <span className="size-2 rounded-full bg-[#2563EB]" aria-hidden />
+            <span className="size-2 rounded-full bg-[#60A5FA]" aria-hidden />
             Click any text to edit it · Enter saves · Esc cancels
             <button onClick={exitInline} className="rounded-full bg-white/15 px-3 py-1 text-[12px] hover:bg-white/25">
               Done
@@ -226,387 +428,38 @@ export function DevTools() {
 
         {picking && (
           <div className="fixed left-1/2 top-4 z-[70] flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#0B1114] py-2 pl-4 pr-2 text-[13px] text-white shadow-xl">
-            <Crosshair className="size-4 text-[#FF5C8A]" />
+            <Crosshair className="size-4 text-[#FF8FB0]" aria-hidden />
             Click any element to edit it
-            <button
-              onClick={stopPicking}
-              className="rounded-full bg-white/15 px-3 py-1 text-[12px] hover:bg-white/25"
-            >
+            <button onClick={stopPicking} className="rounded-full bg-white/15 px-3 py-1 text-[12px] hover:bg-white/25">
               Esc · Cancel
             </button>
           </div>
         )}
 
-        {open && (
-          <div
-            role="dialog"
-            aria-label="Dev Tools"
-            className={cn(
-              "fixed bottom-34 max-md:bottom-[calc(144px+env(safe-area-inset-bottom))] z-[60] flex max-h-[calc(100dvh-9.5rem)] max-md:max-h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] w-[min(420px,calc(100vw-40px))] flex-col overflow-hidden rounded-2xl border border-black/10 bg-white text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)] animate-in fade-in slide-in-from-bottom-2 duration-200",
-              pos,
-            )}
-          >
-            {/* Header */}
-            <div className="flex shrink-0 items-center gap-2 border-b border-black/10 px-4 py-3">
-              <SlidersHorizontal className="size-4" />
-              <p className="flex-1 text-[14px] font-semibold">Dev Tools</p>
-              <button
-                onClick={() => {
-                  setOpen(true);
-                  setTab("Element");
-                  setPicking((p) => !p);
-                }}
-                title="Pick an element to edit (Alt+E)"
-                className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium",
-                  picking
-                    ? "bg-[#FF005C] text-white"
-                    : "bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/15",
-                )}
-              >
-                <Crosshair className="size-3.5" />
-                {picking ? "Picking…" : "Pick element"}
-              </button>
-              <button
-                onClick={() =>
-                  setSide((s) => (s === "left" ? "right" : "left"))
-                }
-                aria-label="Move panel to the other side"
-                title="Move panel to the other side"
-                className="grid size-8 place-items-center rounded-full hover:bg-black/5"
-              >
-                <ArrowLeftRight className="size-4" />
-              </button>
-              <button
-                onClick={() => setOpen(false)}
-                aria-label="Close Dev Tools"
-                className="grid size-8 place-items-center rounded-full hover:bg-black/5"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <PanelNav tab={tab} setTab={setTab} editsCount={t.edits.length} onJump={jump} searchRef={searchRef} />
-
-            {/* Body */}
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              {tab === "Content" && (
-                <ContentTab
-                  t={t}
-                  patch={patch}
-                  onEditText={() => {
-                    setPicking(false);
-                    setInlineEdit(true);
-                  }}
-                />
+        <AnimatePresence>
+          {showSheet && (
+            <motion.div
+              key={isMobile ? "sheet" : "panel"}
+              role="dialog"
+              aria-label="Dev Tools"
+              data-fd-sheet={isMobile ? "" : undefined}
+              initial={isMobile ? { opacity: 0, y: "100%" } : { opacity: 0, y: DIST.ui }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={isMobile ? { opacity: 0, y: "100%" } : { opacity: 0, y: DIST.ui }}
+              transition={{ duration: isMobile ? DUR.drawer : DUR.ui, ease: [...(isMobile ? EASE.out : EASE.ui)] }}
+              className={cn(
+                "fixed z-[60] flex flex-col overflow-hidden border border-black/10 bg-white text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)]",
+                isMobile
+                  ? "inset-x-0 bottom-0 max-h-[78dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)]"
+                  : cn("bottom-34 max-h-[calc(100dvh-9.5rem)] w-[min(420px,calc(100vw-40px))] rounded-2xl", pos),
               )}
-              {tab === "Versions" && <VersionsTab t={t} setTweaks={setTweaks} />}
-              {tab === "Looks" && <LooksTab t={t} setTweaks={setTweaks} />}
-              {tab === "Brand" && <BrandTab t={t} patch={patch} />}
-              {tab === "Colors" && <ColorsTab t={t} patch={patch} />}
-              {tab === "Components" && <ComponentsTab t={t} patch={patch} />}
-              {tab === "Shape & depth" && <ShapeTab t={t} patch={patch} />}
-              {tab === "Icons & media" && <IconsMediaTab t={t} patch={patch} />}
-              {tab === "Typography" && <TypographyTab t={t} patch={patch} />}
-              {tab === "Motion" && <MotionTab t={t} patch={patch} />}
-              {tab === "Accessibility" && <A11yTab t={t} patch={patch} targetsOn={targetsOn} setTargetsOn={setTargetsOn} />}
-              {tab === "Export" && <ExportTab t={t} />}
-              {tab === "Layout" && <LayoutTab t={t} patch={patch} />}
-              {tab === "Element" &&
-                (selected ? (
-                  <ElementEditor
-                    el={selected}
-                    edits={t.edits}
-                    setEdits={setEdits}
-                    onSelect={setSelected}
-                    onClose={() => setSelected(null)}
-                  />
-                ) : (
-                  <EditsList
-                    edits={t.edits}
-                    setEdits={setEdits}
-                    onPick={() => setPicking(true)}
-                  />
-                ))}
-              {tab === "Debug" && (
-                <DebugTab t={t} patch={patch} setTweaks={setTweaks} />
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="flex shrink-0 gap-2 border-t border-black/10 p-3">
-              <button
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      "Reset every setting and remove all element edits?",
-                    )
-                  ) {
-                    reset();
-                    setSelected(null);
-                  }
-                }}
-                disabled={!changed}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] hover:bg-black/5 disabled:opacity-40"
-              >
-                <RotateCcw className="size-3.5" />
-                Reset all
-              </button>
-              <CopyButton
-                className="ml-auto"
-                label="Copy CSS"
-                text={() => exportCss(t)}
-              />
-            </div>
-          </div>
-        )}
+            >
+              {isMobile && <span aria-hidden className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-black/20" />}
+              {panelBody}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </>
-  );
-}
-
-type TabProps = { t: Tweaks; patch: (p: Partial<Tweaks>) => void };
-
-/* ---------- Looks ---------- */
-
-function LooksTab({
-  t,
-  setTweaks,
-}: {
-  t: Tweaks;
-  setTweaks: (t: Tweaks) => void;
-}) {
-  const keep = Object.fromEntries(KEEP_ON_LOOK.map((k) => [k, t[k]]));
-  return (
-    <div className="space-y-2">
-      <p className="text-[12px] text-black/55">
-        A look changes many settings at once. Fine-tune it in the other tabs.
-        Element edits are kept.
-      </p>
-      {LOOKS.map((l) => {
-        const next = normalizeTweaks({ ...D, ...l.tweaks, ...keep });
-        const on = JSON.stringify(next) === JSON.stringify(t);
-        const c = next.colors;
-        return (
-          <button
-            key={l.name}
-            onClick={() => setTweaks(next)}
-            className={cn(
-              "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors",
-              on
-                ? "border-black ring-1 ring-black"
-                : "border-black/10 hover:border-black/30",
-            )}
-          >
-            <span
-              className="grid size-11 shrink-0 place-items-center text-[15px] font-semibold text-white"
-              style={{
-                background: c.brand,
-                borderRadius: next.shape === "pill" ? 999 : 12 * next.radius,
-                fontFamily: fontCss(next.headingFont),
-                boxShadow: SHADOWS[next.shadow].css,
-              }}
-            >
-              Aa
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold">{l.name}</span>
-              <span className="block truncate text-[12px] text-black/55">
-                {l.desc}
-              </span>
-            </span>
-            {on && <Check className="size-4 shrink-0" />}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/* ---------- Layout ---------- */
-
-function LayoutTab({ t, patch }: TabProps) {
-  return (
-    <div className="space-y-6">
-      <LayoutChoicesGroup t={t} patch={patch} />
-      <Group title="Spacing">
-        <Slider
-          label="Space between sections"
-          value={t.density}
-          min={0.6}
-          max={1.4}
-          step={0.05}
-          format={(v) =>
-            `${v < 0.9 ? "Compact" : v > 1.1 ? "Spacious" : "Comfortable"} · ${pct(v)}`
-          }
-          defaultValue={D.density}
-          onChange={(v) => patch({ density: v })}
-        />
-        <Slider
-          label="All padding & gaps"
-          value={t.space}
-          min={0.75}
-          max={1.25}
-          step={0.05}
-          format={pct}
-          defaultValue={D.space}
-          onChange={(v) => patch({ space: v })}
-        />
-        <p className="text-[11px] text-black/45">
-          “All padding & gaps” also scales button heights, icon boxes and card
-          padding.
-        </p>
-      </Group>
-      <Group title="Width">
-        <Segmented
-          label="Content width"
-          value={String(t.container)}
-          options={[
-            ["1080", "1080"],
-            ["1200", "1200"],
-            ["1320", "1320"],
-            ["1440", "1440"],
-            ["1560", "1560"],
-          ]}
-          onChange={(v) => patch({ container: Number(v) })}
-        />
-      </Group>
-      <Group title="Image placeholders">
-        <Segmented
-          value={t.placeholder}
-          options={[
-            ["dots", "Dots"],
-            ["grid", "Grid"],
-            ["lines", "Lines"],
-            ["plain", "Plain"],
-          ]}
-          onChange={(v) => patch({ placeholder: v })}
-        />
-      </Group>
-    </div>
-  );
-}
-
-/* ---------- Debug ---------- */
-
-function DebugTab({
-  t,
-  patch,
-  setTweaks,
-}: TabProps & { setTweaks: (t: Tweaks) => void }) {
-  return (
-    <div className="space-y-6">
-      <Group title="Overlays">
-        <div className="space-y-2">
-          <Toggle
-            label="Layout grid"
-            hint="12 columns at the content width"
-            on={t.grid}
-            onChange={(v) => patch({ grid: v })}
-          />
-          <Toggle
-            label="Outline every element"
-            hint="Spot spacing and alignment issues"
-            on={t.outlines}
-            onChange={(v) => patch({ outlines: v })}
-          />
-          <Toggle
-            label="Breakpoint badge"
-            hint="Screen width and Tailwind breakpoint"
-            on={t.breakpoint}
-            onChange={(v) => patch({ breakpoint: v })}
-          />
-        </div>
-      </Group>
-      <ImportExport tweaks={t} onImport={setTweaks} />
-      <Group title="Shortcuts">
-        <ul className="space-y-1 text-[12px] text-black/60">
-          <li>
-            <Kbd>Alt</Kbd> + <Kbd>D</Kbd> open or close Dev Tools
-          </li>
-          <li>
-            <Kbd>Alt</Kbd> + <Kbd>E</Kbd> pick an element to edit
-          </li>
-          <li>
-            <Kbd>Ctrl/⌘</Kbd> + <Kbd>K</Kbd> search settings
-          </li>
-          <li>
-            <Kbd>Esc</Kbd> stop picking
-          </li>
-          <li>
-            <Kbd>↑</Kbd> <Kbd>↓</Kbd> in a size box: step by 1 (Shift 10, Alt
-            0.1)
-          </li>
-        </ul>
-      </Group>
-    </div>
-  );
-}
-
-function Kbd({ children }: { children: React.ReactNode }) {
-  return (
-    <kbd className="rounded border border-black/15 bg-black/[0.03] px-1.5 py-0.5 font-mono text-[11px]">
-      {children}
-    </kbd>
-  );
-}
-
-function ImportExport({
-  tweaks,
-  onImport,
-}: {
-  tweaks: Tweaks;
-  onImport: (t: Tweaks) => void;
-}) {
-  const [text, setText] = React.useState("");
-  const [msg, setMsg] = React.useState("");
-  return (
-    <Group title="Share settings">
-      <p className="text-[12px] text-black/55">
-        Copy the JSON to send your whole setup (including element edits) to a
-        teammate, or paste theirs to load it.
-      </p>
-      <CopyButton
-        label="Copy JSON"
-        dark={false}
-        text={() => JSON.stringify(tweaks, null, 2)}
-      />
-      <textarea
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setMsg("");
-        }}
-        placeholder="Paste settings JSON here"
-        rows={4}
-        className="w-full rounded-xl border border-black/10 p-2.5 font-mono text-[11px] outline-none focus:border-black"
-      />
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => {
-            try {
-              onImport(normalizeTweaks(JSON.parse(text)));
-              setMsg("Loaded.");
-              setText("");
-            } catch {
-              setMsg("That isn't valid JSON.");
-            }
-          }}
-          disabled={!text.trim()}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/10 px-3 text-[13px] hover:bg-black/5 disabled:opacity-40"
-        >
-          <ClipboardPaste className="size-3.5" />
-          Load settings
-        </button>
-        <span aria-live="polite" className="text-[12px] text-black/55">
-          {msg}
-        </span>
-      </div>
-      <SectionLabel className="pt-2">Copy CSS</SectionLabel>
-      <p className="text-[12px] text-black/55">
-        The “Copy CSS” button below gives the variables (and element edits) to
-        paste into globals.css, so a look becomes the real design.
-      </p>
-    </Group>
   );
 }

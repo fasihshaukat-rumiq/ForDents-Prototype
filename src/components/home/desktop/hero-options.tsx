@@ -58,7 +58,7 @@ function FilmContent({ small }: { small?: boolean }) {
         >
           <Play className="ml-1 size-6 fill-white" />
         </button>
-        <p className="text-[length:calc(16px*var(--fd-body-scale))] text-white/85">Dr. Sheru on why For Dents exists</p>
+        <p className="text-[length:calc(16px*var(--fd-body-scale))] text-white/85">Dr. Sheryar Khan on why For Dents exists</p>
         <p className="text-xs text-white/65">
           Stand-in footage · founder film in production
           <Sample dark />
@@ -159,7 +159,7 @@ function AltHero({ layout }: { layout: "split" | "video" }) {
               <Play className="ml-0.5 size-5 fill-white" />
             </button>
             <p className="text-xs text-white/70">
-              Dr. Sheru on why For Dents exists · Stand-in footage, founder film in production
+              Dr. Sheryar Khan on why For Dents exists · Stand-in footage, founder film in production
               <Sample dark />
             </p>
           </div>

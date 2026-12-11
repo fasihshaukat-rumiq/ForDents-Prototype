@@ -207,7 +207,7 @@ export function Hero({ anchorIds = true }: { anchorIds?: boolean } = {}) {
             >
               <Play className="ml-1 size-7 fill-white" />
             </button>
-            <p className="text-[length:calc(17px*var(--fd-body-scale))] text-white/80">Dr. Sheru on why For Dents exists</p>
+            <p className="text-[length:calc(17px*var(--fd-body-scale))] text-white/80">Dr. Sheryar Khan on why For Dents exists</p>
             <p className="text-xs text-white/60">
               Stand-in footage · founder film in production
               <Sample dark />
@@ -691,7 +691,7 @@ export function AppleFooter() {
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-line pt-5">
           <p>{`Copyright © 2026 ${brand.name}. All rights reserved.`}</p>
-          <p>Florida · Northern Virginia · New Jersey (coming soon)</p>
+          <p>Florida · Georgia · North & South Carolina</p>
         </div>
       </div>
     </footer>

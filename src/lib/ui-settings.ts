@@ -240,7 +240,9 @@ export function uiCss(ui: UiSettings): string {
   }
 
   /* Cards */
-  if (card.bg) css.push(`.fd-card{background-color:var(${card.bg === "soft" ? "--fd-mist" : "--color-brand-tint"}) !important}`);
+  // Cards on dark sections (bg-night-*, translucent white) keep their own dark fill, so their white text stays readable.
+  // Dev Tools also marks any other card whose text would fall below AA with data-fd-guard (see devtools/guard.tsx), and skips it.
+  if (card.bg) css.push(`.fd-card:not([class*="bg-night"]):not([class*="bg-white/"]):not([data-fd-guard]){background-color:var(${card.bg === "soft" ? "--fd-mist" : "--color-brand-tint"}) !important}`);
   if (card.border === "none") css.push(`.fd-card{--tw-ring-color:transparent !important;border-color:transparent !important}`);
   if (card.border === "brand") css.push(`.fd-card{--tw-ring-color:var(--fd-brand) !important;border-color:var(--fd-brand) !important}`);
   if (card.borderStyle) css.push(`.fd-card{border-style:${card.borderStyle} !important}`);

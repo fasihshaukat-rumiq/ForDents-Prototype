@@ -7,7 +7,7 @@ import { FINANCE_SAMPLE, PACKS, ROUTES } from "./data";
 export type Content = {
   /** Per pack id (see PACKS). Missing = value from data.ts. */
   packs: Record<string, { min?: number; max?: number }>;
-  finance: { rate?: number; years?: number; deferMonths?: number };
+  finance: { rate?: number; years?: number; deferMonths?: number; crownFee?: number };
   /** Service desk phone number as shown to visitors. */
   phone?: string;
   response: { triageHours?: number; visit?: string };
@@ -40,6 +40,7 @@ export function resolveFinance(c: Content) {
     rate: c.finance.rate ?? FINANCE_SAMPLE.rate,
     years: c.finance.years ?? FINANCE_SAMPLE.years,
     deferMonths: c.finance.deferMonths ?? FINANCE_SAMPLE.deferMonths,
+    crownFee: c.finance.crownFee ?? FINANCE_SAMPLE.crownFee,
   };
 }
 
@@ -78,6 +79,8 @@ export function normalizeContent(input: unknown): Content {
     const rate = num(f.rate, 0, 30);
     const years = num(f.years, 1, 30);
     const deferMonths = num(f.deferMonths, 0, 24);
+    const crownFee = num(f.crownFee, 100, 20000);
+    if (crownFee !== undefined) out.finance.crownFee = Math.round(crownFee);
     if (rate !== undefined) out.finance.rate = rate;
     if (years !== undefined) out.finance.years = Math.round(years);
     if (deferMonths !== undefined) out.finance.deferMonths = Math.round(deferMonths);

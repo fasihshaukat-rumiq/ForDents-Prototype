@@ -1,18 +1,21 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { usePlan } from "@/components/plan/plan-provider";
 import { Reveal } from "@/components/site/shared";
+import { useIsBrand } from "../shared/section-style";
 
 export function FinalCta() {
   const plan = usePlan();
+  const brand = useIsBrand();
   return (
-    <section className="bg-mist px-6 py-section text-center">
-      <Reveal>
-        <h2 className="mx-auto max-w-[760px] text-[length:calc(40px*var(--fd-heading-scale))] font-semibold leading-[1.05] tracking-[-0.025em] md:text-[length:calc(64px*var(--fd-heading-scale))]">
-          One plan. One team. Built by dentists.
+    <section className={cn("bg-mist px-6 py-section", !brand && "text-center")}>
+      <Reveal className={brand ? "mx-auto max-w-[1100px]" : undefined}>
+        <h2 className={cn("max-w-[760px] text-[length:calc(40px*var(--fd-heading-scale))] font-semibold leading-[1.05] tracking-[-0.025em] md:text-[length:calc(64px*var(--fd-heading-scale))]", !brand && "mx-auto")}>
+          {brand ? "Ready to plan your practice?" : "One plan. One team. Built by dentists."}
         </h2>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+        <div className={cn("mt-10 flex flex-wrap items-center gap-x-8 gap-y-4", !brand && "justify-center")}>
           <button
             onClick={() => plan.setOpen(true)}
             className="inline-flex h-12 items-center rounded-full bg-brand px-7 text-[length:calc(17px*var(--fd-body-scale))] font-medium text-white hover:bg-brand-hover"
