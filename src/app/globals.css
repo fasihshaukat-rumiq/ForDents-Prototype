@@ -441,3 +441,32 @@ html[data-fd-single] .bg-amber-300\/20 {
   background-color: #fef3c7;
   color: #78350f;
 }
+
+/*
+  "For Dents mix" (single mode, theme "mix"): Aqua clinic is the base. A section can swap its colour tokens with
+  data-fd-tone="sky" (information) or "rose" (warmth); components keep using the same tokens (bg-brand, bg-night ...).
+  The derived night shades are re-declared per scope because they were computed on <html>.
+  data-fd-bg sets a section's background so that tinted sections never touch: white, or that section's own mist.
+*/
+html[data-fd-mix] [data-fd-tone="sky"] {
+  --fd-brand: #0369a1;
+  --fd-glow: #7dd3fc;
+  --fd-mist: #f2f8fc;
+  --fd-night: #386591;
+  --fd-night-2: color-mix(in oklab, #386591 90%, white);
+  --fd-night-line: color-mix(in oklab, #386591 85%, white);
+}
+html[data-fd-mix] [data-fd-tone="rose"] {
+  --fd-brand: #9b4b57;
+  --fd-glow: #f3c1c6;
+  --fd-mist: #fbf6f6;
+  --fd-night: #7f515a;
+  --fd-night-2: color-mix(in oklab, #7f515a 90%, white);
+  --fd-night-line: color-mix(in oklab, #7f515a 85%, white);
+}
+html[data-fd-mix] :is([data-fd-bg] > div > section, [data-fd-bg] > div > div > section):not(.bg-night) {
+  background-color: var(--fd-surface);
+}
+html[data-fd-mix] :is([data-fd-bg="mist"] > div > section, [data-fd-bg="mist"] > div > div > section):not(.bg-night) {
+  background-color: var(--fd-mist);
+}

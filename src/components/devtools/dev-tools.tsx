@@ -35,6 +35,7 @@ import { ChangesView } from "./changes-view";
 import { GuardBanner, useGuardrails } from "./guard";
 import { PickedScreen } from "./element-settings";
 import { IS_SINGLE } from "@/lib/site-mode";
+import { useDevFlag } from "@/lib/dev-flag";
 import { SingleDevTools } from "./single-panel";
 import { EditsApplier, EditsList, ElementEditor, PickLayer, SelectionBox } from "./inspector";
 
@@ -64,7 +65,10 @@ function useIsMobile() {
 
 /** Single-site mode shows only the theme picker; the full panel below returns with SITE_MODE = "full". */
 export function DevTools() {
-  return IS_SINGLE ? <SingleDevTools /> : <DevToolsFull />;
+  const dev = useDevFlag();
+  void dev; // the ?dev=1 gate (lib/dev-flag.ts) is no longer used: the 3-colour picker shows for everyone
+  if (IS_SINGLE) return <SingleDevTools />;
+  return <DevToolsFull />;
 }
 
 function DevToolsFull() {

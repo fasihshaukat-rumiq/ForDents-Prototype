@@ -29,10 +29,10 @@ export function useJourneyVariant() {
 
 const VARIANTS = [null, JourneyV1, JourneyV2, JourneyV3, JourneyV4] as const;
 
-export function JourneyVariantSlot({ fallback }: { fallback: React.ReactNode }) {
+export function JourneyVariantSlot({ fallback, ...rest }: { fallback: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   const v = useJourneyVariant();
   const V = VARIANTS[v];
   if (!V) return <>{fallback}</>;
   // One component serves both widths (each variant is responsive), so the anchor id stays on the section root.
-  return <SectionPair id="journey" mobile={<V />} desktop={<V />} />;
+  return <SectionPair id="journey" mobile={<V />} desktop={<V />} {...rest} />;
 }

@@ -38,6 +38,27 @@ const APP_BODY = `var(--fd-app-font, ${APPLE_FONT})`;
 const APP_HEADING = `var(--fd-app-heading, ${APPLE_FONT})`;
 
 /*
+  "For Dents mix" (single mode): Aqua is the base; Sky tones the information sections (payment calculator, planning band,
+  Locations, booking); Rose is used sparingly (after-care promise, final call to action). `data-fd-tone` swaps the colour tokens
+  inside one section; `data-fd-bg` sets its background so tinted sections never touch (see globals.css).
+*/
+const TONE: Record<string, { "data-fd-tone": string; "data-fd-bg": string }> = {
+  "journey": { "data-fd-tone": "aqua", "data-fd-bg": "mist" },
+  "packs": { "data-fd-tone": "aqua", "data-fd-bg": "white" },
+  "finance": { "data-fd-tone": "sky", "data-fd-bg": "mist" },
+  "how-we-earn": { "data-fd-tone": "aqua", "data-fd-bg": "white" },
+  "services": { "data-fd-tone": "aqua", "data-fd-bg": "mist" },
+  "tiles": { "data-fd-tone": "aqua", "data-fd-bg": "white" },
+  "aftercare-promise": { "data-fd-tone": "rose", "data-fd-bg": "white" },
+  "protect": { "data-fd-tone": "aqua", "data-fd-bg": "mist" },
+  "locations": { "data-fd-tone": "sky", "data-fd-bg": "white" },
+  "visit": { "data-fd-tone": "sky", "data-fd-bg": "mist" },
+  "faq": { "data-fd-tone": "aqua", "data-fd-bg": "white" },
+  "planning-band": { "data-fd-tone": "sky", "data-fd-bg": "white" },
+  "final-cta": { "data-fd-tone": "rose", "data-fd-bg": "white" },
+};
+
+/*
   The combined homepage: D's Apple-style look, B's journey tour, and the sections the
   market research called for (prices, payments, how we're paid, an after-care promise,
   online booking). Order follows the homepage plan.
@@ -58,19 +79,19 @@ export function HomePage() {
   }, [order]);
   // Each section is ONE root element: the phone copy and the desktop copy, switched by CSS. The anchor id sits here.
   const sections: Record<string, React.ReactNode> = {
-    journey: <JourneyVariantSlot fallback={<SectionPair id="journey" mobile={<M.JourneyMobile />} desktop={<JourneySection />} />} />, // JOURNEY (?journey=1|2|3|4; none = this one)
-    packs: <SectionPair id="packs" mobile={<M.PacksMobile />} desktop={<PricedPacks />} />,
-    finance: <SectionPair id="finance" mobile={<M.FinanceMobile />} desktop={<PaymentCalculator />} />,
-    "how-we-earn": <SectionPair id="how-we-earn" mobile={brand ? <BrandHowWePaidMobile /> : <M.HowWePaidMobile />} desktop={brand ? <BrandHowWePaidDesktop /> : <HowWePaid />} />,
-    services: <SectionPair id="services" aliases={[{ id: "roadmap" }]} mobile={<M.ServicesMobile />} desktop={<ServicesDesktop />} />,
-    tiles: <SectionPair id="all-services" mobile={<Tiles id={null} />} desktop={<Tiles id={null} />} />,
-    "aftercare-promise": <SectionPair mobile={brand ? <BrandAftercareMobile /> : <M.AfterCareMobile />} desktop={brand ? <BrandAftercareDesktop /> : <AfterCarePromise />} />,
-    protect: <SectionPair id="aftercare" mobile={brand ? <BrandProtectMobile /> : <M.ProtectMobile />} desktop={brand ? <BrandProtectDesktop /> : <ProtectDesktop />} />,
-    locations: <SectionPair id="resources" aliases={[{ id: "book", bottom: "7rem" }]} mobile={brand ? <BrandLocationsMobile /> : <M.LocationsMobile />} desktop={brand ? <BrandLocationsDesktop /> : <LocationsDesktop />} />,
-    visit: <SectionPair id="visit" mobile={<M.VisitMobile />} desktop={<ShowroomBooking />} />,
-    faq: <SectionPair id="faq" mobile={<M.FaqMobile />} desktop={<FaqSection />} />,
-    "planning-band": <SectionPair mobile={<PlanningBand />} desktop={<PlanningBand />} />,
-    "final-cta": IS_SINGLE ? <SectionPair mobile={<FinalCtaCard />} desktop={<FinalCtaCard />} /> : <SectionPair mobile={<M.FinalCtaMobile />} desktop={<FinalCta />} />,
+    journey: <JourneyVariantSlot {...TONE["journey"]} fallback={<SectionPair {...TONE["journey"]} id="journey" mobile={<M.JourneyMobile />} desktop={<JourneySection />} />} />, // JOURNEY (?journey=1|2|3|4; none = this one)
+    packs: <SectionPair {...TONE["packs"]} id="packs" mobile={<M.PacksMobile />} desktop={<PricedPacks />} />,
+    finance: <SectionPair {...TONE["finance"]} id="finance" mobile={<M.FinanceMobile />} desktop={<PaymentCalculator />} />,
+    "how-we-earn": <SectionPair {...TONE["how-we-earn"]} id="how-we-earn" mobile={brand ? <BrandHowWePaidMobile /> : <M.HowWePaidMobile />} desktop={brand ? <BrandHowWePaidDesktop /> : <HowWePaid />} />,
+    services: <SectionPair {...TONE["services"]} id="services" aliases={[{ id: "roadmap" }]} mobile={<M.ServicesMobile />} desktop={<ServicesDesktop />} />,
+    tiles: <SectionPair {...TONE["tiles"]} id="all-services" mobile={<Tiles id={null} />} desktop={<Tiles id={null} />} />,
+    "aftercare-promise": <SectionPair {...TONE["aftercare-promise"]} mobile={brand ? <BrandAftercareMobile /> : <M.AfterCareMobile />} desktop={brand ? <BrandAftercareDesktop /> : <AfterCarePromise />} />,
+    protect: <SectionPair {...TONE["protect"]} id="aftercare" mobile={brand ? <BrandProtectMobile /> : <M.ProtectMobile />} desktop={brand ? <BrandProtectDesktop /> : <ProtectDesktop />} />,
+    locations: <SectionPair {...TONE["locations"]} id="resources" aliases={[{ id: "book", bottom: "7rem" }]} mobile={brand ? <BrandLocationsMobile /> : <M.LocationsMobile />} desktop={brand ? <BrandLocationsDesktop /> : <LocationsDesktop />} />,
+    visit: <SectionPair {...TONE["visit"]} id="visit" mobile={<M.VisitMobile />} desktop={<ShowroomBooking />} />,
+    faq: <SectionPair {...TONE["faq"]} id="faq" mobile={<M.FaqMobile />} desktop={<FaqSection />} />,
+    "planning-band": <SectionPair {...TONE["planning-band"]} mobile={<PlanningBand />} desktop={<PlanningBand />} />,
+    "final-cta": IS_SINGLE ? <SectionPair {...TONE["final-cta"]} mobile={<FinalCtaCard />} desktop={<FinalCtaCard />} /> : <SectionPair {...TONE["final-cta"]} mobile={<M.FinalCtaMobile />} desktop={<FinalCta />} />,
   };
   return (
     <HomeStateProvider>

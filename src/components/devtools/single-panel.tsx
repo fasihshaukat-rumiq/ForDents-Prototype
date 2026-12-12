@@ -9,6 +9,9 @@ import { usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
 import { ThemeStyle } from "./theme-style";
 
+
+// The boss only switches between the three colours, so "Hold to see original" is hidden (kept in code).
+const SHOW_HOLD_ORIGINAL = false;
 /*
   Dev Tools in single-site mode (lib/site-mode.ts): a 3-swatch theme picker and "Hold to see original".
   Every other control stays in dev-tools.tsx and comes back when SITE_MODE is "full".
@@ -54,10 +57,10 @@ export function SingleDevTools() {
         {(open || !demo) && (
           <div className={cn("fixed bottom-20 z-[60] flex flex-col items-end gap-2 max-md:bottom-[calc(88px+env(safe-area-inset-bottom))]", pos, side === "left" && "items-start")}>
             {open && (
-              <div role="dialog" aria-label="Theme" className="w-[260px] rounded-2xl border border-black/10 bg-white p-3 text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)]">
+              <div role="dialog" aria-label="Theme" className="w-[280px] rounded-2xl border border-black/10 bg-white p-3 text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)]">
                 <p id="fd-theme-label" className="px-1 text-[13px] font-semibold">Theme</p>
                 <div role="radiogroup" aria-labelledby="fd-theme-label" className="mt-2 grid grid-cols-3 gap-2">
-                  {THEMES.map((th) => {
+                  {THEMES.filter((t) => t.key !== "mix").map((th) => {
                     const c = themeColors(th.key);
                     const on = theme === th.key;
                     return (
@@ -79,6 +82,7 @@ export function SingleDevTools() {
                     );
                   })}
                 </div>
+                {SHOW_HOLD_ORIGINAL && (
                 <button
                   onPointerDown={(e) => {
                     try {
@@ -110,6 +114,7 @@ export function SingleDevTools() {
                   <Eye className="size-4 shrink-0" aria-hidden />
                   Hold to see original
                 </button>
+                )}
               </div>
             )}
             {!demo && (

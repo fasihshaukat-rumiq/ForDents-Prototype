@@ -12,7 +12,7 @@ import { usd } from "./format";
 /* Shared by the desktop and phone payment calculators. All the maths is the same as before; this only adds the extra results. */
 
 // Teal tints that read on the dark result panel (bars need 3:1 against it; text on them passes AA).
-const TEAL = "bg-[color-mix(in_oklab,var(--fd-brand)_78%,white)]";
+const TEAL = "bg-[color-mix(in_oklab,var(--fd-brand)_70%,white)]";
 const TEAL_LIGHT = "bg-[color-mix(in_oklab,var(--fd-brand)_28%,white)]";
 
 export type CalcInput = { amount: number; rate: number; years: number; defer: boolean; deferMonths: number; crownFee: number };

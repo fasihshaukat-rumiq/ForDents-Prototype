@@ -66,7 +66,7 @@ export function PhonePacks() {
             >
               <div className="relative">
                 <MediaPlaceholder label={`${p.name} photo`} media={PACK_MEDIA[p.id]} className="aspect-[16/10] rounded-none" sizes="82vw" />
-                {isFeatured && <span className="absolute left-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">Most chosen</span>}
+                {isFeatured && <span data-fd-tone="rose" className="absolute left-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">Most chosen</span>}
               </div>
               <div className="px-5 pt-5">
                 <h3 className="text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">{p.name}</h3>

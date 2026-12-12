@@ -62,6 +62,8 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
     // Single-site mode: the hero scrim keeps its deep colour while the other dark surfaces use the lighter night.
     if (IS_SINGLE && th && !orig) document.documentElement.style.setProperty("--fd-scrim", themeScrim(th));
     else document.documentElement.style.removeProperty("--fd-scrim");
+    // "For Dents mix": Aqua base plus section tones (Sky, Rose). Only while that theme is showing.
+    document.documentElement.toggleAttribute("data-fd-mix", IS_SINGLE && th === "mix" && !orig);
   }, []);
   const bump = React.useCallback(() => setCounts({ undo: past.current.length, redo: future.current.length }), []);
 

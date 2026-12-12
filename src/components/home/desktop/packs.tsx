@@ -29,7 +29,7 @@ function PackCard({ p, i, className }: { p: Pack; i: number; className?: string 
     >
       <div className="relative">
         <MediaPlaceholder label={`${p.name} photo`} media={PACK_MEDIA[p.id]} className="aspect-[16/10] rounded-none" sizes="(min-width: 768px) 33vw, 100vw" />
-        {featured && <span className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">Most chosen</span>}
+        {featured && <span data-fd-tone="rose" className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">Most chosen</span>}
       </div>
       <div className="px-7 pt-6">
         <h3 className="text-[length:calc(24px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">{p.name}</h3>
@@ -100,7 +100,7 @@ function PacksTable({ packs }: { packs: Pack[] }) {
             </th>
             {packs.map((p, i) => (
               <th key={p.id} scope="col" className={cn("px-6 pb-6 pt-6 text-left align-top font-normal", i === 1 && "bg-brand-tint/60")}>
-                <span className={cn("mb-3 inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold", i === 1 ? "bg-brand text-white" : "invisible")}>Most chosen</span>
+                <span className={cn("mb-3 inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold", i === 1 ? "bg-brand text-white" : "invisible")} data-fd-tone="rose">Most chosen</span>
                 <span className="block text-lg font-semibold leading-snug">{p.name}</span>
                 <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="whitespace-nowrap text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">

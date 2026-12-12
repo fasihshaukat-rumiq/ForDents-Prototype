@@ -21,23 +21,25 @@ export const SINGLE_ONLY_SECTIONS: readonly string[] = ["planning-band"];
 /* ---------- ?theme=rose|aqua|sky ---------- */
 
 export const THEMES = [
+  { key: "mix", name: "For Dents mix", palette: "Aqua clinic" },
   { key: "rose", name: "Rose gold", palette: "Rose gold" },
   { key: "aqua", name: "Aqua clinic", palette: "Aqua clinic" },
   { key: "sky", name: "Sky dental", palette: "Sky dental" },
 ] as const;
 export type ThemeKey = (typeof THEMES)[number]["key"];
+/** The default is Aqua clinic. ("mix" below is unused: Aqua clinic as the base, with section-scoped Sky (information) and Rose (warmth) tones (see globals.css, data-fd-tone); not offered in the picker and not accepted from ?theme= or a saved pick.) */
 export const DEFAULT_THEME: ThemeKey = "aqua";
 export const THEME_STORAGE_KEY = "fordents-theme-v2";
 
 export function parseTheme(v: unknown): ThemeKey | null {
-  return THEMES.some((t) => t.key === v) ? (v as ThemeKey) : null;
+  return v !== "mix" && THEMES.some((t) => t.key === v) ? (v as ThemeKey) : null;
 }
 
 /** Mid-tone "deep brand colour" for every dark surface (cards, finance panel, Journey, Highlights, final CTA, footer, dark buttons). `ink` (body text) stays dark.
  *  White on each: Aqua 6.4, Rose 6.5, Sky 6.1 : 1 (5.6+ on a white/10 tile). Text on these is white; glow is for icons and fills only. */
-const NIGHT: Record<ThemeKey, string> = { aqua: "#306673", rose: "#7F515A", sky: "#386591" };
+const NIGHT: Record<ThemeKey, string> = { mix: "#306673", aqua: "#306673", rose: "#7F515A", sky: "#386591" };
 /** The hero keeps its earlier deep scrim colour (the hero is not part of the lighter-dark change). */
-const SCRIM: Record<ThemeKey, string> = { aqua: "#173F4A", rose: "#3B2329", sky: "#1B3552" };
+const SCRIM: Record<ThemeKey, string> = { mix: "#173F4A", aqua: "#173F4A", rose: "#3B2329", sky: "#1B3552" };
 export const themeScrim = (key: ThemeKey) => SCRIM[key];
 
 export function themeColors(key: ThemeKey): Colors {
@@ -46,7 +48,7 @@ export function themeColors(key: ThemeKey): Colors {
 }
 
 /** Colors only, for the inline script that paints the theme before React loads (no flash of the old colours). */
-export const THEME_COLORS_JSON = JSON.stringify(Object.fromEntries(THEMES.map((t) => [t.key, { ...themeColors(t.key), scrim: SCRIM[t.key] }])));
+export const THEME_COLORS_JSON = JSON.stringify(Object.fromEntries(THEMES.filter((t) => t.key !== "mix").map((t) => [t.key, { ...themeColors(t.key), scrim: SCRIM[t.key] }])));
 
 /** Mix two #RRGGBB colours: `amount` of `a`, the rest of `b`. */
 function mix(a: string, b: string, amount: number) {

@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           // Single-site mode: paint the chosen theme before React loads, so there is no flash of the old colours.
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){try{var m=${THEME_COLORS_JSON};var k=new URLSearchParams(location.search).get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],s=document.documentElement.style;for(var n in c)s.setProperty("--fd-"+n,c[n])}catch(e){}})()`,
+              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","")}catch(e){}})()`,
             }}
           />
         )}
