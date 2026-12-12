@@ -50,7 +50,7 @@ export function PhonePacks() {
         role="group"
         aria-roledescription="carousel"
         aria-label="Starter Packs"
-        className="mt-8 grid snap-x snap-mandatory auto-cols-[82%] grid-flow-col grid-rows-[repeat(6,auto)] gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-8 grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {PACKS.map((p, i) => {
           const from = monthlyPayment(p.min, FINANCE.rate, FINANCE.years);
@@ -61,20 +61,19 @@ export function PhonePacks() {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${PACKS.length}: ${p.name}`}
               className={cn(
-                "fd-card shadow-card row-span-6 grid snap-center grid-rows-subgrid gap-0 overflow-hidden rounded-panel bg-surface",
+                "fd-card shadow-card flex snap-center flex-col overflow-hidden rounded-panel bg-surface",
                 isFeatured ? "ring-2 ring-brand" : "ring-1 ring-line",
               )}
             >
               <div className="relative">
-                <MediaPlaceholder label={`${p.name} photo`} media={PACK_MEDIA[p.id]} className="aspect-[16/10] rounded-none" sizes="82vw" />
+                <MediaPlaceholder label={`${p.name} photo`} media={PACK_MEDIA[p.id]} className="aspect-[16/10] rounded-none" sizes="86vw" />
                 {isFeatured && <span data-fd-tone="rose" className="absolute left-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">Most chosen</span>}
               </div>
+              {/* Content flows top-down with fixed spacing; only the bottom area stretches (mt-auto), never the gap above the price. */}
               <div className="px-5 pt-5">
                 <h3 className="text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">{p.name}</h3>
                 <p className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Best for: {p.bestFor}</p>
-              </div>
-              <div className="px-5 pt-4">
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="whitespace-nowrap text-[length:calc(26px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em]">
                     {k(p.min)} – {k(p.max)}
                   </span>
@@ -84,7 +83,7 @@ export function PhonePacks() {
                   or from about <span className="font-semibold text-ink">{usd(from)}/mo</span> over {FINANCE.years} years
                 </p>
               </div>
-              <ul className="mt-5 space-y-2 border-t border-line px-5 pt-4">
+              <ul className="mx-5 mt-5 space-y-2 border-t border-line pt-4">
                 {p.items.slice(0, 3).map((it) => (
                   <li key={it} className="flex gap-2.5 text-[length:calc(15px*var(--fd-body-scale))]">
                     <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.5} />
@@ -101,7 +100,7 @@ export function PhonePacks() {
                   <SERVICE_ICONS.warranty className="size-3.5" /> Warranty included
                 </span>
               </div>
-              <div className="flex flex-col gap-1 px-5 pb-5 pt-4">
+              <div className="mt-auto flex flex-col items-center gap-3 px-5 pb-5 pt-5">
                 <AddToPlanButton id={p.id} tone="brand" pill label="Add to plan" shortLabel="In your plan" className="h-12 w-full" />
                 <a href="#finance" className="inline-flex min-h-11 items-center justify-center gap-1 text-[length:calc(15px*var(--fd-body-scale))] text-brand">
                   See payments <ChevronRight className="size-4" />

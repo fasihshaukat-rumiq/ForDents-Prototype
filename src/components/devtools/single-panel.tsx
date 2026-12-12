@@ -10,6 +10,7 @@ import { useTweaks } from "./tweaks-provider";
 import { ThemeStyle } from "./theme-style";
 
 
+// Phone: the floating swatch is hidden (max-md:hidden on .fd-theme-fab); the phone menu carries a Theme row instead.
 // The boss only switches between the three colours, so "Hold to see original" is hidden (kept in code).
 const SHOW_HOLD_ORIGINAL = false;
 /*
@@ -55,7 +56,7 @@ export function SingleDevTools() {
           </div>
         )}
         {(open || !demo) && (
-          <div className={cn("fixed bottom-20 z-[60] flex flex-col items-end gap-2 max-md:bottom-[calc(88px+env(safe-area-inset-bottom))]", pos, side === "left" && "items-start")}>
+          <div className={cn("fd-theme-fab max-md:hidden fixed bottom-20 z-[60] flex flex-col items-end gap-2 max-md:bottom-[calc(81px+env(safe-area-inset-bottom))] max-md:left-5 max-md:right-auto max-md:items-start", pos, side === "left" && "items-start")}>
             {open && (
               <div role="dialog" aria-label="Theme" className="w-[280px] rounded-2xl border border-black/10 bg-white p-3 text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)]">
                 <p id="fd-theme-label" className="px-1 text-[13px] font-semibold">Theme</p>
@@ -123,14 +124,16 @@ export function SingleDevTools() {
                 aria-expanded={open}
                 aria-label="Theme"
                 title="Theme (Alt+D)"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white pl-3 pr-4 text-[14px] font-medium text-[#0B1114] shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white pl-3 pr-4 text-[14px] font-medium text-[#0B1114] shadow-[0_10px_30px_rgba(0,0,0,0.15)] max-md:size-10 max-md:justify-center max-md:p-0 max-md:ring-2 max-md:ring-white"
               >
-                <span className="flex -space-x-1" aria-hidden>
+                <span className="flex -space-x-1 max-md:hidden" aria-hidden>
                   {(["brand", "glow", "night"] as const).map((k) => (
                     <span key={k} className="size-4 rounded-full ring-2 ring-white" style={{ background: live.colors[k] }} />
                   ))}
                 </span>
-                Theme
+                {/* Phone: a single round swatch (brand / glow / night) instead of the pill. */}
+                <span aria-hidden className="hidden size-6 rounded-full max-md:block" style={{ background: `conic-gradient(${live.colors.brand} 0 33%, ${live.colors.glow} 0 66%, ${live.colors.night} 0)` }} />
+                <span className="max-md:sr-only">Theme</span>
               </button>
             )}
           </div>

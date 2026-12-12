@@ -30,7 +30,9 @@ import { BrandProtectDesktop, BrandProtectMobile } from "./brand/protect";
 import { BrandLocationsDesktop, BrandLocationsMobile } from "./brand/locations";
 import { PhoneHeader } from "./mobile/header";
 import { PhoneBottomBar } from "./mobile/bottom-bar";
+import { PhoneBookPill } from "./mobile/book-pill";
 import { PhoneFooter } from "./mobile/footer";
+import { SingleHeader } from "./shared/site-header";
 import { HowWeWork } from "./shared/how-we-work";
 import { SingleFooter } from "./shared/site-footer";
 
@@ -102,15 +104,21 @@ export function HomePage() {
       className="bg-surface text-ink antialiased"
       style={{ fontFamily: APP_BODY, ["--fd-font-heading" as string]: APP_HEADING }}
     >
-      {/* Desktop nav from 768px (display: contents keeps it sticky); the phone header below 768px. */}
-      <div className="hidden md:contents">
-        <ViewportOnly only="desktop">
-          <LocalNav overviewHref="#journey" phone />
-        </ViewportOnly>
-      </div>
-      <ViewportOnly only="mobile">
-        <PhoneHeader />
-      </ViewportOnly>
+      {IS_SINGLE ? (
+        <SingleHeader />
+      ) : (
+        <>
+          {/* Desktop nav from 768px (display: contents keeps it sticky); the phone header below 768px. */}
+          <div className="hidden md:contents">
+            <ViewportOnly only="desktop">
+              <LocalNav overviewHref="#journey" phone />
+            </ViewportOnly>
+          </div>
+          <ViewportOnly only="mobile">
+            <PhoneHeader />
+          </ViewportOnly>
+        </>
+      )}
       <SkipLink />
       {hiddenCss && <style>{hiddenCss}</style>}
       {/* Target for "#plan" links (the plan drawer opens from plan-provider). Fixed, so following it never scrolls the page. */}
@@ -130,8 +138,7 @@ export function HomePage() {
       </div>
       <ViewportOnly only="mobile">
         {IS_SINGLE ? <SingleFooter /> : <PhoneFooter />}
-        {IS_SINGLE && <div aria-hidden className="h-[calc(96px+env(safe-area-inset-bottom))] bg-mist" />}
-        <PhoneBottomBar />
+        {IS_SINGLE ? <PhoneBookPill /> : <PhoneBottomBar />}
       </ViewportOnly>
     </div>
     </HomeStateProvider>

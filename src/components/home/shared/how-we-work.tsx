@@ -14,9 +14,12 @@ const CARDS: { title: string; line: string; icon: ServiceIconKey }[] = [
   { title: "Installed & calibrated", line: "Every unit set up and tested before day one.", icon: "calibrated" },
 ];
 
-const STRIDE = 276; // card 260 + gap 16
+const STRIDE = 276; // desktop default: card 260 + gap 16 (measured at runtime, phone cards are 78vw)
 const REST = 2500;
 const STEP = 700;
+/** Continuous slow drift (boss preference) instead of rest-and-step. Speed in px per second. */
+const CONTINUOUS = true;
+const SPEED = 22;
 
 function Cards({ hidden }: { hidden?: boolean }) {
   return (
@@ -24,7 +27,7 @@ function Cards({ hidden }: { hidden?: boolean }) {
       {CARDS.map((c) => (
         <li
           key={c.title}
-          className="fd-hww-card flex w-[260px] shrink-0 flex-col gap-3 rounded-2xl border border-line bg-white p-5 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgba(11,17,20,0.28)]"
+          className="fd-hww-card flex w-[78vw] shrink-0 md:w-[260px] flex-col gap-3 rounded-2xl border border-line bg-white p-5 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgba(11,17,20,0.28)]"
         >
           <IconBadge icon={SERVICE_ICONS[c.icon]} variant="hex" />
           <div>
@@ -37,7 +40,7 @@ function Cards({ hidden }: { hidden?: boolean }) {
   );
 }
 
-/** "How we work" cards under the hero (single mode). Rests 2.5s, slides one card (700ms), repeats; the first card is
+/** "How we work" cards under the hero (single mode). Drifts slowly and continuously (CONTINUOUS); the older rest-and-step mode rests 2.5s, slides one card (700ms), repeats; the first card is
  *  recycled to the end so there is no jump. Pauses on hover/focus and with the Pause button. Reduced motion: static grid. */
 export function HowWeWork() {
   const [paused, setPaused] = React.useState(false);
@@ -45,11 +48,25 @@ export function HowWeWork() {
   const [i, setI] = React.useState(0);
   const [snap, setSnap] = React.useState(false); // jump back without animating
   const reduce = useReducedMotion();
+  const trackRef = React.useRef<HTMLDivElement>(null);
+  const [stride, setStride] = React.useState(STRIDE);
+  React.useLayoutEffect(() => {
+    // Real distance between two neighbouring cards (card width + gap, fractional), re-measured on every resize.
+    const measure = () => {
+      const cards = trackRef.current?.querySelectorAll<HTMLElement>(".fd-hww-card");
+      if (cards && cards.length > 1) setStride(cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (trackRef.current) ro.observe(trackRef.current);
+    ro.observe(document.documentElement);
+    return () => ro.disconnect();
+  }, []);
   const stop = paused || hold || !!reduce;
   const n = CARDS.length;
 
   React.useEffect(() => {
-    if (stop) return;
+    if (stop || CONTINUOUS) return;
     const t = window.setTimeout(() => {
       setSnap(false);
       setI((v) => v + 1);
@@ -86,19 +103,28 @@ export function HowWeWork() {
         onBlur={() => setHold(false)}
       >
         <div
-          className="fd-hww-track flex w-max"
-          style={{
-            transform: `translateX(${-i * STRIDE}px)`,
-            transition: snap || reduce ? "none" : `transform ${STEP}ms cubic-bezier(0.65, 0, 0.35, 1)`,
-          }}
+          ref={trackRef}
+          className="fd-hww-track flex w-max max-md:pl-5"
+          style={
+            CONTINUOUS
+              ? {
+                  ["--hww-dist" as string]: `${n * stride}px`,
+                  animation: reduce ? "none" : `fd-hww-flow ${Math.round((n * stride) / SPEED)}s linear infinite`,
+                  animationPlayState: stop ? "paused" : "running",
+                }
+              : {
+                  transform: `translateX(${-i * stride}px)`,
+                  transition: snap || reduce ? "none" : `transform ${STEP}ms cubic-bezier(0.65, 0, 0.35, 1)`,
+                }
+          }
         >
           <Cards />
           <Cards hidden />
           <Cards hidden />
         </div>
       </div>
-      <div className="mx-auto mt-2 flex max-w-[1280px] items-center justify-between px-6">
-        <div aria-hidden className="fd-hww-bars flex items-center gap-2">
+      <div className="mx-auto mt-2 flex max-w-[1280px] items-center justify-end px-5 md:px-6">
+        <div aria-hidden className="fd-hww-bars hidden items-center gap-2">{/* step bars hidden (boss feedback); kept in code */}
           {CARDS.map((c, k) => (
             <span key={c.title} className={cn("h-0.5 w-8 rounded-full transition-colors duration-300", k === active ? "bg-brand" : "bg-ink/55")} />
           ))}
