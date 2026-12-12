@@ -64,7 +64,7 @@ export function FinalCtaCard() {
               </div>
               {/* The showroom photo (same media as the Orlando showroom tile). On desktop it stretches to the height of the text block. */}
               <figure className="relative aspect-[4/3] overflow-hidden rounded-[20px] md:col-span-5 md:aspect-auto md:min-h-[300px]">
-                <MediaPlaceholder label="Orlando showroom" media="operatoryRoom" sizes="(min-width: 768px) 40vw, 100vw" className="absolute inset-0 !rounded-none" />
+                <MediaPlaceholder label="Orlando showroom" media="tileShowroom" sizes="(min-width: 768px) 40vw, 100vw" className="absolute inset-0 !rounded-none" />
                 <figcaption className="absolute bottom-3 left-3 inline-flex items-center rounded-full bg-night/80 px-3.5 py-1.5 text-[length:calc(14px*var(--fd-body-scale))] font-medium text-white backdrop-blur">
                   Our Orlando showroom
                   <Sample dark />

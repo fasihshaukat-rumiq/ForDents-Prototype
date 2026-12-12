@@ -39,6 +39,14 @@ export const MEDIA = {
   packEssential: own("/media/packs/essential.webp", "Bright dental operatory with one chair, delivery unit and autoclave"),
   packDigital: own("/media/packs/digital.webp", "The same operatory with an intraoral scanner cart and a chairside milling unit"),
   packFull: own("/media/packs/full-digital.webp", "The same operatory with a scanner, 3D printer and a CBCT imaging unit"),
+  // Service tiles and final CTA: same clinic style (white, light oak, light grey floor, soft daylight).
+  tileSpace: own("/media/tiles/space.webp", "Single-storey Florida medical plaza with a glass dental storefront and palm trees"),
+  tileDesign: own("/media/tiles/design.webp", "Bright dental reception with a curved oak front desk and grey lounge chairs"),
+  tileFinancing: own("/media/tiles/financing.webp", "A dentist in scrubs reviewing financing charts on a tablet with an advisor"),
+  tileSoftware: own("/media/tiles/software.webp", "A dentist in scrubs using practice management software at a desk"),
+  tileBooking: own("/media/tiles/booking.webp", "A phone showing a confirmed appointment in front of a bright reception"),
+  tileAftercare: own("/media/tiles/aftercare.webp", "A service technician repairing the base of a dental chair"),
+  tileShowroom: own("/media/tiles/showroom.webp", "A calm, bright operatory in the Orlando showroom"),
   // Photos
   operatory: unsplash("1629909613654-28e377c37b09", "e7MJLM5VGjY", "Bright modern dental operatory with a treatment chair"),
   operatoryDesk: unsplash("1704455306251-b4634215d98f", "Fdku_oMrDvk", "Dental operatory with chair, light and workstation"),

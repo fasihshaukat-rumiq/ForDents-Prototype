@@ -410,14 +410,15 @@ type Tile = {
 };
 
 const TILES: Tile[] = [
-  { id: "equipment", title: "Starter Packs", sub: "Every operatory. Ready on day one.", tone: "mist", wide: true, href: "#packs", media: "Operatory render", img: "operatoryDesk" },
-  { id: "warranty", title: "After-care", sub: "Installed, trained and serviced in the US.", tone: "dark", wide: true, href: "#aftercare", media: "Technician at work", img: "technician" },
-  { id: "lease", title: "Find your space", sub: "Tenant-only real estate.", tone: "mist", href: "#faq", media: "Clinic exterior", img: "building" },
-  { id: "design", title: "Design that flows", sub: "Ergonomic layouts and 3D floor plans.", tone: "mist", href: "#faq", media: "3D floor plan", img: "waiting" },
-  { id: "finance", title: "Financing, explained", sub: "Startup, equipment and working-capital options.", tone: "dark", href: "#faq", media: "Financing guidance", img: "tablet", icon: Landmark },
-  { id: "software", title: "Practice software", sub: "Patient management systems, billing, in-house membership plans.", tone: "mist", href: "#faq", media: "Software screen", img: "xray" },
-  { id: "marketing", title: "Get found. Get booked.", sub: "Digital marketing and tech solutions that respect patient privacy.", tone: "mist", href: "#faq", media: "Campaign preview", img: "phone" },
-  { title: "Orlando showroom", sub: "See it. Sit in it. Then decide.", tone: "dark", href: "#resources", media: "Showroom photo", img: "operatoryRoom", icon: Armchair },
+  // Starter Packs leads (wide), then the journey: space → design → equipment → financing → software → marketing → after-care → showroom.
+  { id: "equipment", title: "Starter Packs", sub: "Every operatory. Ready on day one.", tone: "mist", wide: true, href: "#packs", media: "Operatory render", img: "packFull" },
+  { id: "lease", title: "Find your space", sub: "Tenant-only real estate.", tone: "mist", href: "#faq", media: "Clinic exterior", img: "tileSpace" },
+  { id: "design", title: "Design that flows", sub: "Ergonomic layouts and 3D floor plans.", tone: "mist", href: "#faq", media: "3D floor plan", img: "tileDesign" },
+  { id: "finance", title: "Financing, explained", sub: "Startup, equipment and working-capital options.", tone: "dark", href: "#faq", media: "Financing guidance", img: "tileFinancing", icon: Landmark },
+  { id: "software", title: "Practice software", sub: "Patient management systems, billing, in-house membership plans.", tone: "mist", href: "#faq", media: "Software screen", img: "tileSoftware" },
+  { id: "marketing", title: "Get found. Get booked.", sub: "Digital marketing and tech solutions that respect patient privacy.", tone: "mist", href: "#faq", media: "Campaign preview", img: "tileBooking" },
+  { id: "warranty", title: "After-care", sub: "Installed, trained and serviced in the US.", tone: "dark", href: "#aftercare", media: "Technician at work", img: "tileAftercare" },
+  { title: "Orlando showroom", sub: "See it. Sit in it. Then decide.", tone: "dark", wide: true, href: "#resources", media: "Showroom photo", img: "tileShowroom", icon: Armchair },
 ];
 
 /** Phone: the four headline tiles first (20px side margins like the other sections), the rest behind "See all services". */

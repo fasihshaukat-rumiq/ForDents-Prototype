@@ -83,8 +83,8 @@ export const SERVICES: (PlanItem & { n: string; phase: string; partner: string; 
     headline: "Find and negotiate your space",
     name: "Free lease evaluation",
     desc: "Tenant-only dental real estate for startups, expansions, relocations and renewals.",
-    partner: "Arc Medical Realty",
-    note: "With Arc Medical Realty · Florida",
+    partner: "Tenant representation",
+    note: "Tenant representation · Florida",
   },
   {
     id: "design",
@@ -94,8 +94,8 @@ export const SERVICES: (PlanItem & { n: string; phase: string; partner: string; 
     headline: "Design a clinic patients remember",
     name: "Free floor-plan review",
     desc: "Ergonomic layouts, 3D floor plans and build-out guidance.",
-    partner: "Sister Salwa",
-    note: "With Sister Salwa",
+    partner: "Interior design team",
+    note: "3D floor plans and build-out guidance",
   },
   {
     id: "equipment",
@@ -105,8 +105,8 @@ export const SERVICES: (PlanItem & { n: string; phase: string; partner: string; 
     headline: "Equip every operatory",
     name: "Equipment consultation",
     desc: "Choose a Starter Pack or build your own from 14 clinical categories.",
-    partner: "Aidite + suppliers",
-    note: "Aidite (digital & CAD/CAM) and other suppliers",
+    partner: "Equipment suppliers",
+    note: "Digital, CAD/CAM and operatory equipment",
   },
   {
     id: "finance",
@@ -117,7 +117,7 @@ export const SERVICES: (PlanItem & { n: string; phase: string; partner: string; 
     name: "Financing guidance",
     desc: "Startup, equipment, real estate and working-capital options explained.",
     partner: "Lending partners",
-    note: "With our lending partners · announced soon",
+    note: "Startup, equipment and working-capital options",
   },
   {
     id: "software",
@@ -128,7 +128,7 @@ export const SERVICES: (PlanItem & { n: string; phase: string; partner: string; 
     name: "Software & membership setup",
     desc: "Cloud practice management software and in-house membership plans.",
     partner: "Cloud software partner",
-    note: "Cloud software partner · announced soon",
+    note: "Patient management, billing and membership plans",
   },
   {
     id: "marketing",
@@ -138,8 +138,8 @@ export const SERVICES: (PlanItem & { n: string; phase: string; partner: string; 
     headline: "Fill your schedule",
     name: "Practice growth audit",
     desc: "Brand, website, ads and social built around new-patient results.",
-    partner: "Rumiq",
-    note: "With Rumiq",
+    partner: "Marketing team",
+    note: "Privacy-first digital marketing",
   },
   {
     id: "warranty",
@@ -300,7 +300,7 @@ export const WHO = ["Opening a new practice", "Acquiring a practice", "Expanding
 export const FAQS: { q: string; a: string; sample?: boolean }[] = [
   {
     q: "How long does it take to open a dental practice?",
-    a: "It depends on the space. Curve Dental’s launch guide puts lease signing to occupancy at about 5–9 months for a build-out, equipment lead times at about 14–24 weeks and insurance credentialing at 90–180 days. We’ll map your own timeline on a planning call.",
+    a: "It depends on the space. Typical launch timelines put lease signing to occupancy at about 5–9 months for a build-out, equipment lead times at about 14–24 weeks and insurance credentialing at 90–180 days. We’ll map your own timeline on a planning call.",
   },
   {
     q: "Should I start from scratch or buy an existing practice?",
@@ -317,7 +317,7 @@ export const FAQS: { q: string; a: string; sample?: boolean }[] = [
   },
   {
     q: "Do you represent me or the landlord?",
-    a: "You. Leasing is tenant-only: our real-estate partner, Arc Medical Realty, represents dentists, not landlords. Tenant representation is usually paid by the landlord, so there’s typically no fee to you.",
+    a: "You. Leasing is tenant-only: our real-estate partner represents dentists, not landlords. Tenant representation is usually paid by the landlord, so there’s typically no fee to you.",
     sample: true,
   },
   {
