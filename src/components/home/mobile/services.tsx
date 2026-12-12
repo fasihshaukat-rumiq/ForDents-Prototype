@@ -31,7 +31,7 @@ export function PhoneServices() {
             key={s.id}
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${n}: ${s.phase}`}
-            className="relative flex w-[84%] shrink-0 snap-center flex-col overflow-hidden rounded-panel bg-night text-white"
+            className="relative flex w-[86vw] shrink-0 snap-center flex-col overflow-hidden rounded-panel bg-night text-white"
           >
             <div
               aria-hidden
@@ -45,17 +45,20 @@ export function PhoneServices() {
               <p className="text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
                 Phase {s.n} · {s.group}
               </p>
-              <p className="mt-3 text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug">
-                {s.headline}. <span className="text-white/55">{s.desc}</span>
-              </p>
+              <p className="mt-3 line-clamp-2 text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug">{s.headline}.</p>
+              <p className="mt-2 line-clamp-2 text-[length:calc(14px*var(--fd-body-scale))] leading-snug text-white/65">{s.desc}</p>
               <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-white/60">{s.note}</p>
-              <div className="mt-auto pt-5">
+              <div className="mt-auto pt-4">
                 <AddToPlanButton id={s.id} tone="appleDark" pill label="Add to plan" shortLabel="In your plan" className="h-12" />
               </div>
             </div>
-            {/* illustration bleeds off the bottom, like the desktop card */}
-            <div className="relative mx-4 -mb-4 h-[190px] shrink-0">
-              <HighlightVisual id={s.id} />
+            {/* illustration sits fully inside the card (no clipped text) */}
+            {/* Mock-up hidden on phones (cards stay short); desktop keeps its own visual. Kept for later. */}
+            <div className="relative mx-4 mb-5 hidden h-[410px] shrink-0 overflow-hidden">
+              {/* shown at 85% so the tallest mock-up (financing) fits whole */}
+              <div className="h-[482px] w-[117.65%] origin-top-left scale-[0.85]">
+                <HighlightVisual id={s.id} />
+              </div>
             </div>
           </article>
         ))}

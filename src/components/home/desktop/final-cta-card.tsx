@@ -49,7 +49,7 @@ export function FinalCtaCard() {
                     Open my plan ({n})
                   </button>
                 )}
-                <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[length:calc(13px*var(--fd-body-scale))] text-white/90 md:flex-nowrap">
+                <ul className="mt-8 flex flex-col gap-y-2 text-[length:calc(13px*var(--fd-body-scale))] text-white/90 md:flex-row md:flex-wrap md:gap-x-5 md:flex-nowrap">
                   {["Hosted by a dentist", "Prices up front", "FL, GA, NC & SC"].map((t) => (
                     <li key={t} className="inline-flex items-center gap-1.5 whitespace-nowrap">
                       <Check aria-hidden className="size-4 shrink-0 text-glow" strokeWidth={2.5} />

@@ -416,14 +416,19 @@ const TILES: Tile[] = [
   { id: "design", title: "Design that flows", sub: "Ergonomic layouts and 3D floor plans.", tone: "mist", href: "#faq", media: "3D floor plan", img: "waiting" },
   { id: "finance", title: "Financing, explained", sub: "Startup, equipment and working-capital options.", tone: "dark", href: "#faq", media: "Financing guidance", img: "tablet", icon: Landmark },
   { id: "software", title: "Practice software", sub: "Patient management systems, billing, in-house membership plans.", tone: "mist", href: "#faq", media: "Software screen", img: "xray" },
-  { id: "marketing", title: "Fill your schedule", sub: "Digital marketing and tech solutions that respect patient privacy.", tone: "mist", href: "#faq", media: "Campaign preview", img: "phone" },
+  { id: "marketing", title: "Get found. Get booked.", sub: "Digital marketing and tech solutions that respect patient privacy.", tone: "mist", href: "#faq", media: "Campaign preview", img: "phone" },
   { title: "Orlando showroom", sub: "See it. Sit in it. Then decide.", tone: "dark", href: "#resources", media: "Showroom photo", img: "operatoryRoom", icon: Armchair },
 ];
 
-export function Tiles({ id = "services" }: { id?: string | null } = {}) {
+/** Phone: the four headline tiles first (20px side margins like the other sections), the rest behind "See all services". */
+const PHONE_TILES = ["Starter Packs", "After-care", "Financing, explained", "Orlando showroom"];
+
+export function Tiles({ id = "services", phone }: { id?: string | null; phone?: boolean } = {}) {
+  const [all, setAll] = React.useState(false);
+  const list = phone && !all ? TILES.filter((t) => PHONE_TILES.includes(t.title)) : TILES;
   return (
-    <section id={id ?? undefined} className="scroll-mt-14 grid gap-x-3 px-3 pt-3 md:grid-cols-2">
-      {TILES.map((t, i) => {
+    <section id={id ?? undefined} className={cn("scroll-mt-14 grid gap-x-3 pt-3 md:grid-cols-2", phone ? "px-5" : "px-3")}>
+      {list.map((t, i) => {
         const dark = t.tone === "dark";
         return (
           <Reveal
@@ -474,12 +479,24 @@ export function Tiles({ id = "services" }: { id?: string | null } = {}) {
                   dark={dark}
                   label={t.media}
                   media={t.img}
-                  className={cn("rounded-b-none", t.wide ? "aspect-[16/7]" : "aspect-[16/10]")}
+                  className={cn("rounded-b-none", t.wide ? "aspect-[16/7]" : "aspect-[16/10]", phone && "max-h-[200px]")}
                 />
               </div>
           </Reveal>
         );
       })}
+      {phone && (
+        <div className="mb-3 flex justify-center">
+          <button
+            type="button"
+            aria-expanded={all}
+            onClick={() => setAll((v) => !v)}
+            className="inline-flex h-12 items-center justify-center rounded-full border border-ink/25 px-7 text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-ink hover:bg-ink/5"
+          >
+            {all ? "Show fewer services" : "See all services"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

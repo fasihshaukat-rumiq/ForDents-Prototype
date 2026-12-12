@@ -137,8 +137,8 @@ export function PhoneVisit() {
 
           <SummaryBox summary={b.summary} />
 
-          {/* Sticks to the bottom of the screen while this section is on screen. */}
-          <div className="sticky bottom-[max(12px,env(safe-area-inset-bottom))] z-30">
+          {/* Inline at the end of the flow (never floats over the site's bottom bar). */}
+          <div>
             <button
               type="button"
               onClick={onCta}

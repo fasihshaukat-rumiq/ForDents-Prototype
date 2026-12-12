@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { IS_SINGLE } from "@/lib/site-mode";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -103,7 +104,8 @@ export function Reveal({
 /* ---------------- Sample tag ---------------- */
 /** Marks a value that is illustrative, not confirmed by the business. */
 export function Sample({ dark, className }: { dark?: boolean; className?: string }) {
-  if (usePresenting()) return null; // "Presenting" switch in Dev Tools > Content
+  // Hidden on the single-site page (boss review) and with the "Presenting" switch in Dev Tools > Content.
+  if (usePresenting() || IS_SINGLE) return null;
   return (
     <span
       title="Sample content: not confirmed yet"

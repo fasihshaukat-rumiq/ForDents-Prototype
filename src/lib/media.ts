@@ -6,7 +6,7 @@ export type Media = {
   kind: "image" | "video";
   src: string;
   alt: string;
-  credit: "Unsplash" | "Pexels";
+  credit: "Unsplash" | "Pexels" | "For Dents";
   /** Page on the source site, for licensing records. */
   page: string;
   /** Still frame shown until a clip plays (and as its first paint). */
@@ -31,7 +31,14 @@ const pexels = (id: number, fps: string, slug: string, alt: string, poster?: str
   page: `https://www.pexels.com/video/${slug}-${id}/`,
 });
 
+// Our own images (generated for the prototype, served from /public/media).
+const own = (path: string, alt: string): Media => ({ kind: "image", src: path, alt, credit: "For Dents", page: "" });
+
 export const MEDIA = {
+  // Starter Pack photos: one room, one camera angle, equipment added pack by pack.
+  packEssential: own("/media/packs/essential.webp", "Bright dental operatory with one chair, delivery unit and autoclave"),
+  packDigital: own("/media/packs/digital.webp", "The same operatory with an intraoral scanner cart and a chairside milling unit"),
+  packFull: own("/media/packs/full-digital.webp", "The same operatory with a scanner, 3D printer and a CBCT imaging unit"),
   // Photos
   operatory: unsplash("1629909613654-28e377c37b09", "e7MJLM5VGjY", "Bright modern dental operatory with a treatment chair"),
   operatoryDesk: unsplash("1704455306251-b4634215d98f", "Fdku_oMrDvk", "Dental operatory with chair, light and workstation"),
@@ -59,7 +66,7 @@ export type MediaKey = keyof typeof MEDIA;
 
 /** Starter Pack → photo. */
 export const PACK_MEDIA: Record<string, MediaKey> = {
-  "pack-essential": "chair",
-  "pack-digital": "milling",
-  "pack-full": "xray",
+  "pack-essential": "packEssential",
+  "pack-digital": "packDigital",
+  "pack-full": "packFull",
 };

@@ -31,6 +31,7 @@ import { BrandLocationsDesktop, BrandLocationsMobile } from "./brand/locations";
 import { PhoneHeader } from "./mobile/header";
 import { PhoneBottomBar } from "./mobile/bottom-bar";
 import { PhoneFooter } from "./mobile/footer";
+import { SingleFooter } from "./shared/site-footer";
 
 const APPLE_FONT = FONTS.system.css;
 // Dev Tools sets --fd-app-font / --fd-app-heading only when a font other than the default is chosen.
@@ -84,7 +85,7 @@ export function HomePage() {
     finance: <SectionPair {...TONE["finance"]} id="finance" mobile={<M.FinanceMobile />} desktop={<PaymentCalculator />} />,
     "how-we-earn": <SectionPair {...TONE["how-we-earn"]} id="how-we-earn" mobile={brand ? <BrandHowWePaidMobile /> : <M.HowWePaidMobile />} desktop={brand ? <BrandHowWePaidDesktop /> : <HowWePaid />} />,
     services: <SectionPair {...TONE["services"]} id="services" aliases={[{ id: "roadmap" }]} mobile={<M.ServicesMobile />} desktop={<ServicesDesktop />} />,
-    tiles: <SectionPair {...TONE["tiles"]} id="all-services" mobile={<Tiles id={null} />} desktop={<Tiles id={null} />} />,
+    tiles: <SectionPair {...TONE["tiles"]} id="all-services" mobile={<Tiles id={null} phone />} desktop={<Tiles id={null} />} />,
     "aftercare-promise": <SectionPair {...TONE["aftercare-promise"]} mobile={brand ? <BrandAftercareMobile /> : <M.AfterCareMobile />} desktop={brand ? <BrandAftercareDesktop /> : <AfterCarePromise />} />,
     protect: <SectionPair {...TONE["protect"]} id="aftercare" mobile={brand ? <BrandProtectMobile /> : <M.ProtectMobile />} desktop={brand ? <BrandProtectDesktop /> : <ProtectDesktop />} />,
     locations: <SectionPair {...TONE["locations"]} id="resources" aliases={[{ id: "book", bottom: "7rem" }]} mobile={brand ? <BrandLocationsMobile /> : <M.LocationsMobile />} desktop={brand ? <BrandLocationsDesktop /> : <LocationsDesktop />} />,
@@ -121,11 +122,12 @@ export function HomePage() {
       </main>
       <div className="hidden md:block">
         <ViewportOnly only="desktop">
-          <AppleFooter />
+          {IS_SINGLE ? <SingleFooter /> : <AppleFooter />}
         </ViewportOnly>
       </div>
       <ViewportOnly only="mobile">
-        <PhoneFooter />
+        {IS_SINGLE ? <SingleFooter /> : <PhoneFooter />}
+        {IS_SINGLE && <div aria-hidden className="h-[calc(96px+env(safe-area-inset-bottom))] bg-mist" />}
         <PhoneBottomBar />
       </ViewportOnly>
     </div>

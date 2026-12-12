@@ -35,7 +35,7 @@ function Window({ title, icon: Icon, children, className }: { title: string; ico
     <div
       data-fd-win
       className={cn(
-        "overflow-hidden rounded-2xl bg-[color-mix(in_oklab,var(--fd-night)_70%,white_6%)] shadow-[0_18px_48px_-24px_rgba(11,17,20,0.22)] ring-1 ring-white/10 backdrop-blur-xl",
+        "overflow-hidden rounded-2xl max-md:flex max-md:flex-col bg-[color-mix(in_oklab,var(--fd-night)_70%,white_6%)] shadow-[0_18px_48px_-24px_rgba(11,17,20,0.22)] ring-1 ring-white/10 backdrop-blur-xl",
         className,
       )}
     >
@@ -48,7 +48,8 @@ function Window({ title, icon: Icon, children, className }: { title: string; ico
         <Icon className="ml-2 size-3.5 text-glow" />
         <span className="text-[12px] font-medium text-white/70">{title}</span>
       </div>
-      {children}
+      {/* Phone: the body takes the space left under the title bar, so nothing hangs off the bottom. */}
+      <div className="md:contents max-md:relative max-md:min-h-0 max-md:flex-1 [&>*]:max-md:h-full">{children}</div>
     </div>
   );
 }

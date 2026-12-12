@@ -38,7 +38,9 @@ export function PhoneBottomBar() {
     return () => io.disconnect();
   }, []);
 
-  const hidden = plan.open || typing || booking;
+  // The booking section no longer has its own sticky button, so the bar stays visible there (only hidden while typing / plan open).
+  void booking;
+  const hidden = plan.open || typing;
   const count = plan.items.length;
   return (
     <div
