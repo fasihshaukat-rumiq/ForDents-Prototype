@@ -199,6 +199,11 @@ export function useTweaks() {
   return ctx;
 }
 
+/** Current single-mode theme key (aqua / sky), or null outside the provider. */
+export function useThemeKey() {
+  return React.useContext(TweaksContext)?.theme ?? null;
+}
+
 /** Safe outside the provider: motion stays on by default. */
 export function useMotionEnabled() {
   return React.useContext(TweaksContext)?.tweaks.motion ?? true;

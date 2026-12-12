@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoHorizontal } from "@/components/site/brand-logo";
 import * as React from "react";
 import { ChevronDown, ClipboardList, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -115,8 +116,8 @@ export function SingleHeader() {
             <img src={brand.logoData} alt={brand.name} style={{ height: brand.logoHeight }} className="w-auto max-w-[200px] object-contain" />
           ) : (
             <>
-              <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-night text-[10px] font-bold text-white">{brand.mark}</span>
-              {brand.name}
+              <LogoHorizontal height={30} />
+              <span className="sr-only">{brand.name}</span>
             </>
           )}
         </a>

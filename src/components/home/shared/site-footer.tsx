@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoStacked } from "@/components/site/brand-logo";
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Check, MapPin } from "lucide-react";
@@ -140,8 +141,8 @@ function BrandBlock() {
           <img src={brand.logoData} alt={brand.name} style={{ height: brand.logoHeight }} className="w-auto max-w-[200px] object-contain" />
         ) : (
           <>
-            <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-white text-[10px] font-bold text-night">{brand.mark}</span>
-            {brand.name}
+            <LogoStacked tone="white" height={64} />
+            <span className="sr-only">{brand.name}</span>
           </>
         )}
       </a>
