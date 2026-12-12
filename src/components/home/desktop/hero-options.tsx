@@ -151,15 +151,21 @@ function VideoHero() {
       <div aria-hidden className="absolute inset-0 bg-[color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_68%,transparent)]" />
       {/* Same container as the header (LocalNav); the copy is centred (Apple-style) over the even overlay. */}
       <div className="relative mx-auto w-full max-w-[1280px] px-6">
-        <Reveal instant className="mx-auto flex max-w-[860px] flex-col items-center text-center">
-          <p className="text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
-          <h1 className={h1cls("mt-4 text-balance text-[length:calc(48px*var(--fd-heading-scale))] lg:text-[length:calc(60px*var(--fd-heading-scale))] xl:text-[length:calc(68px*var(--fd-heading-scale))]")}>{H1_TEXT}</h1>
-          <p className="mt-6 max-w-[680px] text-balance text-[length:calc(20px*var(--fd-body-scale))] leading-[1.45] text-white/90 lg:text-[length:calc(22px*var(--fd-body-scale))]">{SUB_TEXT}</p>
-          <ProofStrip dark short center sampleAtEnd tickClass="text-glow" className="mt-8 text-[length:calc(15px*var(--fd-body-scale))] text-white/90" />
+        <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
+          <p style={{ "--i": 0 } as React.CSSProperties} className="fd-rise text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
+          <h1 className={h1cls("mt-4 text-[length:calc(48px*var(--fd-heading-scale))] lg:text-[length:calc(60px*var(--fd-heading-scale))] xl:text-[length:calc(68px*var(--fd-heading-scale))]")}>
+            <span style={{ "--i": 1 } as React.CSSProperties} className="fd-rise block">Open your practice</span>
+            <span style={{ "--i": 2 } as React.CSSProperties} className="fd-rise block">with a dentist-led team</span>
+          </h1>
+          <p style={{ "--i": 3 } as React.CSSProperties} className="fd-rise mt-6 max-w-[680px] text-balance text-[length:calc(20px*var(--fd-body-scale))] leading-[1.45] text-white/90 lg:text-[length:calc(22px*var(--fd-body-scale))]">{SUB_TEXT}</p>
+          <div style={{ "--i": 4 } as React.CSSProperties} className="fd-rise">
+            <ProofStrip dark short center sampleAtEnd tickClass="text-glow" className="mt-8 text-[length:calc(15px*var(--fd-body-scale))] text-white/90" />
+          </div>
           <button
+            style={{ "--i": 5 } as React.CSSProperties}
             data-demo="The founder film"
             aria-label="Play a message from Dr. Sheryar Khan, CEO and founder"
-            className="mt-8 inline-flex h-12 items-center gap-3 rounded-full border border-white/30 bg-white/12 pl-1.5 pr-5 text-[length:calc(16px*var(--fd-body-scale))] font-medium backdrop-blur-md transition-colors hover:bg-white/20"
+            className="fd-rise mt-8 inline-flex h-12 items-center gap-3 rounded-full border border-white/30 bg-white/12 pl-1.5 pr-5 text-[length:calc(16px*var(--fd-body-scale))] font-medium backdrop-blur-md transition-colors hover:bg-white/20"
           >
             <span className="grid size-9 place-items-center rounded-full bg-glow text-ink">
               <Play aria-hidden className="ml-0.5 size-4 fill-current" />
@@ -167,7 +173,7 @@ function VideoHero() {
             <span>Message from Dr. Sheryar Khan, CEO/Founder</span>
             <Sample dark className="ml-0" />
           </button>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

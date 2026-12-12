@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconBadge } from "@/components/site/icons";
 import { AutoHeight, CtaPair, SectionTop, StageMeta, StepList, useStages } from "./shared";
 
 /** V3 Four cards: click a card and its detail panel opens below the row (below the card on phones). Click again closes. */
@@ -33,9 +34,7 @@ export function JourneyV3() {
                   on ? "border-brand ring-2 ring-brand" : "border-line hover:border-ink/30",
                 )}
               >
-                <span className="grid size-11 place-items-center rounded-full bg-brand-tint text-brand">
-                  <s.Icon aria-hidden className="size-5" strokeWidth={1.75} />
-                </span>
+                <IconBadge icon={s.Icon} size="md" />
                 <span className="mt-4 text-[length:calc(18px*var(--fd-body-scale))] font-semibold leading-snug">{s.name}</span>
                 <span className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] leading-snug text-ink-2">{s.line}</span>
                 <span className="mt-auto inline-flex min-h-11 items-center gap-1 pt-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium text-brand">

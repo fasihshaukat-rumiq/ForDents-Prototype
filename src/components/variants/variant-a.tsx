@@ -168,7 +168,7 @@ export function VariantA() {
                   <th scope="row" className="px-6 py-5 text-left align-top font-medium">{r.k}</th>
                   <td className="bg-brand-tint/40 px-6 py-5 align-top">
                     <span className="inline-flex items-start gap-2">
-                      <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={2.25} />
+                      <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.5} />
                       {r.us}
                     </span>
                   </td>

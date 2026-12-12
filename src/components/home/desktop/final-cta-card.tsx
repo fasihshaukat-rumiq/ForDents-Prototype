@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { CheckIcon } from "@/components/site/icons";
 import { usePlan } from "@/components/plan/plan-provider";
 import { MediaPlaceholder, Reveal, Sample } from "@/components/site/shared";
 
@@ -52,7 +52,7 @@ export function FinalCtaCard() {
                 <ul className="mt-8 flex flex-col gap-y-2 text-[length:calc(13px*var(--fd-body-scale))] text-white/90 md:flex-row md:flex-wrap md:gap-x-5 md:flex-nowrap">
                   {["Hosted by a dentist", "Prices up front", "FL, GA, NC & SC"].map((t) => (
                     <li key={t} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                      <Check aria-hidden className="size-4 shrink-0 text-glow" strokeWidth={2.5} />
+                      <CheckIcon tone="dark" />
                       {t}
                     </li>
                   ))}

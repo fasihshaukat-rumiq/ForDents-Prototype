@@ -21,7 +21,7 @@ function Cell({ v }: { v: string | null }) {
         <span className="sr-only">Not included</span>
       </>
     );
-  return v === "Included" ? <Check aria-label="Included" className="size-5 text-brand" strokeWidth={2.25} /> : <>{v}</>;
+  return v === "Included" ? <Check aria-label="Included" className="size-4 text-brand" strokeWidth={1.5} /> : <>{v}</>;
 }
 
 /** One comparison table: plans across, rows down. Same shape as the Starter Pack compare table (table-fixed, aligned columns). */

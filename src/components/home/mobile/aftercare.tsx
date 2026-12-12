@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { IconBadge } from "@/components/site/icons";
 import { cn } from "@/lib/utils";
 import { AFTERCARE_PLANS } from "@/lib/data";
 import { AddToPlanButton } from "@/components/plan/plan-controls";
@@ -28,7 +29,7 @@ export function PhonePromise() {
       <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-panel bg-white/10">
         {promise.map((p) => (
           <div key={p.t} className="flex flex-col bg-night p-4">
-            <p.icon className="size-5 text-glow" strokeWidth={1.75} />
+            <IconBadge icon={p.icon} size="md" tone="dark" />
             <p className="mt-4 text-[length:calc(28px*var(--fd-heading-scale))] font-semibold leading-none tracking-[-0.02em]">{p.big}</p>
             <p className="mt-2 text-[length:calc(15px*var(--fd-body-scale))] font-semibold">{p.t}</p>
             <p className="mt-1 text-[length:calc(13px*var(--fd-body-scale))] leading-relaxed text-white/65">{p.d}</p>

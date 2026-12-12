@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ClipboardList, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePlan } from "./plan-provider";
@@ -44,6 +45,9 @@ export function AddToPlanButton({
 }) {
   const plan = usePlan();
   const on = plan.has(id);
+  const reduce = useReducedMotion();
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const d = reduce ? 0 : 0.1; // two 100ms legs = 200ms
   return (
     <button
       onClick={(e) => {
@@ -58,12 +62,25 @@ export function AddToPlanButton({
         className,
       )}
     >
-      {on ? (
-        <Check key="on" className="size-4 animate-in zoom-in-50 duration-200" />
-      ) : (
-        <Plus key="off" className="size-4 transition-transform group-hover:rotate-90" />
-      )}
-      <span>{on ? shortLabel : label}</span>
+      {/* "+" turns into a tick (rotates 90°), and the label crossfades; 200ms total. Reduced motion: instant swap. */}
+      <span className="relative grid size-4 place-items-center">
+        <AnimatePresence mode="wait" initial={false}>
+          {on ? (
+            <motion.span key="on" initial={{ rotate: reduce ? 0 : -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: d, ease }} className="grid place-items-center">
+              <Check className="size-4" />
+            </motion.span>
+          ) : (
+            <motion.span key="off" initial={{ rotate: 0, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: reduce ? 0 : 90, opacity: 0 }} transition={{ duration: d, ease }} className="grid place-items-center">
+              <Plus className="size-4" />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={on ? "on" : "off"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: d, ease }}>
+          {on ? shortLabel : label}
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 }

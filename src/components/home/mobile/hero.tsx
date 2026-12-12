@@ -66,21 +66,27 @@ export function PhoneHero() {
       <section className="fd-hero-video relative isolate flex min-h-[600px] flex-col justify-end overflow-hidden bg-night px-5 pb-8 pt-40 text-white">
         <MediaPlaceholder label="Operatory photo" media="operatory" priority sizes="100vw" className="absolute inset-0 !rounded-none [&_img]:object-[78%_50%]" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_82%,transparent)_0%,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_78%,transparent)_62%,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_15%,transparent)_100%)]" />
-        <Reveal instant className="relative">
-          <p className="text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
-          <h1 className="mt-4 text-balance text-[length:calc(34px*var(--fd-heading-scale))] font-semibold tracking-[-0.025em] leading-[1.06]">{H1_TEXT}</h1>
-          <p className="mt-6 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-white/90">{SUB_TEXT}</p>
-          <ProofStrip dark className="mt-6 !justify-start text-white/90" />
+        <div className="relative">
+          <p style={{ "--i": 0 } as React.CSSProperties} className="fd-rise text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
+          <h1 className="mt-4 text-[length:calc(34px*var(--fd-heading-scale))] font-semibold tracking-[-0.025em] leading-[1.06]">
+            <span style={{ "--i": 1 } as React.CSSProperties} className="fd-rise block">Open your practice</span>
+            <span style={{ "--i": 2 } as React.CSSProperties} className="fd-rise block">with a dentist-led team</span>
+          </h1>
+          <p style={{ "--i": 3 } as React.CSSProperties} className="fd-rise mt-6 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-white/90">{SUB_TEXT}</p>
+          <div style={{ "--i": 4 } as React.CSSProperties} className="fd-rise">
+            <ProofStrip dark className="mt-6 !justify-start text-white/90" />
+          </div>
           <button
+            style={{ "--i": 5 } as React.CSSProperties}
             onClick={() => setOpen(true)}
             aria-label="Play a message from Dr. Sheryar Khan, CEO and founder"
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-2 text-center border border-white/30 bg-white/12 px-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium backdrop-blur-md active:bg-white/25"
+            className="fd-rise mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-2 text-center border border-white/30 bg-white/12 px-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium backdrop-blur-md active:bg-white/25"
           >
             <Play aria-hidden className="size-4 fill-current" />
             Message from Dr. Sheryar Khan, CEO/Founder
             <Sample dark className="ml-0" />
           </button>
-        </Reveal>
+        </div>
         <FilmSheet open={open} onOpenChange={setOpen} />
       </section>
     );

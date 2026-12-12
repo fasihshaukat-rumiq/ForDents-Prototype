@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { CalendarClock, CalendarDays, Check, MonitorPlay, ShieldCheck, Stethoscope, Store } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Check } from "lucide-react";
+import { SERVICE_ICONS } from "@/components/site/icons";
 import { cn } from "@/lib/utils";
 import { DUR, EASE } from "@/lib/motion";
 import { Sample } from "@/components/site/shared";
@@ -13,9 +14,9 @@ import { useBookingState } from "./home-state";
 /* Shared by the desktop and phone booking sections. Sample data only: there is no booking backend. */
 
 export const VISIT_TYPES = [
-  { id: "showroom", icon: Store, t: "Showroom visit", d: "Orlando · 60 min" },
-  { id: "call", icon: CalendarDays, t: "Planning call", d: "Video · 30 min" },
-  { id: "demo", icon: MonitorPlay, t: "Digital demo", d: "Scanner and mill · 45 min" },
+  { id: "showroom", icon: SERVICE_ICONS.showroom, t: "Showroom visit", d: "Orlando · 60 min" },
+  { id: "call", icon: SERVICE_ICONS.call, t: "Planning call", d: "Video · 30 min" },
+  { id: "demo", icon: SERVICE_ICONS.software, t: "Digital demo", d: "Scanner and mill · 45 min" },
 ];
 export const SLOTS = ["9:00 AM", "10:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"];
 
@@ -94,9 +95,9 @@ export function useRadioNav(count: number, selected: number, onSelect: (i: numbe
 }
 
 const TRUST = [
-  { icon: ShieldCheck, t: "Free, no obligation" },
-  { icon: CalendarClock, t: "Reschedule anytime" },
-  { icon: Stethoscope, t: "Hosted by a dentist" },
+  { icon: SERVICE_ICONS.warranty, t: "Free, no obligation" },
+  { icon: SERVICE_ICONS.booking, t: "Reschedule anytime" },
+  { icon: SERVICE_ICONS.dentist, t: "Hosted by a dentist" },
 ];
 
 export function TrustRow({ className }: { className?: string }) {
@@ -104,7 +105,7 @@ export function TrustRow({ className }: { className?: string }) {
     <ul className={cn("flex flex-wrap gap-x-6 gap-y-2", className)}>
       {TRUST.map((x) => (
         <li key={x.t} className="inline-flex min-h-6 items-center gap-2 text-[length:calc(15px*var(--fd-body-scale))] text-ink-2">
-          <x.icon aria-hidden className="size-4 shrink-0 text-brand" strokeWidth={2} />
+          <x.icon aria-hidden className="size-4 shrink-0 text-brand" strokeWidth={1.5} />
           {x.t}
         </li>
       ))}
@@ -131,7 +132,7 @@ export function WhatYouGet({ type, className }: { type: string; className?: stri
         >
           {GET[type].map((g) => (
             <li key={g} className="flex gap-3 text-[length:calc(16px*var(--fd-body-scale))]">
-              <Check aria-hidden className="mt-1 size-4 shrink-0 text-brand" strokeWidth={2.5} />
+              <Check aria-hidden className="mt-1 size-4 shrink-0 text-brand" strokeWidth={1.5} />
               {g}
             </li>
           ))}
@@ -184,12 +185,22 @@ export function icsHref(date: Date, slot: string, title: string) {
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(body)}`;
 }
 
+/** Booking confirmed: the tick draws itself (stroke pathLength 0 to 1, 400ms). Reduced motion: drawn at once. */
+function DrawCheck() {
+  const reduce = useReducedMotion();
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-7" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+      <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduce ? 0 : 0.4, ease: [0.22, 1, 0.36, 1], delay: reduce ? 0 : 0.1 }} />
+    </svg>
+  );
+}
+
 /** Inline success state after booking. */
 export function Success({ summary, date, slot, title, planCount, onChange, className }: { summary: string; date: Date; slot: string; title: string; planCount: number; onChange: () => void; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center justify-center text-center", className)} role="status">
       <span className="grid size-14 place-items-center rounded-full bg-brand text-white">
-        <Check className="size-7" strokeWidth={2.5} />
+        <DrawCheck />
       </span>
       <p className="mt-5 text-[length:calc(26px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">You’re booked</p>
       <p className="mt-2 text-[length:calc(17px*var(--fd-body-scale))] font-medium">

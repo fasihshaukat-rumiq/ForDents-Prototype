@@ -1,5 +1,7 @@
 "use client";
 
+import { IconBadge } from "@/components/site/icons";
+import { PHASE_ICONS } from "@/lib/phase-icons";
 import { cn } from "@/lib/utils";
 import { SERVICES } from "@/lib/data";
 import { AddToPlanButton } from "@/components/plan/plan-controls";
@@ -42,7 +44,8 @@ export function PhoneServices() {
               }}
             />
             <div className="relative flex flex-1 flex-col p-5">
-              <p className="text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
+              <p className="flex items-center gap-3 text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
+                <IconBadge icon={PHASE_ICONS[s.group]} size="sm" tone="dark" />
                 Phase {s.n} · {s.group}
               </p>
               <p className="mt-3 line-clamp-2 text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug">{s.headline}.</p>

@@ -9,6 +9,7 @@ import {
   Shield, ShieldCheck, Smartphone, Sparkles, SquarePlus, Stethoscope, Star, Store, Truck, Users, Wallet, Wrench, type LucideIcon,
 } from "lucide-react";
 import { PHASE_ICONS } from "./phase-icons";
+import { SERVICE_ICONS } from "@/components/site/icons";
 import { PHASES, type Phase } from "./data";
 
 export const ICON_CHOICES: Record<string, LucideIcon> = {
@@ -22,7 +23,7 @@ export const DEFAULT_PHASE_ICONS: Record<Phase, LucideIcon> = { ...PHASE_ICONS }
 export const STAGE_IDS = ["opening", "acquiring", "expanding", "service"] as const;
 export type StageId = (typeof STAGE_IDS)[number];
 export const STAGE_LABELS: Record<StageId, string> = { opening: "Opening", acquiring: "Acquiring", expanding: "Expanding", service: "Need service" };
-export const DEFAULT_STAGE_ICONS: Record<StageId, LucideIcon> = { opening: DoorOpen, acquiring: KeyRound, expanding: SquarePlus, service: Wrench };
+export const DEFAULT_STAGE_ICONS: Record<StageId, LucideIcon> = { opening: SERVICE_ICONS.opening, acquiring: SERVICE_ICONS.acquiring, expanding: SERVICE_ICONS.expanding, service: SERVICE_ICONS.service };
 
 /* ---------- Tiny external store holding the saved choice ---------- */
 

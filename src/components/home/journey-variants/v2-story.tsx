@@ -63,7 +63,7 @@ function Story({ stages }: { stages: JStage[] }) {
                     className={cn("flex min-h-14 w-full items-center gap-3 text-left text-[length:calc(17px*var(--fd-body-scale))] transition-colors duration-300", i === idx ? "font-semibold text-ink" : "text-ink-2 hover:text-ink")}
                   >
                     <span aria-hidden className={cn("h-6 w-0.5 rounded-full transition-colors duration-300", i === idx ? "bg-brand" : "bg-transparent")} />
-                    <s.Icon aria-hidden className="size-5" strokeWidth={1.75} />
+                    <s.Icon aria-hidden className="size-5" strokeWidth={1.5} />
                     {s.name}
                   </button>
                 </li>

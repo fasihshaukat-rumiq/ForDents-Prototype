@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronRight, Recycle, ShieldCheck, Truck } from "lucide-react";
+import { Check, ChevronRight, } from "lucide-react";
+import { IconBadge, SERVICE_ICONS } from "@/components/site/icons";
 import { cn } from "@/lib/utils";
 import { monthlyPayment } from "@/lib/data";
 import { PACK_MEDIA } from "@/lib/media";
@@ -86,18 +87,18 @@ export function PhonePacks() {
               <ul className="mt-5 space-y-2 border-t border-line px-5 pt-4">
                 {p.items.slice(0, 3).map((it) => (
                   <li key={it} className="flex gap-2.5 text-[length:calc(15px*var(--fd-body-scale))]">
-                    <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={2.25} />
+                    <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.5} />
                     {it}
                   </li>
                 ))}
               </ul>
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 px-5 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
                 <span className="inline-flex items-center gap-1.5">
-                  <Truck className="size-3.5" /> Installed in {p.lead}
+                  <SERVICE_ICONS.delivery className="size-3.5" /> Installed in {p.lead}
                   <Sample className="ml-0" />
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="size-3.5" /> Warranty included
+                  <SERVICE_ICONS.warranty className="size-3.5" /> Warranty included
                 </span>
               </div>
               <div className="flex flex-col gap-1 px-5 pb-5 pt-4">
@@ -136,9 +137,7 @@ function PreOwned() {
         onClick={() => setOpen(true)}
         className="fd-card flex min-h-16 w-full items-center gap-4 rounded-panel bg-mist p-4 text-left"
       >
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-surface text-brand ring-1 ring-line">
-          <Recycle className="size-5" strokeWidth={1.75} />
-        </span>
+        <IconBadge icon={SERVICE_ICONS.preowned} size="md" />
         <span className="min-w-0 flex-1 text-[length:calc(16px*var(--fd-body-scale))] font-semibold">
           Certified pre-owned
           <Sample />

@@ -49,7 +49,7 @@ function PackCard({ p, i, className }: { p: Pack; i: number; className?: string 
       <ul className="mt-6 space-y-2.5 border-t border-line px-7 pt-5">
         {p.items.map((it) => (
           <li key={it} className="flex gap-2.5 text-[length:calc(15px*var(--fd-body-scale))]">
-            <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={2.25} />
+            <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.5} />
             {it}
           </li>
         ))}
@@ -121,7 +121,7 @@ function PacksTable({ packs }: { packs: Pack[] }) {
               </th>
               {r.v.map((x, i) => (
                 <td key={i} className={cn("px-6 py-4 align-top text-ink-2", i === 1 && "bg-brand-tint/60")}>
-                  {x === true ? <Check className="size-5 text-brand" strokeWidth={2.25} aria-label="Included" /> : x}
+                  {x === true ? <Check className="size-5 text-brand" strokeWidth={1.5} aria-label="Included" /> : x}
                 </td>
               ))}
             </tr>
@@ -228,7 +228,7 @@ export function PricedPacks() {
         <Reveal className="mt-5">
           <div className="fd-card shadow-card flex flex-col gap-5 rounded-panel bg-mist p-7 md:flex-row md:items-center">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-brand ring-1 ring-line">
-              <Recycle className="size-6" strokeWidth={1.75} />
+              <Recycle className="size-6" strokeWidth={1.5} />
             </span>
             <div className="flex-1">
               <p className="text-[length:calc(19px*var(--fd-body-scale))] font-semibold">

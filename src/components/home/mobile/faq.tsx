@@ -10,7 +10,7 @@ import { Accordion, PhoneHead } from "./ui";
 export function PhoneFaq() {
   return (
     <section className="px-5 py-14">
-      <PhoneHead eyebrow="Questions dentists ask" title="You shouldn’t have to juggle vendors." sub="Straight answers on timing, costs, leases and equipment." />
+      <PhoneHead eyebrow="Frequently asked questions" title="You shouldn’t have to juggle vendors." sub="Straight answers on timing, costs, leases and equipment." />
 
       <div className="fd-card shadow-card mt-6 rounded-card border border-line bg-mist p-5">
         <span className="grid size-11 place-items-center rounded-full bg-brand text-white">

@@ -8,6 +8,7 @@ import { SERVICES, STAGES, type Phase } from "@/lib/data";
 import { usePhaseIcons, useStageIcons, type StageId } from "@/lib/icon-set";
 import { usePlan } from "@/components/plan/plan-provider";
 import { Reveal, Sample } from "@/components/site/shared";
+import { IconBadge } from "@/components/site/icons";
 import { useJourneyState } from "../shared/home-state";
 
 /*
@@ -87,9 +88,7 @@ export function StepList({ stage, limit, className }: { stage: JStage; limit?: n
         {steps.map((s, i) => (
           <li key={s.id} className="flex items-center gap-4 py-3">
             <span aria-hidden className="w-5 shrink-0 font-mono text-[length:calc(12px*var(--fd-body-scale))] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
-            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-tint text-brand">
-              <s.Icon className="size-5" strokeWidth={1.75} />
-            </span>
+            <IconBadge icon={s.Icon} size="md" />
             <span className="min-w-0">
               <span className="block text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-snug">{s.name}</span>
               <span className="block text-[length:calc(14px*var(--fd-body-scale))] leading-snug text-ink-2">{s.line}</span>

@@ -23,7 +23,7 @@ export function Faq({
   layout?: "single";
 }) {
   const single = layout === "single";
-  const [open, setOpen] = React.useState<number | null>(0);
+  const [open, setOpen] = React.useState<number | null>(null); // all closed until the visitor picks one
   const fx = useFx();
 
   return (
@@ -32,7 +32,7 @@ export function Faq({
         {/* Stays in view while the questions scroll past, and lets go at the end of the list. */}
         <div className={single ? "text-center" : "lg:sticky lg:top-24 lg:self-start"}>
           <Reveal>
-            <Eyebrow dark={dark}>Questions dentists ask</Eyebrow>
+            <Eyebrow dark={dark}>Frequently asked questions</Eyebrow>
             <h2 className="mt-4 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] md:text-[length:calc(48px*var(--fd-heading-scale))]">
               Most new practices juggle several vendors. You shouldn’t have to.
             </h2>

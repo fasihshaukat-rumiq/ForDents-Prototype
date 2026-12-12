@@ -41,7 +41,7 @@ export function HowWePaid() {
             <Reveal key={p.t} delay={i * 0.06}>
               <div className="fd-card shadow-card flex h-full flex-col rounded-panel bg-mist p-8">
                 <span className="grid size-12 place-items-center rounded-2xl bg-surface text-brand ring-1 ring-line">
-                  <p.icon className="size-6" strokeWidth={1.75} />
+                  <p.icon className="size-6" strokeWidth={1.5} />
                 </span>
                 <h3 className="mt-6 text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">{p.t}</h3>
                 <p className="mt-2 text-[length:calc(15px*var(--fd-body-scale))] leading-relaxed text-ink-2">{p.d}</p>

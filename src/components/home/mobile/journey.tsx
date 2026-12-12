@@ -98,7 +98,7 @@ export function PhoneJourney() {
                       transition={SPRING.ui}
                     />
                   )}
-                  <Icon className={cn("relative size-5", on ? "text-glow" : "text-white/60")} strokeWidth={2} aria-hidden />
+                  <Icon className={cn("relative size-5", on ? "text-glow" : "text-white/60")} strokeWidth={1.5} aria-hidden />
                   <span className={cn("relative text-[length:calc(12px*var(--fd-body-scale))] font-semibold leading-tight", on ? "text-white" : "text-white/65")}>{s.label}</span>
                   {/* tour progress under the active stage */}
                   {on && tour && (
@@ -177,7 +177,7 @@ export function PhoneJourney() {
               return (
                 <li key={p} style={{ height: ROW }} className={cn("relative flex items-center gap-3 pl-4 pr-3 transition-opacity duration-200", on ? "opacity-100" : "opacity-40")}>
                   <span className={cn("relative grid size-8 shrink-0 place-items-center rounded-full ring-1", on ? "bg-white/10 ring-white/25" : "ring-white/10")}>
-                    <Icon className={cn("size-4", on ? "text-glow" : "text-white/70")} strokeWidth={2} aria-hidden />
+                    <Icon className={cn("size-4", on ? "text-glow" : "text-white/70")} strokeWidth={1.5} aria-hidden />
                   </span>
                   <span className="min-w-0 text-[length:calc(14px*var(--fd-body-scale))] leading-snug">
                     <span className="block font-medium">{svc?.phase ?? p}</span>

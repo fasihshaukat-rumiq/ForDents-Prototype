@@ -1,6 +1,7 @@
 "use client";
 
-import { Phone } from "lucide-react";
+import { SERVICE_ICONS } from "@/components/site/icons";
+const Phone = SERVICE_ICONS.call;
 import { FOOTER_COLS } from "@/lib/data";
 import { useBrand } from "@/components/devtools/tweaks-provider";
 import { Sample } from "@/components/site/shared";

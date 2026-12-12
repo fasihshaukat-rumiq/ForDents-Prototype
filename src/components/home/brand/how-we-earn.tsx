@@ -128,7 +128,7 @@ function Rows({ active, pick, click }: { active: number | null; pick: (i: number
                 on ? "border-brand" : "border-line",
               )}
             >
-              <Icon aria-hidden className="size-6 text-brand" strokeWidth={1.75} />
+              <Icon aria-hidden className="size-6 text-brand" strokeWidth={1.5} />
               <span className="min-w-0">
                 <span className="block text-[length:calc(16px*var(--fd-body-scale))] font-medium leading-snug">{p.name}</span>
                 {showMargins && (
@@ -198,7 +198,7 @@ function Promises() {
       {items.map((c) => (
         <li key={c} className="flex items-center gap-3 px-5 py-4 text-[length:calc(15px*var(--fd-body-scale))] text-ink md:px-6">
           <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-brand">
-            <Check className="size-4" strokeWidth={2.25} />
+            <Check className="size-4" strokeWidth={1.5} />
           </span>
           {c}
         </li>

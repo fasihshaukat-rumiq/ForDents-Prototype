@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconBadge } from "@/components/site/icons";
 import { AutoHeight, CtaPair, SectionTop, StageMeta, useStages } from "./shared";
 
 const KEY = "fordents-journey-choice";
@@ -45,9 +46,7 @@ export function JourneyV4() {
                     onClick={() => pick(s.id)}
                     className="group flex min-h-[112px] items-center gap-5 rounded-card border border-line bg-surface p-5 text-left transition-colors duration-300 hover:border-brand"
                   >
-                    <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-tint text-brand">
-                      <s.Icon aria-hidden className="size-6" strokeWidth={1.75} />
-                    </span>
+                    <IconBadge icon={s.Icon} size="lg" />
                     <span className="min-w-0 flex-1">
                       <span className="block text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug">{s.name}</span>
                       <span className="mt-0.5 block text-[length:calc(14px*var(--fd-body-scale))] leading-snug text-ink-2">{s.line}</span>
@@ -69,9 +68,7 @@ export function JourneyV4() {
                     <li key={s.id} className="relative flex gap-4 pb-6 last:pb-0 md:block md:pb-0 md:pt-8">
                       <span aria-hidden className="absolute left-5 top-10 bottom-0 w-px bg-line last:hidden md:left-10 md:right-[-1rem] md:top-3 md:h-px md:w-auto md:bottom-auto" />
                       <span aria-hidden className="absolute left-3 top-1.5 hidden size-4 rounded-full border-2 border-brand bg-surface md:left-0 md:top-0.5 md:block" />
-                      <span aria-hidden className="relative grid size-10 shrink-0 place-items-center rounded-full bg-brand-tint text-brand md:hidden">
-                        <s.Icon className="size-5" strokeWidth={1.75} />
-                      </span>
+                      <IconBadge icon={s.Icon} size="md" className="relative md:hidden" />
                       <span className="block min-w-0 md:mt-1">
                         <span className="block font-mono text-[length:calc(12px*var(--fd-body-scale))] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
                         <span className="block text-[length:calc(15px*var(--fd-body-scale))] font-semibold leading-snug">{s.name}</span>

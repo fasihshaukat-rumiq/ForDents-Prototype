@@ -17,6 +17,8 @@ import {
   Video,
   Wrench,
 } from "lucide-react";
+import { IconBadge } from "@/components/site/icons";
+import { PHASE_ICONS } from "@/lib/phase-icons";
 import { cn } from "@/lib/utils";
 import { AFTERCARE_PLANS, FOOTER_COLS, LOCATIONS, SERVICES } from "@/lib/data";
 import type { Pack } from "@/lib/content";
@@ -307,7 +309,8 @@ export function Highlights({ anchorIds = true }: { anchorIds?: boolean } = {}) {
 
             {/* Text column */}
             <div className="relative flex flex-1 flex-col p-6 sm:w-[44%] sm:flex-none sm:p-8 md:p-10 lg:p-12">
-              <p className="text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
+              <p className="flex items-center gap-3 text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
+                <IconBadge icon={PHASE_ICONS[s.group]} size="sm" tone="dark" />
                 Phase {s.n} · {s.group}
               </p>
               <p className="mt-3 text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug md:text-[length:calc(22px*var(--fd-body-scale))] lg:text-[length:calc(26px*var(--fd-body-scale))]">

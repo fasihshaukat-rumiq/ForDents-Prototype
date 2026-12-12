@@ -224,7 +224,7 @@ export function JourneySelector({
                       on ? "bg-glow text-ink shadow-[0_0_24px_color-mix(in_oklab,var(--fd-glow)_40%,transparent)]" : "bg-white/[0.06] text-white/60 group-hover:text-white",
                     )}
                   >
-                    <Icon className="size-5" strokeWidth={2} aria-hidden />
+                    <Icon className="size-5" strokeWidth={1.5} aria-hidden />
                   </span>
                   <span className="relative min-w-0">
                     <span
@@ -321,7 +321,7 @@ export function JourneySelector({
                       transition={{ duration: DUR.ui, ease: EASE.ui, delay: 0.15 + Math.min(i, 6) * STAGGER.reveal }}
                       className="flex items-center gap-3 rounded-xl bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/[0.06]"
                     >
-                      <Icon className="size-4 shrink-0 text-glow" strokeWidth={2} aria-hidden />
+                      <Icon className="size-4 shrink-0 text-glow" strokeWidth={1.5} aria-hidden />
                       <span className="min-w-0 text-[length:calc(13px*var(--fd-body-scale))] leading-snug">
                         <span className="block font-medium text-white">{s.phase}</span>
                         <span className="block text-white/50">{s.partner}</span>

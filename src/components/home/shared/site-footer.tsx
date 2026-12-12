@@ -64,7 +64,7 @@ function Socials({ className = "" }: { className?: string }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`For Dents on ${s.name}`}
-            className="grid size-11 place-items-center rounded-full border border-ink/20 text-ink transition-colors hover:bg-ink/5 md:size-10"
+            className="grid size-11 place-items-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/10 md:size-10"
           >
             <svg viewBox="0 0 24 24" aria-hidden className="size-5">
               {s.path}
@@ -91,7 +91,7 @@ function ChecklistBand() {
       <div className="w-full lg:w-[460px]">
         {sent ? (
           <p role="status" className="flex min-h-12 items-center gap-2 text-[length:calc(15px*var(--fd-body-scale))] font-medium text-ink">
-            <span aria-hidden className="grid size-6 place-items-center rounded-full bg-brand text-white">
+            <span aria-hidden className="grid size-6 place-items-center rounded-full bg-white text-night">
               <Check className="size-3.5" />
             </span>
             Thank you. The checklist is on its way to your inbox.
@@ -115,11 +115,11 @@ function ChecklistBand() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@yourpractice.com"
-              className="h-12 min-w-0 w-full shrink-0 rounded-full sm:w-auto sm:flex-1 border border-ink/25 bg-white px-5 text-[length:calc(15px*var(--fd-body-scale))] text-ink placeholder:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="h-12 min-w-0 w-full shrink-0 rounded-full sm:w-auto sm:flex-1 border border-white/30 bg-white px-5 text-[length:calc(15px*var(--fd-body-scale))] text-night placeholder:text-night/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             />
             <button
               type="submit"
-              className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-brand px-7 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white transition-colors hover:bg-brand-hover"
+              className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-white px-7 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-night transition-colors hover:bg-white/90"
             >
               Send it
             </button>
@@ -140,7 +140,7 @@ function BrandBlock() {
           <img src={brand.logoData} alt={brand.name} style={{ height: brand.logoHeight }} className="w-auto max-w-[200px] object-contain" />
         ) : (
           <>
-            <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-night text-[10px] font-bold text-white">{brand.mark}</span>
+            <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-white text-[10px] font-bold text-night">{brand.mark}</span>
             {brand.name}
           </>
         )}
@@ -167,7 +167,7 @@ function ShowroomCard() {
           <a href="tel:+14075550100" className="hover:text-ink hover:underline">(407) 555-0100</a>
         </p>
         <a href="#resources" className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand hover:underline">
-          Get directions ›
+          Get directions <span aria-hidden className="fd-arrow">›</span>
         </a>
       </div>
   );
@@ -236,7 +236,17 @@ function Tagline() {
 
 export function SingleFooter() {
   return (
-    <footer className="bg-mist text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
+    <footer
+      className="bg-night text-[length:calc(13px*var(--fd-body-scale))] text-ink-2"
+      // Dark theme footer: re-point the text/line/brand tokens to light values inside the footer only.
+      style={{
+        ["--fd-ink" as string]: "#ffffff",
+        ["--color-ink" as string]: "#ffffff",
+        ["--color-ink-2" as string]: "rgb(255 255 255 / 0.86)",
+        ["--color-line" as string]: "rgb(255 255 255 / 0.2)",
+        ["--color-brand" as string]: "#ffffff",
+      }}
+    >
       {/* Same container as the header (max 1280px, 24px sides). */}
       <div className="mx-auto max-w-[1280px] px-5 pt-12 md:px-6">
         <div className="flex flex-col gap-12">

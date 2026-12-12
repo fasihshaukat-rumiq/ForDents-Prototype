@@ -26,7 +26,7 @@ export function PhoneHowWePaid() {
           header: (
             <span className="flex items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mist text-brand ring-1 ring-line">
-                <p.icon className="size-5" strokeWidth={1.75} />
+                <p.icon className="size-5" strokeWidth={1.5} />
               </span>
               <span className="text-[length:calc(18px*var(--fd-heading-scale))] font-semibold">{p.t}</span>
             </span>

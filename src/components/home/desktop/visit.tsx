@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { IconBadge } from "@/components/site/icons";
 import { cn } from "@/lib/utils";
 import { Reveal, Sample } from "@/components/site/shared";
 import { useFx } from "@/components/motion/dental-motion";
@@ -66,9 +67,7 @@ export function ShowroomBooking() {
                           onClick={() => b.patch({ typePick: v.id })}
                           className={cn("flex min-h-[76px] w-full items-center gap-4 rounded-card-sm border-2 p-4 text-left transition-colors", on ? "border-brand bg-brand-tint" : "border-line hover:border-ink/25")}
                         >
-                          <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl", on ? "bg-brand text-white" : "bg-mist text-ink-2")}>
-                            <v.icon className="size-5" strokeWidth={2} />
-                          </span>
+                          <IconBadge icon={v.icon} size="md" tone={on ? "dark" : "light"} className={on ? "bg-brand ring-0" : undefined} />
                           <span>
                             <span className="block font-semibold">{v.t}</span>
                             <span className="block text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">{v.d}</span>

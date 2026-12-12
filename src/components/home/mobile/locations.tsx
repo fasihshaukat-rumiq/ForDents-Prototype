@@ -1,6 +1,7 @@
 "use client";
 
-import { Phone } from "lucide-react";
+import { SERVICE_ICONS } from "@/components/site/icons";
+const Phone = SERVICE_ICONS.call;
 import { LOCATIONS } from "@/lib/data";
 import { Sample } from "@/components/site/shared";
 import { PhoneHead, telHref } from "./ui";
