@@ -87,20 +87,20 @@ export function LocalNav({ overviewHref = "#roadmap", phone }: { overviewHref?: 
   return (
     <div className="sticky top-0 z-40 border-b border-ink/10 bg-[color-mix(in_oklab,var(--fd-surface)_78%,transparent)] backdrop-blur-xl backdrop-saturate-150">
       <div className={cn("mx-auto flex h-13 items-center gap-6 px-5", phone ? "max-w-[1280px] px-6" : "max-w-[1024px]")}>
-        <a href="#top" aria-label={`${brand.name} home`} className="flex items-center gap-2 text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
+        <a href="#top" aria-label={`${brand.name} home`} className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
           {brand.logo === "image" && brand.logoData ? (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded in Dev Tools as a data URL
             <img src={brand.logoData} alt={brand.name} style={{ height: brand.logoHeight }} className="w-auto max-w-[200px] object-contain" />
           ) : (
             <>
-              <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-ink text-[10px] font-bold text-white">{brand.mark}</span>
+              <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-night text-[10px] font-bold text-white">{brand.mark}</span>
               {brand.name}
             </>
           )}
         </a>
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-6 text-[length:calc(13px*var(--fd-body-scale))] text-ink/80 lg:flex">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-4 text-[length:calc(13px*var(--fd-body-scale))] text-ink/80 lg:flex xl:gap-6">
           {D_NAV.map((n) => (
-            <a key={n.href} href={n.label === "Overview" ? overviewHref : n.href} className="inline-flex min-h-11 items-center hover:text-ink">
+            <a key={n.href} href={n.label === "Overview" ? overviewHref : n.href} className="inline-flex min-h-11 items-center whitespace-nowrap hover:text-ink">
               {n.label}
             </a>
           ))}
@@ -135,7 +135,7 @@ export function LocalNav({ overviewHref = "#roadmap", phone }: { overviewHref?: 
           </button>
           <a
             href="#book"
-            className="hidden h-9 items-center rounded-full bg-brand px-4 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white hover:bg-brand-hover sm:inline-flex"
+            className="hidden h-9 items-center whitespace-nowrap rounded-full bg-brand px-4 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white hover:bg-brand-hover sm:inline-flex"
           >
             Book a call
           </a>
@@ -301,7 +301,7 @@ export function Highlights({ anchorIds = true }: { anchorIds?: boolean } = {}) {
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(60% 70% at 78% 100%, color-mix(in oklab, var(--fd-brand) 55%, transparent), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
+                  "radial-gradient(60% 70% at 78% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
               }}
             />
 
@@ -314,7 +314,7 @@ export function Highlights({ anchorIds = true }: { anchorIds?: boolean } = {}) {
                 {s.headline}.{" "}
                 <span className="text-white/55">{s.desc}</span>
               </p>
-              <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-white/45">{s.note}</p>
+              <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-white/60">{s.note}</p>
               <div className="mt-auto pt-6">
                 <AddToPlanButton id={s.id} tone="appleDark" pill label="Add to plan" shortLabel="In your plan" />
               </div>
@@ -420,9 +420,9 @@ const TILES: Tile[] = [
   { title: "Orlando showroom", sub: "See it. Sit in it. Then decide.", tone: "dark", href: "#resources", media: "Showroom photo", img: "operatoryRoom", icon: Armchair },
 ];
 
-export function Tiles() {
+export function Tiles({ id = "services" }: { id?: string | null } = {}) {
   return (
-    <section id="services" className="scroll-mt-14 grid gap-x-3 px-3 pt-3 md:grid-cols-2">
+    <section id={id ?? undefined} className="scroll-mt-14 grid gap-x-3 px-3 pt-3 md:grid-cols-2">
       {TILES.map((t, i) => {
         const dark = t.tone === "dark";
         return (

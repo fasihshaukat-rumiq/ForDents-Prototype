@@ -34,6 +34,8 @@ import { QuickScreen } from "./quick";
 import { ChangesView } from "./changes-view";
 import { GuardBanner, useGuardrails } from "./guard";
 import { PickedScreen } from "./element-settings";
+import { IS_SINGLE } from "@/lib/site-mode";
+import { SingleDevTools } from "./single-panel";
 import { EditsApplier, EditsList, ElementEditor, PickLayer, SelectionBox } from "./inspector";
 
 /*
@@ -60,7 +62,12 @@ function useIsMobile() {
   );
 }
 
+/** Single-site mode shows only the theme picker; the full panel below returns with SITE_MODE = "full". */
 export function DevTools() {
+  return IS_SINGLE ? <SingleDevTools /> : <DevToolsFull />;
+}
+
+function DevToolsFull() {
   const { tweaks: live, saved: t, patch, reset, setTweaks, undo, redo, canUndo, canRedo, original, setOriginal } = useTweaks();
   const pathname = usePathname();
   const prefs = usePanelPrefs();

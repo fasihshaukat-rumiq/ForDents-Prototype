@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { IS_SINGLE, SINGLE_HOME } from "@/lib/site-mode";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -38,6 +40,7 @@ const VARIANTS = [
 ];
 
 export default function Home() {
+  if (IS_SINGLE) redirect(SINGLE_HOME);
   return (
     <main className="min-h-screen bg-mist px-6 py-20 text-ink">
       <div className="mx-auto max-w-[1100px]">

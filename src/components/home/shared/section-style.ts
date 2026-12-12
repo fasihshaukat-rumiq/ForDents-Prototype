@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useLayout } from "@/components/devtools/tweaks-provider";
+import { IS_SINGLE } from "@/lib/site-mode";
 
 export type SectionStyle = "current" | "brand";
 
@@ -19,7 +20,7 @@ function readOverride(): SectionStyle | null {
 export function useSectionStyle(): SectionStyle {
   const override = React.useSyncExternalStore(subscribeUrl, readOverride, () => null);
   const setting = useLayout().sectionStyle;
-  return override ?? setting ?? "current";
+  return (IS_SINGLE ? null : override) ?? setting ?? "current";
 }
 
 export const useIsBrand = () => useSectionStyle() === "brand";

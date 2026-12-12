@@ -20,6 +20,7 @@ import { usePacks } from "@/components/devtools/tweaks-provider";
 import { ToothMark, useFx } from "@/components/motion/dental-motion";
 import { Sample } from "@/components/site/shared";
 import { DIST, DUR, EASE, SPRING, STAGGER } from "@/lib/motion";
+import { TrialDesignPlan } from "@/components/home/trial/design-plan"; // TRIAL
 
 /*
   Interface-style illustrations for the "Get the highlights" cards (Variant D).
@@ -32,8 +33,9 @@ import { DIST, DUR, EASE, SPRING, STAGGER } from "@/lib/motion";
 function Window({ title, icon: Icon, children, className }: { title: string; icon: React.ElementType; children: React.ReactNode; className?: string }) {
   return (
     <div
+      data-fd-win
       className={cn(
-        "overflow-hidden rounded-2xl bg-[color-mix(in_oklab,var(--fd-night)_70%,white_6%)] shadow-[0_30px_80px_rgba(0,0,0,0.45)] ring-1 ring-white/10 backdrop-blur-xl",
+        "overflow-hidden rounded-2xl bg-[color-mix(in_oklab,var(--fd-night)_70%,white_6%)] shadow-[0_18px_48px_-24px_rgba(11,17,20,0.22)] ring-1 ring-white/10 backdrop-blur-xl",
         className,
       )}
     >
@@ -273,7 +275,7 @@ function FinanceVisual() {
             </motion.span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] font-medium text-white">{r.t}</span>
-              <span className="block text-[11.5px] text-white/50">{r.d}</span>
+              <span className="block text-[11.5px] text-white/60">{r.d}</span>
             </span>
             
           </Item>
@@ -301,7 +303,7 @@ function SoftwareVisual() {
   return (
     <Window title="Schedule" icon={CalendarDays} className="h-full">
       <div className="flex h-full flex-col p-4">
-        <div className="grid grid-cols-5 gap-2 text-center text-[11px] font-medium text-white/50">
+        <div className="grid grid-cols-5 gap-2 text-center text-[11px] font-medium text-white/60">
           {days.map((d) => (
             <span key={d}>{d}</span>
           ))}
@@ -331,7 +333,7 @@ function SoftwareVisual() {
 function MarketingVisual() {
   return (
     <div className="relative mx-auto flex h-full items-end justify-center gap-4">
-      <Stagger className="relative h-[94%] w-[min(240px,62%)] rounded-t-[34px] border-[6px] border-b-0 border-white/15 bg-[color-mix(in_oklab,var(--fd-night)_80%,white_4%)] p-3 pb-0 shadow-[0_30px_80px_rgba(0,0,0,0.5)]">
+      <Stagger className="fd-win relative h-[94%] w-[min(240px,62%)] rounded-t-[34px] border-[6px] border-b-0 border-white/15 bg-[color-mix(in_oklab,var(--fd-night)_80%,white_4%)] p-3 pb-0 shadow-[0_18px_48px_-24px_rgba(11,17,20,0.22)]">
         <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-white/15" />
         <Item className="rounded-xl bg-white/[0.07] px-3 py-2 text-[11px] text-white/60">
           <Search className="mr-1.5 inline size-3" />
@@ -421,5 +423,6 @@ const VISUALS: Record<string, () => React.ReactElement> = {
 
 export function HighlightVisual({ id }: { id: string }) {
   const V = VISUALS[id];
+  if (V && id === "design") return <TrialDesignPlan fallback={<V />} />; // TRIAL (3D floor plan; the SVG visual is the fallback)
   return V ? <V /> : null;
 }

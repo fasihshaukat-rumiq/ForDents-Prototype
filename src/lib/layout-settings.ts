@@ -2,7 +2,8 @@
 // Unset = the layout that ships today.
 
 export type LayoutChoices = {
-  hero?: "split" | "video";
+  /** "video" = the calm full-video hero. "video-v1" = the earlier full-video hero, kept so it can be switched back. */
+  hero?: "split" | "video" | "video-v1";
   /** Which hero /home shows. Unset = option A. */
   heroOption?: "b" | "c" | "d";
   packs?: "table" | "carousel";
@@ -16,7 +17,7 @@ export const DEFAULT_LAYOUT: LayoutChoices = {};
 
 export const LAYOUT_OPTIONS = {
   sectionStyle: { label: "Section style", options: [["brand", "Equipment brand"]], auto: "Current" },
-  hero: { label: "Hero", options: [["split", "Split"], ["video", "Full video"]], auto: "Centred" },
+  hero: { label: "Hero", options: [["split", "Split"], ["video", "Full video"], ["video-v1", "Full video (previous)"]], auto: "Centred" },
   heroOption: { label: "Hero option", options: [["b", "B · Pick your path"], ["c", "C · Founder-led"], ["d", "D · Calculator first"]], auto: "A · Apple with a price tag" },
   packs: { label: "Starter Packs", options: [["table", "Table"], ["carousel", "Carousel"]], auto: "Cards" },
   faq: { label: "FAQ", options: [["single", "One column"]], auto: "Two columns" },
@@ -24,7 +25,7 @@ export const LAYOUT_OPTIONS = {
 } as const;
 
 const ALLOWED: Record<keyof LayoutChoices, readonly string[]> = {
-  hero: ["split", "video"],
+  hero: ["split", "video", "video-v1"],
   heroOption: ["b", "c", "d"],
   packs: ["table", "carousel"],
   faq: ["single"],

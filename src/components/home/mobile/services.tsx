@@ -38,7 +38,7 @@ export function PhoneServices() {
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(60% 70% at 78% 100%, color-mix(in oklab, var(--fd-brand) 55%, transparent), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
+                  "radial-gradient(60% 70% at 78% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
               }}
             />
             <div className="relative flex flex-1 flex-col p-5">
@@ -48,7 +48,7 @@ export function PhoneServices() {
               <p className="mt-3 text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug">
                 {s.headline}. <span className="text-white/55">{s.desc}</span>
               </p>
-              <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-white/50">{s.note}</p>
+              <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-white/60">{s.note}</p>
               <div className="mt-auto pt-5">
                 <AddToPlanButton id={s.id} tone="appleDark" pill label="Add to plan" shortLabel="In your plan" className="h-12" />
               </div>

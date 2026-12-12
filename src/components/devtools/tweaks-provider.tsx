@@ -12,6 +12,7 @@ import { setIconChoice } from "@/lib/icon-set";
 import { DEFAULT_UI } from "@/lib/ui-settings";
 import { DEFAULT_LAYOUT } from "@/lib/layout-settings";
 import { DEFAULT_INTERACT, type FxKey } from "@/lib/interact-settings";
+import { DEFAULT_THEME, IS_SINGLE, THEME_STORAGE_KEY, applySiteMode, parseTheme, themeScrim, type ThemeKey } from "@/lib/site-mode";
 
 type Ctx = {
   /** What the site shows right now: the saved settings, or the defaults while "Hold to see original" is pressed. */
@@ -21,6 +22,9 @@ type Ctx = {
   /** True while the original look is shown temporarily. Nothing is saved or changed. */
   original: boolean;
   setOriginal: (v: boolean) => void;
+  /** The colour theme (?theme=rose|aqua|sky). null = the tweaks' own colours (full mode without ?theme=). */
+  theme: ThemeKey | null;
+  setTheme: (k: ThemeKey) => void;
   setTweaks: (next: Tweaks) => void;
   patch: (p: Partial<Tweaks>) => void;
   reset: () => void;
@@ -45,19 +49,30 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
   const lastPush = React.useRef(0);
   const [counts, setCounts] = React.useState({ undo: 0, redo: 0 });
   const [original, setOriginal] = React.useState(false);
+  const [theme, setThemeState] = React.useState<ThemeKey | null>(IS_SINGLE ? DEFAULT_THEME : null);
+  const themeRef = React.useRef<ThemeKey | null>(IS_SINGLE ? DEFAULT_THEME : null);
   const mounted = React.useRef(false);
+
+  /** Put the page into the state it should show: saved tweaks through the site mode, or the original while held. */
+  const paint = React.useCallback((raw: Tweaks, th: ThemeKey | null, orig: boolean) => {
+    const shown = orig ? applySiteMode(DEFAULT_TWEAKS, null) : applySiteMode(raw, th);
+    applyTweaks(shown);
+    applyHead(shown);
+    setIconChoice(shown.ui.icons);
+    // Single-site mode: the hero scrim keeps its deep colour while the other dark surfaces use the lighter night.
+    if (IS_SINGLE && th && !orig) document.documentElement.style.setProperty("--fd-scrim", themeScrim(th));
+    else document.documentElement.style.removeProperty("--fd-scrim");
+  }, []);
   const bump = React.useCallback(() => setCounts({ undo: past.current.length, redo: future.current.length }), []);
 
   const commit = React.useCallback((next: Tweaks) => {
     current.current = next;
     setState(next);
-    applyTweaks(next);
-    applyHead(next);
-    setIconChoice(next.ui.icons);
+    paint(next, themeRef.current, false);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {}
-  }, []);
+  }, [paint]);
 
   // Restore after hydration: a share link wins over what is saved in this browser.
   React.useEffect(() => {
@@ -73,12 +88,19 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
       const next =
         shared ??
         (saved ? normalizeTweaks(JSON.parse(saved)) : old ? normalizeTweaks({ colors: JSON.parse(old) }) : null);
-      if (next) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- restore after hydration
-        commit(next);
-      }
+      // Theme: ?theme= for this visit, else (single mode) the last pick on this browser, else the default.
+      let stored: ThemeKey | null = null;
+      try {
+        stored = parseTheme(localStorage.getItem(THEME_STORAGE_KEY));
+      } catch {}
+      const th = parseTheme(url.searchParams.get("theme")) ?? (IS_SINGLE ? (stored ?? DEFAULT_THEME) : null);
+      themeRef.current = th;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore after hydration
+      setThemeState(th);
+      if (next) commit(next);
+      else if (th) paint(current.current, th, false);
     } catch {}
-  }, [commit]);
+  }, [commit, paint]);
 
   // "Hold to see original": show the defaults without touching saved settings, history or storage.
   React.useEffect(() => {
@@ -86,11 +108,21 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
       mounted.current = true;
       return;
     }
-    const shown = original ? DEFAULT_TWEAKS : current.current;
-    applyTweaks(shown);
-    applyHead(shown);
-    setIconChoice(shown.ui.icons);
-  }, [original]);
+    paint(current.current, theme, original);
+  }, [original, theme, paint]);
+
+  const setTheme = React.useCallback((k: ThemeKey) => {
+    themeRef.current = k;
+    setThemeState(k);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, k);
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("theme")) {
+        url.searchParams.set("theme", k);
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
+    } catch {}
+  }, []);
 
   /** A user change: recorded in the undo history. */
   const setTweaks = React.useCallback(
@@ -128,10 +160,12 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
 
   const value = React.useMemo<Ctx>(
     () => ({
-      tweaks: original ? DEFAULT_TWEAKS : tweaks,
+      tweaks: original ? applySiteMode(DEFAULT_TWEAKS, null) : applySiteMode(tweaks, theme),
       saved: tweaks,
       original,
       setOriginal,
+      theme,
+      setTheme,
       setTweaks,
       patch: (p) => setTweaks({ ...current.current, ...p }),
       reset: () => {
@@ -143,7 +177,7 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
       canUndo: counts.undo > 0,
       canRedo: counts.redo > 0,
     }),
-    [tweaks, original, setTweaks, undo, redo, counts],
+    [tweaks, original, theme, setTheme, setTweaks, undo, redo, counts],
   );
 
   // One reduced-motion switch for the whole site: the visitor's OS setting, or "always" while Dev Tools previews it.

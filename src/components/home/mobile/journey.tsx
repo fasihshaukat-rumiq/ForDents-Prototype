@@ -45,14 +45,14 @@ export function PhoneJourney() {
       <div
         ref={ref}
         data-fd-journey-card
-        className="relative isolate mt-8 overflow-hidden rounded-[28px] bg-night text-white shadow-[0_30px_80px_-40px_rgba(11,17,20,0.6)]"
+        className="relative isolate mt-8 overflow-hidden rounded-[28px] bg-night text-white shadow-[0_24px_60px_-36px_rgba(11,17,20,0.25)]"
       >
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10"
           style={{
             background:
-              "radial-gradient(60% 50% at 100% 0%, color-mix(in oklab, var(--fd-glow) 16%, transparent), transparent 70%), radial-gradient(70% 60% at 0% 100%, color-mix(in oklab, var(--fd-brand) 55%, transparent), transparent 70%)",
+              "radial-gradient(60% 50% at 100% 0%, color-mix(in oklab, var(--fd-glow) 16%, transparent), transparent 70%), radial-gradient(70% 60% at 0% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%)",
           }}
         />
 

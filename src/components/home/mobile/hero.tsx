@@ -7,6 +7,8 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { MEDIA } from "@/lib/media";
 import { MediaPlaceholder, Reveal, Sample } from "@/components/site/shared";
 import { useFx } from "@/components/motion/dental-motion";
+import { useLayout } from "@/components/devtools/tweaks-provider";
+import { IS_SINGLE } from "@/lib/site-mode";
 import {
   EstimatorCard,
   FounderPhoto,
@@ -29,6 +31,8 @@ import {
  */
 export function PhoneHero() {
   const option = useHeroOption();
+  const heroLayout = useLayout().hero;
+  const video = IS_SINGLE && heroLayout === "video" && option === "a";
   const [open, setOpen] = React.useState(false);
   const path = usePathCopy();
   const film = (
@@ -54,6 +58,38 @@ export function PhoneHero() {
   const eyebrow = <p className="text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-brand">By Dents, For Dents</p>;
   const h1 = "mt-2 text-[length:calc(34px*var(--fd-heading-scale))] font-semibold tracking-[-0.025em]";
   const sub = "mt-3 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-ink-2";
+
+  if (video) {
+    // Calm video hero on phones: same order as desktop, the photo behind, a strong scrim rising from the bottom.
+    // The film stays a tap away (a sheet), so the first screen loads a poster, not a video.
+    return (
+      <section className="fd-hero-video relative isolate flex min-h-[600px] flex-col justify-end overflow-hidden bg-night px-5 pb-8 pt-40 text-white">
+        <MediaPlaceholder label="Operatory photo" media="operatory" priority sizes="100vw" className="absolute inset-0 !rounded-none [&_img]:object-[78%_50%]" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_82%,transparent)_0%,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_78%,transparent)_62%,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_15%,transparent)_100%)]" />
+        <Reveal instant className="relative">
+          <p className="text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
+          <h1 className="mt-4 text-balance text-[length:calc(34px*var(--fd-heading-scale))] font-semibold tracking-[-0.025em] leading-[1.06]">{H1_TEXT}</h1>
+          <p className="mt-6 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-white/90">{SUB_TEXT}</p>
+          <PriceLine dark className="mt-6 text-[length:calc(14px*var(--fd-body-scale))] leading-6" />
+          <div className="mt-6 flex flex-col items-stretch">
+            <PrimaryButton href="#packs" className="bg-glow text-ink hover:bg-white">See Starter Packs & prices</PrimaryButton>
+            <SecondaryLink href="#finance" className="justify-center text-white">Estimate my monthly cost</SecondaryLink>
+          </div>
+          <ProofStrip dark className="mt-4 !justify-start text-white/90" />
+          <button
+            onClick={() => setOpen(true)}
+            aria-label="Play founder film: Dr. Sheryar Khan, 2 minutes"
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 bg-white/12 px-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium backdrop-blur-md active:bg-white/25"
+          >
+            <Play aria-hidden className="size-4 fill-current" />
+            Watch Dr. Sheryar Khan · 2 min
+            <Sample dark className="ml-0" />
+          </button>
+        </Reveal>
+        <FilmSheet open={open} onOpenChange={setOpen} />
+      </section>
+    );
+  }
 
   if (option === "c") {
     return (
@@ -132,7 +168,7 @@ function FilmSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
     <Sheet open={open} onOpenChange={(o) => { if (!o) setPlaying(false); onOpenChange(o); }}>
       <SheetContent side="bottom" showCloseButton className="gap-0 rounded-t-[28px] bg-night p-0 text-white">
         <SheetTitle className="px-5 pb-3 pt-5 text-left text-[length:calc(17px*var(--fd-body-scale))] font-semibold">Founder film · stand-in footage</SheetTitle>
-        <div className="relative aspect-video w-full bg-black">
+        <div className="relative aspect-video w-full bg-night">
           {/* Mounted only while the sheet is open: closing it stops the download. Autoplays only when motion is allowed. */}
           {open && (
             <video

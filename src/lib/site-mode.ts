@@ -1,0 +1,80 @@
+// One switch for the boss review. "single" shows /home only, locked to one set of choices.
+// "full" restores everything (variants /a-/d, /heroes, every Dev Tools control). Nothing is deleted in either mode;
+// single mode only HIDES things, and every hide checks IS_SINGLE.
+
+import { ALL_PALETTES, type Colors } from "./palettes";
+import type { Tweaks } from "./tweaks";
+
+export type SiteMode = "single" | "full";
+export const SITE_MODE: SiteMode = "single";
+export const IS_SINGLE = SITE_MODE === "single";
+
+/** The route that stays when the others redirect. */
+export const SINGLE_HOME = "/home";
+
+/** Sections hidden in single mode (the components and their data stay in the code). */
+export const SINGLE_HIDDEN_SECTIONS: readonly string[] = IS_SINGLE ? ["how-we-earn"] : [];
+
+/** Sections that exist only in single mode (full mode keeps today's page). */
+export const SINGLE_ONLY_SECTIONS: readonly string[] = ["planning-band"];
+
+/* ---------- ?theme=rose|aqua|sky ---------- */
+
+export const THEMES = [
+  { key: "rose", name: "Rose gold", palette: "Rose gold" },
+  { key: "aqua", name: "Aqua clinic", palette: "Aqua clinic" },
+  { key: "sky", name: "Sky dental", palette: "Sky dental" },
+] as const;
+export type ThemeKey = (typeof THEMES)[number]["key"];
+export const DEFAULT_THEME: ThemeKey = "aqua";
+export const THEME_STORAGE_KEY = "fordents-theme-v2";
+
+export function parseTheme(v: unknown): ThemeKey | null {
+  return THEMES.some((t) => t.key === v) ? (v as ThemeKey) : null;
+}
+
+/** Mid-tone "deep brand colour" for every dark surface (cards, finance panel, Journey, Highlights, final CTA, footer, dark buttons). `ink` (body text) stays dark.
+ *  White on each: Aqua 6.4, Rose 6.5, Sky 6.1 : 1 (5.6+ on a white/10 tile). Text on these is white; glow is for icons and fills only. */
+const NIGHT: Record<ThemeKey, string> = { aqua: "#306673", rose: "#7F515A", sky: "#386591" };
+/** The hero keeps its earlier deep scrim colour (the hero is not part of the lighter-dark change). */
+const SCRIM: Record<ThemeKey, string> = { aqua: "#173F4A", rose: "#3B2329", sky: "#1B3552" };
+export const themeScrim = (key: ThemeKey) => SCRIM[key];
+
+export function themeColors(key: ThemeKey): Colors {
+  const name = THEMES.find((t) => t.key === key)!.palette;
+  return { ...ALL_PALETTES.find((p) => p.name === name)!.theme, night: NIGHT[key] };
+}
+
+/** Colors only, for the inline script that paints the theme before React loads (no flash of the old colours). */
+export const THEME_COLORS_JSON = JSON.stringify(Object.fromEntries(THEMES.map((t) => [t.key, { ...themeColors(t.key), scrim: SCRIM[t.key] }])));
+
+/** Mix two #RRGGBB colours: `amount` of `a`, the rest of `b`. */
+function mix(a: string, b: string, amount: number) {
+  const ch = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  const out = [0, 1, 2].map((i) => Math.round(ch(a, i) * amount + ch(b, i) * (1 - amount)));
+  return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+
+/**
+  What the page shows for a set of saved tweaks.
+  - single mode: choices locked (Equipment-brand sections, Full video hero, Compact spacing, Normal text), the hero option
+    and any saved layout/spacing/text-size choice ignored, colours from the theme (null = keep the tweaks' own colours,
+    used by "Hold to see original").
+  - full mode: untouched, except an explicit ?theme= which swaps the five base colours for that visit.
+*/
+export function applySiteMode(t: Tweaks, theme: ThemeKey | null): Tweaks {
+  const colors = theme ? themeColors(theme) : t.colors;
+  if (!IS_SINGLE) return theme ? { ...t, colors } : t;
+  const { heroOption: _heroOption, ...layout } = t.layout;
+  void _heroOption;
+  return {
+    ...t,
+    colors,
+    // AA token: the automatic muted-text shade (55% ink) reads 4.0-4.3:1 on white and mist. 66% clears 4.5:1 in all three themes.
+    shades: { ...t.shades, "ink-3": t.shades["ink-3"] ?? mix(colors.ink, "#FFFFFF", 0.66) },
+    layout: { ...layout, sectionStyle: "brand", hero: "video" },
+    density: 0.8,
+    bodyScale: 1,
+    headingScale: 1,
+  };
+}

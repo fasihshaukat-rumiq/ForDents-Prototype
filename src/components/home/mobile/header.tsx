@@ -29,7 +29,7 @@ export function PhoneHeader() {
     <div className="sticky top-0 z-40 border-b border-ink/10 bg-[color-mix(in_oklab,var(--fd-surface)_78%,transparent)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
       <div className="mx-auto flex h-13 max-w-[1024px] items-center gap-2 px-4">
         <a href="#top" aria-label="For Dents home" className="flex min-h-11 items-center gap-2 text-[length:calc(19px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
-          <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-ink text-[10px] font-bold text-white">FD</span>
+          <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-night text-[10px] font-bold text-white">FD</span>
           For Dents
         </a>
         <div className="ml-auto flex items-center">

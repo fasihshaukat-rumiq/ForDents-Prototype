@@ -7,6 +7,7 @@ import { monthlyPayment } from "@/lib/data";
 import { STAGES } from "@/lib/data";
 import { useFinance, useLayout, usePacks } from "@/components/devtools/tweaks-provider";
 import { Sample } from "@/components/site/shared";
+import { IS_SINGLE } from "@/lib/site-mode";
 import { RollingNumber } from "@/components/motion/dental-motion";
 import { useCalcState, useJourneyState } from "./home-state";
 import { k, usd } from "./format";
@@ -29,7 +30,7 @@ function readOverride(): HeroOption | null {
 export function useHeroOption(): HeroOption {
   const override = React.useSyncExternalStore(subscribeUrl, readOverride, () => null);
   const setting = useLayout().heroOption;
-  return override ?? setting ?? "a";
+  return (IS_SINGLE ? null : override) ?? setting ?? "a"; // ?hero= is ignored in single-site mode
 }
 
 /** "From" price = lowest pack minimum. Monthly = that amount at the finance sample's rate and years, rounded to $10. */
@@ -50,7 +51,7 @@ export function PriceLine({ children, className, dark }: { children?: React.Reac
     <p className={cn("font-semibold tabular-nums text-ink", dark && "text-white", className)}>
       {children ?? (
         <>
-          Starter Packs from {p.from} <span aria-hidden className="mx-1 text-ink-3">·</span> about {p.monthly}/mo
+          Starter Packs from {p.from} <span aria-hidden className={cn("mx-1", dark ? "text-white/70" : "text-ink-3")}>·</span> about {p.monthly}/mo
         </>
       )}
       <Sample dark={dark} />
@@ -59,7 +60,24 @@ export function PriceLine({ children, className, dark }: { children?: React.Reac
 }
 
 /** Three trust checks. On phones the labels are short enough to share one row. */
-export function ProofStrip({ className, center, dark }: { className?: string; center?: boolean; dark?: boolean }) {
+export function ProofStrip({
+  className,
+  center,
+  dark,
+  short,
+  tickClass,
+  sampleAtEnd,
+}: {
+  className?: string;
+  center?: boolean;
+  dark?: boolean;
+  /** Short labels at every width, one row that never wraps (the calm video hero). */
+  short?: boolean;
+  /** Colour class for the ticks, e.g. "text-glow" on a dark photo. */
+  tickClass?: string;
+  /** One Sample tag at the end of the row instead of inside the item it belongs to. */
+  sampleAtEnd?: boolean;
+}) {
   const items: { full: string; short: string; sample?: boolean }[] = [
     { full: "Founded by a practicing dentist", short: "Dentist-founded" },
     { full: "US technicians, next-day service", short: "Next-day service", sample: true },
@@ -71,18 +89,30 @@ export function ProofStrip({ className, center, dark }: { className?: string; ce
       className={cn(
         "flex flex-wrap gap-x-6 gap-y-2 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2 max-md:justify-center max-md:flex-nowrap max-md:gap-x-2 max-md:text-[length:calc(11px*var(--fd-body-scale))]",
         center && "justify-center",
+        short && "flex-nowrap items-center gap-x-6 md:flex-nowrap",
         dark && "text-white/80",
         className,
       )}
     >
       {items.map((it) => (
         <li key={it.full} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <Check aria-hidden className="size-4 shrink-0 text-brand max-md:hidden" />
-          <span className="max-md:hidden">{it.full}</span>
-          <span className="md:hidden">{it.short}</span>
-          {it.sample && <Sample dark={dark} className="max-md:ml-0.5 max-md:px-1 max-md:text-[8px]" />}
+          <Check aria-hidden className={cn("size-4 shrink-0 max-md:hidden", tickClass ?? "text-brand", short && "stroke-[3]")} />
+          {short ? (
+            <span>{it.short}</span>
+          ) : (
+            <>
+              <span className="max-md:hidden">{it.full}</span>
+              <span className="md:hidden">{it.short}</span>
+            </>
+          )}
+          {it.sample && !sampleAtEnd && <Sample dark={dark} className="max-md:ml-0.5 max-md:px-1 max-md:text-[8px]" />}
         </li>
       ))}
+      {sampleAtEnd && (
+        <li className="inline-flex items-center">
+          <Sample dark={dark} className="ml-0" />
+        </li>
+      )}
     </ul>
   );
 }

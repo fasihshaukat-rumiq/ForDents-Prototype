@@ -203,7 +203,7 @@ export function MediaPlaceholder({
           />
         )}
         {caption && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white/85 backdrop-blur">
+          <span className="absolute bottom-3 left-3 rounded-full bg-night/55 px-2.5 py-1 text-[11px] font-medium text-white/85 backdrop-blur">
             {caption}
           </span>
         )}
@@ -312,7 +312,7 @@ export function MobileMenu({ dark, startHref }: { dark?: boolean; startHref?: st
             <a
               href="#book"
               onClick={() => setOpen(false)}
-              className="flex h-12 items-center justify-center rounded-control bg-ink font-semibold text-white"
+              className="flex h-12 items-center justify-center rounded-control bg-night font-semibold text-white"
             >
               Book a call
             </a>
@@ -365,7 +365,7 @@ export function ZipLookup({ dark, id }: { dark?: boolean; id: string }) {
           type="submit"
           className={cn(
             "h-13 rounded-control px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold transition-colors",
-            dark ? "bg-glow text-ink hover:bg-glow/90" : "bg-ink text-white hover:bg-ink/85",
+            dark ? "bg-glow text-ink hover:bg-glow/90" : "bg-night text-white hover:bg-night/85",
           )}
         >
           Check coverage
@@ -412,7 +412,7 @@ export function DemoToast() {
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
       {msg && (
-        <p className="rounded-full bg-ink px-5 py-3 text-sm font-medium text-white shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <p className="rounded-full bg-night px-5 py-3 text-sm font-medium text-white shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200">
           {msg}
         </p>
       )}
@@ -446,7 +446,7 @@ export function SkipLink({ href = "#main-content" }: { href?: string }) {
         main.focus({ preventScroll: true });
         main.scrollIntoView({ block: "start" });
       }}
-      className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-lg outline-none ring-2 ring-glow focus:translate-y-0"
+      className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-night px-5 py-3 text-sm font-semibold text-white shadow-lg outline-none ring-2 ring-glow focus:translate-y-0"
     >
       Skip to content
     </a>,

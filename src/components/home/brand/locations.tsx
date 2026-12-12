@@ -9,6 +9,7 @@ import { ORLANDO, STATE_OUTLINES } from "@/lib/brand-data";
 import { Reveal, Sample, ZipLookup } from "@/components/site/shared";
 import { useFx } from "@/components/motion/dental-motion";
 import { BrandHead, TechLabel } from "./parts";
+import { TrialLocationsMap } from "../trial/locations-map"; // TRIAL
 
 // Equirectangular projection with cos(latitude) correction at 30.8°N: 48 px per degree north-south, 48·cos(30.8°) east-west.
 const KX = 48 * Math.cos((30.8 * Math.PI) / 180);
@@ -109,7 +110,7 @@ export function BrandLocationsDesktop() {
     <section className="bg-mist py-section">
       <div className="mx-auto grid max-w-[1100px] items-center gap-x-14 gap-y-10 px-6 lg:grid-cols-[1fr_1fr]">
         <Reveal className="rounded-card border border-line bg-surface p-4">
-          <StateMap />
+          <TrialLocationsMap fallback={<StateMap />} />{/* TRIAL (SVG map stays as the fallback) */}
           <Legend />
         </Reveal>
         <div>

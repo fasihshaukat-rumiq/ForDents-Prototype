@@ -1,0 +1,136 @@
+"use client";
+
+import * as React from "react";
+import { Eye } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { THEMES } from "@/lib/site-mode";
+import { themeColors } from "@/lib/site-mode";
+import { usePanelPrefs } from "@/lib/panel-prefs";
+import { useTweaks } from "./tweaks-provider";
+import { ThemeStyle } from "./theme-style";
+
+/*
+  Dev Tools in single-site mode (lib/site-mode.ts): a 3-swatch theme picker and "Hold to see original".
+  Every other control stays in dev-tools.tsx and comes back when SITE_MODE is "full".
+*/
+
+const DEMO_KEY = "fordents-demo-v1";
+
+export function SingleDevTools() {
+  const { tweaks: live, theme, setTheme, original, setOriginal } = useTweaks();
+  const side = usePanelPrefs().side;
+  const [open, setOpen] = React.useState(false);
+  const [demo, setDemo] = React.useState(false);
+  const root = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("demo");
+    if (q === "1" || q === "0") localStorage.setItem(DEMO_KEY, q);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration
+    setDemo(localStorage.getItem(DEMO_KEY) === "1");
+  }, []);
+
+  React.useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.altKey && e.code === "KeyD") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      } else if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+
+  const pos = side === "left" ? "left-5" : "right-5";
+  return (
+    <>
+      <ThemeStyle tweaks={live} />
+      <div ref={root} data-fd-devtools className="fd-devtools" style={{ fontFamily: "var(--font-geist), system-ui, sans-serif" }}>
+        {original && (
+          <div role="status" className="fixed left-1/2 top-4 z-[70] -translate-x-1/2 rounded-full bg-[#0B1114] px-4 py-2 text-[13px] text-white shadow-xl">
+            Showing the original design. Let go to come back.
+          </div>
+        )}
+        {(open || !demo) && (
+          <div className={cn("fixed bottom-20 z-[60] flex flex-col items-end gap-2 max-md:bottom-[calc(88px+env(safe-area-inset-bottom))]", pos, side === "left" && "items-start")}>
+            {open && (
+              <div role="dialog" aria-label="Theme" className="w-[260px] rounded-2xl border border-black/10 bg-white p-3 text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)]">
+                <p id="fd-theme-label" className="px-1 text-[13px] font-semibold">Theme</p>
+                <div role="radiogroup" aria-labelledby="fd-theme-label" className="mt-2 grid grid-cols-3 gap-2">
+                  {THEMES.map((th) => {
+                    const c = themeColors(th.key);
+                    const on = theme === th.key;
+                    return (
+                      <button
+                        key={th.key}
+                        role="radio"
+                        aria-checked={on}
+                        aria-label={th.name}
+                        onClick={() => setTheme(th.key)}
+                        className={cn("flex min-h-11 flex-col items-center gap-1.5 rounded-xl border p-2 text-[11px] font-medium", on ? "border-black ring-2 ring-black" : "border-black/15 hover:bg-black/5")}
+                      >
+                        <span className="flex -space-x-1" aria-hidden>
+                          {(["brand", "glow", "mist"] as const).map((k) => (
+                            <span key={k} className="size-5 rounded-full ring-2 ring-white" style={{ background: c[k], boxShadow: k === "mist" ? "inset 0 0 0 1px rgb(0 0 0 / .15)" : undefined }} />
+                          ))}
+                        </span>
+                        {th.name}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  onPointerDown={(e) => {
+                    try {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    } catch {}
+                    setOriginal(true);
+                  }}
+                  onPointerUp={() => setOriginal(false)}
+                  onPointerCancel={() => setOriginal(false)}
+                  onLostPointerCapture={() => setOriginal(false)}
+                  onBlur={() => setOriginal(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === " " || e.key === "Enter") {
+                      e.preventDefault();
+                      setOriginal(true);
+                    }
+                  }}
+                  onKeyUp={(e) => {
+                    if (e.key === " " || e.key === "Enter") setOriginal(false);
+                  }}
+                  onContextMenu={(e) => e.preventDefault()}
+                  aria-pressed={original}
+                  title="Press and hold to see the original design. Let go to come back."
+                  className={cn(
+                    "mt-3 inline-flex h-11 w-full touch-none select-none items-center justify-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium",
+                    original ? "border-black bg-black text-white" : "border-black/15 hover:bg-black/5",
+                  )}
+                >
+                  <Eye className="size-4 shrink-0" aria-hidden />
+                  Hold to see original
+                </button>
+              </div>
+            )}
+            {!demo && (
+              <button
+                onClick={() => setOpen((o) => !o)}
+                aria-expanded={open}
+                aria-label="Theme"
+                title="Theme (Alt+D)"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white pl-3 pr-4 text-[14px] font-medium text-[#0B1114] shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+              >
+                <span className="flex -space-x-1" aria-hidden>
+                  {(["brand", "glow", "night"] as const).map((k) => (
+                    <span key={k} className="size-4 rounded-full ring-2 ring-white" style={{ background: live.colors[k] }} />
+                  ))}
+                </span>
+                Theme
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}

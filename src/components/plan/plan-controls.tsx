@@ -9,8 +9,8 @@ type Tone = "brand" | "outline" | "dark" | "light" | "glass" | "apple" | "appleD
 
 const toneOff: Record<Tone, string> = {
   brand: "bg-brand text-white hover:bg-brand-hover",
-  outline: "border border-ink/80 text-ink hover:bg-ink hover:text-white",
-  dark: "bg-ink text-white hover:bg-ink/85",
+  outline: "border border-ink/80 text-ink hover:bg-night hover:text-white",
+  dark: "bg-night text-white hover:bg-night/85",
   light: "bg-surface text-ink hover:bg-white/90",
   glass: "bg-white/10 text-white border border-white/15 hover:bg-white/20",
   apple: "border border-brand text-brand hover:bg-brand hover:text-white",
@@ -102,7 +102,7 @@ export function PlanFab({ className }: { className?: string }) {
       data-plan-target
       onClick={() => plan.setOpen(true)}
       className={cn(
-        "fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-3 rounded-btn bg-ink pl-5 pr-2 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white shadow-[0_16px_40px_rgba(11,17,20,0.28)] transition-transform hover:-translate-y-0.5",
+        "fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-3 rounded-btn bg-night pl-5 pr-2 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white shadow-[0_16px_40px_rgba(11,17,20,0.28)] transition-transform hover:-translate-y-0.5",
         className,
       )}
     >

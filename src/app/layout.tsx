@@ -14,6 +14,7 @@ import {
 import { PlanProvider } from "@/components/plan/plan-provider";
 import { PlanDrawer } from "@/components/plan/plan-drawer";
 import { TweaksProvider } from "@/components/devtools/tweaks-provider";
+import { DEFAULT_THEME, IS_SINGLE, THEME_COLORS_JSON, THEME_STORAGE_KEY } from "@/lib/site-mode";
 import { DevTools } from "@/components/devtools/dev-tools";
 import { FlyLayer } from "@/components/motion/dental-motion";
 import { DemoToast } from "@/components/site/shared";
@@ -46,8 +47,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontVars} h-full antialiased`}>
+    <html lang="en" className={`${fontVars} h-full antialiased`} data-fd-single={IS_SINGLE ? "" : undefined} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
+        {IS_SINGLE && (
+          // Single-site mode: paint the chosen theme before React loads, so there is no flash of the old colours.
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(){try{var m=${THEME_COLORS_JSON};var k=new URLSearchParams(location.search).get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],s=document.documentElement.style;for(var n in c)s.setProperty("--fd-"+n,c[n])}catch(e){}})()`,
+            }}
+          />
+        )}
         <TweaksProvider>
           <PlanProvider>
             {children}

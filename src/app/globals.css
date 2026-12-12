@@ -389,3 +389,55 @@ input[type="range"]:not(.fd-devtools input) { min-height: 24px; }
   border: 3px solid #fff;
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--fd-ink) 25%, white), 0 2px 6px rgb(0 0 0 / 0.25);
 }
+
+/*
+  Single-site mode (lib/site-mode.ts). The dark surfaces are a mid-tone, so:
+  - tiles on them use a white/10 fill and a white/15 border (token-level, below),
+  - every faint white text step (35-85%) becomes one readable step,
+  - glow is for icons, dots and fills only; glow TEXT becomes white with a little letter-spacing,
+  - primary buttons on a dark surface are white with night text.
+  Full mode is untouched. The hero (.fd-hero-video) keeps its own colours.
+*/
+html[data-fd-single] {
+  --fd-night-wash: color-mix(in oklab, white 8%, transparent);
+  --fd-night-2: color-mix(in oklab, var(--fd-night) 90%, white);
+  --fd-night-line: color-mix(in oklab, var(--fd-night) 85%, white);
+}
+html[data-fd-single] :is(.text-white\/35, .text-white\/40, .text-white\/45, .text-white\/50, .text-white\/55, .text-white\/60, .text-white\/65, .text-white\/70, .text-white\/75, .text-white\/80, .text-white\/85) {
+  color: rgb(255 255 255 / 0.95);
+}
+html[data-fd-single] .placeholder\:text-white\/40::placeholder {
+  color: rgb(255 255 255 / 0.8);
+}
+html[data-fd-single] .text-glow:not(svg) {
+  color: rgb(255 255 255 / 0.95);
+}
+html[data-fd-single] .text-glow:not(svg, .uppercase) {
+  letter-spacing: 0.04em;
+}
+html[data-fd-single] :is(.bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\], .bg-white\/\[0\.06\], .bg-white\/\[0\.07\], .bg-white\/\[0\.08\]) {
+  background-color: rgb(255 255 255 / 0.1);
+}
+html[data-fd-single] :is(.ring-white\/\[0\.05\], .ring-white\/\[0\.06\], .ring-white\/\[0\.08\], .ring-white\/10, .ring-white\/12) {
+  --tw-ring-color: rgb(255 255 255 / 0.15);
+}
+html[data-fd-single] [data-fd-journey-side] {
+  background-color: rgb(255 255 255 / 0.04);
+}
+html[data-fd-single] .bg-night:not(.fd-hero-video) :is(a, button):is(.bg-glow, .bg-brand) {
+  background-color: #fff;
+  color: var(--fd-night);
+}
+html[data-fd-single] .bg-night:not(.fd-hero-video) :is(a, button):is(.bg-glow, .bg-brand):hover {
+  background-color: rgb(255 255 255 / 0.9);
+}
+html[data-fd-single] :is([data-fd-win], .fd-win) {
+  background-color: var(--fd-night);
+}
+html[data-fd-single] .bg-night:not(.fd-hero-video) .bg-white\/15 {
+  background-color: rgb(255 255 255 / 0.1);
+}
+html[data-fd-single] .bg-amber-300\/20 {
+  background-color: #fef3c7;
+  color: #78350f;
+}

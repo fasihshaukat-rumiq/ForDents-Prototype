@@ -39,6 +39,7 @@ export function HeroOptionsDesktop() {
   if (option === "b") return <CentredHero option="b" />;
   if (option === "c") return <FounderHero />;
   if (option === "d") return <CalculatorHero />;
+  if (layout === "video") return <VideoHero />;
   if (layout) return <AltHero layout={layout} />;
   return <CentredHero option="a" />;
 }
@@ -130,10 +131,56 @@ function CentredHero({ option }: { option: "a" | "b" }) {
   );
 }
 
-/* ---------- Option A with the Dev Tools hero layout "split" or "video" ---------- */
+/* ---------- Option A, calm full-video hero (Dev Tools hero layout "video") ---------- */
 
-function AltHero({ layout }: { layout: "split" | "video" }) {
-  const video = layout === "video";
+/*
+  One column, 640px wide, its left edge on the header logo. Fixed rhythm (px): eyebrow 16 H1 24 sub 24 price 24 buttons
+  32 proof 32 film pill. A strong left scrim keeps the copy readable; the chair sits in the right half of the frame.
+  The earlier version is layout "video-v1" (AltHero below).
+*/
+function VideoHero() {
+  return (
+    <section className="fd-hero-video relative isolate flex min-h-[600px] items-center overflow-hidden bg-night py-16 text-white lg:h-[clamp(680px,calc(100svh-53px),880px)]">
+      <MediaPlaceholder
+        label="Founder film"
+        media="filmOperatory"
+        priority
+        className="absolute inset-0 !rounded-none [&_img]:object-[78%_50%] [&_video]:object-[78%_50%]"
+      />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_78%,transparent)_0%,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_76%,transparent)_60%,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_15%,transparent)_100%)]" />
+      {/* Same container as the header (LocalNav): max 1280, 24px sides, so the copy starts exactly under the logo. */}
+      <div className="relative mx-auto w-full max-w-[1280px] px-6">
+        <Reveal instant className="max-w-[640px]">
+          <p className="text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
+          <h1 className={h1cls("mt-4 text-balance text-[length:calc(44px*var(--fd-heading-scale))] lg:text-[length:calc(52px*var(--fd-heading-scale))]")}>{H1_TEXT}</h1>
+          <p className="mt-6 text-[length:calc(20px*var(--fd-body-scale))] leading-[1.4] text-white/90 lg:text-[length:calc(21px*var(--fd-body-scale))]">{SUB_TEXT}</p>
+          <PriceLine dark className="mt-6 whitespace-nowrap text-[length:calc(19px*var(--fd-body-scale))] leading-6" />
+          <div className="mt-6 flex flex-nowrap items-center gap-x-8">
+            <PrimaryButton href="#packs" className="shrink-0 bg-glow text-ink hover:bg-white md:h-12">See Starter Packs & prices</PrimaryButton>
+            <SecondaryLink href="#finance" className="min-h-12 shrink-0 whitespace-nowrap text-white">Estimate my monthly cost</SecondaryLink>
+          </div>
+          <ProofStrip dark short sampleAtEnd tickClass="text-glow" className="mt-8 text-white/90" />
+          <button
+            data-demo="The founder film"
+            aria-label="Play founder film: Dr. Sheryar Khan, 2 minutes"
+            className="mt-8 inline-flex h-12 items-center gap-3 rounded-full border border-white/30 bg-white/12 pl-1.5 pr-5 text-[length:calc(16px*var(--fd-body-scale))] font-medium backdrop-blur-md transition-colors hover:bg-white/20"
+          >
+            <span className="grid size-9 place-items-center rounded-full bg-glow text-ink">
+              <Play aria-hidden className="ml-0.5 size-4 fill-current" />
+            </span>
+            <span>Watch Dr. Sheryar Khan · 2 min</span>
+            <Sample dark className="ml-0" />
+          </button>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Option A with the Dev Tools hero layout "split" or "video-v1" ---------- */
+
+function AltHero({ layout }: { layout: "split" | "video-v1" }) {
+  const video = layout === "video-v1"; // the earlier full-video hero, kept for switching back
   const copy = (
     <Reveal instant className={video ? "max-w-[760px]" : ""}>
       <p className={cn(EYEBROW, video && "text-glow")}>By Dents, For Dents</p>

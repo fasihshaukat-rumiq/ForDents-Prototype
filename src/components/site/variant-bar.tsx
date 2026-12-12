@@ -6,6 +6,7 @@ import { LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePresenting } from "@/components/devtools/tweaks-provider";
 import { Sample } from "./shared";
+import { IS_SINGLE } from "@/lib/site-mode";
 
 const VARIANTS = [
   { href: "/home", label: "Final", name: "Homepage" },
@@ -18,8 +19,9 @@ const VARIANTS = [
 export function VariantBar() {
   const path = usePathname();
   const presenting = usePresenting(); // the legend about Sample tags goes away when tags are hidden
+  if (IS_SINGLE) return null; // single-site mode: no variant switcher (SITE_MODE in lib/site-mode.ts)
   return (
-    <div className="relative z-50 bg-ink text-white">
+    <div className="relative z-50 bg-night text-white">
       <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-3 py-1 sm:px-6">
         <Link
           href="/"

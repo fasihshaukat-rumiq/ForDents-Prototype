@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { IS_SINGLE, SINGLE_HOME } from "@/lib/site-mode";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ScaledFrame } from "./scaled-frame";
@@ -29,6 +31,7 @@ const OPTIONS = [
 ] as const;
 
 export default function HeroesPage() {
+  if (IS_SINGLE) redirect(SINGLE_HOME);
   return (
     <main className="min-h-screen bg-mist px-6 py-16 text-ink">
       <div className="mx-auto max-w-[1280px]">

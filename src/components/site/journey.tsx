@@ -120,7 +120,7 @@ export function JourneySelector({
       ref={ref}
       data-fd-journey-card
       data-tone={tone}
-      className={cn("relative isolate overflow-hidden rounded-[32px] bg-night text-white shadow-[0_40px_100px_-40px_rgba(11,17,20,0.6)]", className)}
+      className={cn("relative isolate overflow-hidden rounded-[32px] bg-night text-white shadow-[0_24px_60px_-36px_rgba(11,17,20,0.25)]", className)}
     >
       {/* soft brand light */}
       <div
@@ -128,14 +128,14 @@ export function JourneySelector({
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(55% 60% at 100% 0%, color-mix(in oklab, var(--fd-glow) 16%, transparent), transparent 70%), radial-gradient(60% 70% at 0% 100%, color-mix(in oklab, var(--fd-brand) 55%, transparent), transparent 70%)",
+            "radial-gradient(55% 60% at 100% 0%, color-mix(in oklab, var(--fd-glow) 16%, transparent), transparent 70%), radial-gradient(60% 70% at 0% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%)",
         }}
       />
 
       {/* minmax(0,1fr): the sideways-scrolling stage row must not stretch the column on phones. */}
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)]">
         {/* ---------- Stages ---------- */}
-        <div className="flex min-w-0 flex-col border-white/10 p-5 sm:p-6 lg:border-r lg:p-7">
+        <div data-fd-journey-side className="flex min-w-0 flex-col border-white/10 p-5 sm:p-6 lg:border-r lg:p-7">
           <p className="px-2 text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-white/60">
             Choose your stage
           </p>
