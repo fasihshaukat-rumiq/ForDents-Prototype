@@ -30,7 +30,7 @@ function Paths({ tone }: { tone: Tone }) {
 }
 
 /** Horizontal lockup for the header: tooth mark beside the FOR DENTS wordmark (same artwork, cropped by viewBox). */
-export function LogoHorizontal({ tone = "color", className, height = 32 }: { tone?: Tone; className?: string; height?: number }) {
+export function LogoHorizontalVector({ tone = "color", className, height = 32 }: { tone?: Tone; className?: string; height?: number }) {
   return (
     <span className={cn("inline-flex items-center", className)} style={{ gap: Math.round(height * 0.3) }}>
       <svg viewBox="735 556 578 594" style={{ height, width: height * (578 / 594) }} aria-hidden focusable="false">
@@ -44,10 +44,34 @@ export function LogoHorizontal({ tone = "color", className, height = 32 }: { ton
 }
 
 /** Stacked lockup (tooth above the wordmark), as supplied for the footer. */
-export function LogoStacked({ tone = "white", className, height = 72 }: { tone?: Tone; className?: string; height?: number }) {
+export function LogoStackedVector({ tone = "white", className, height = 72 }: { tone?: Tone; className?: string; height?: number }) {
   return (
     <svg viewBox="118 538 1812 987" className={className} style={{ height, width: height * (1812 / 987) }} aria-hidden focusable="false">
       <Paths tone={tone} />
     </svg>
+  );
+}
+
+/* ---------- Bold logo (raster, transparent, supplied by the brand; public/brand/logo-bold-*.webp) ---------- */
+
+/** Header lockup: bold tooth beside the bold wordmark, in the current theme's colours. */
+export function LogoHorizontal({ className, height = 32 }: { tone?: "color"; className?: string; height?: number }) {
+  const theme = useThemeKey() === "sky" ? "sky" : "aqua";
+  const wordH = Math.round(height * 0.42);
+  return (
+    <span className={cn("inline-flex items-center", className)} style={{ gap: Math.round(height * 0.3) }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo, sized exactly */}
+      <img src={`/brand/logo-bold-${theme}-tooth.webp`} alt="" width={Math.round((height * 116) / 120)} height={height} decoding="async" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo, sized exactly */}
+      <img src={`/brand/logo-bold-${theme}-word.webp`} alt="" width={Math.round((wordH * 440) / 60)} height={wordH} decoding="async" />
+    </span>
+  );
+}
+
+/** Footer lockup: bold stacked logo in white. */
+export function LogoStacked({ className, height = 72 }: { tone?: "white"; className?: string; height?: number }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- tiny static logo, sized exactly
+    <img src="/brand/logo-bold-white.webp" alt="" className={className} width={Math.round((height * 410) / 220)} height={height} decoding="async" />
   );
 }

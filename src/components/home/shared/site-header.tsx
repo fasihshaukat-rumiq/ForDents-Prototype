@@ -22,7 +22,6 @@ import { navClick } from "./scroll-nav";
 
 // Page order, top to bottom. Below 1280px the last two live under "More", so the visible order never skips.
 const LINKS = [
-  { label: "About Dr. Sheryar Khan", id: "about" },
   { label: "How it works", id: "journey" },
   { label: "Starter Packs", id: "packs" },
   { label: "Financing", id: "finance" },

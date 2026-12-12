@@ -145,9 +145,9 @@ function VideoHero() {
         label="Founder film"
         media="filmOperatory"
         priority
-        className="absolute inset-0 !rounded-none [&_img]:scale-[1.14] [&_img]:object-[60%_50%] [&_video]:scale-[1.14] [&_video]:object-[60%_50%]"
+        className="absolute inset-0 !rounded-none [&_img]:scale-[1.3] [&_img]:object-[55%_45%] [&_video]:scale-[1.3] [&_video]:object-[55%_45%]"
       />
-      {/* Even overlay (no darker left side); the film is zoomed 14% so its own dark edges are cropped off. */}
+      {/* Even overlay (no darker left side); the film is zoomed 30% so its own dark edges are cropped off, even on very wide screens. */}
       <div aria-hidden className="absolute inset-0 bg-[color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_68%,transparent)]" />
       {/* Same container as the header (LocalNav); the copy is centred (Apple-style) over the even overlay. */}
       <div className="relative mx-auto w-full max-w-[1280px] px-6">
