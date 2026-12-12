@@ -31,8 +31,11 @@ export type ThemeKey = (typeof THEMES)[number]["key"];
 export const DEFAULT_THEME: ThemeKey = "aqua";
 export const THEME_STORAGE_KEY = "fordents-theme-v2";
 
+/** Themes the boss can pick. Rose gold is hidden (kept in code); a saved or linked "rose" falls back to the default. */
+export const OFFERED_THEMES: readonly ThemeKey[] = ["aqua", "sky"];
+
 export function parseTheme(v: unknown): ThemeKey | null {
-  return v !== "mix" && THEMES.some((t) => t.key === v) ? (v as ThemeKey) : null;
+  return OFFERED_THEMES.includes(v as ThemeKey) ? (v as ThemeKey) : null;
 }
 
 /** Mid-tone "deep brand colour" for every dark surface (cards, finance panel, Journey, Highlights, final CTA, footer, dark buttons). `ink` (body text) stays dark.
@@ -48,7 +51,7 @@ export function themeColors(key: ThemeKey): Colors {
 }
 
 /** Colors only, for the inline script that paints the theme before React loads (no flash of the old colours). */
-export const THEME_COLORS_JSON = JSON.stringify(Object.fromEntries(THEMES.filter((t) => t.key !== "mix").map((t) => [t.key, { ...themeColors(t.key), scrim: SCRIM[t.key] }])));
+export const THEME_COLORS_JSON = JSON.stringify(Object.fromEntries(THEMES.filter((t) => OFFERED_THEMES.includes(t.key)).map((t) => [t.key, { ...themeColors(t.key), scrim: SCRIM[t.key] }])));
 
 /** Mix two #RRGGBB colours: `amount` of `a`, the rest of `b`. */
 function mix(a: string, b: string, amount: number) {

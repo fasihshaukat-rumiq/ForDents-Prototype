@@ -412,11 +412,11 @@ type Tile = {
 const TILES: Tile[] = [
   { id: "equipment", title: "Starter Packs", sub: "Every operatory. Ready on day one.", tone: "mist", wide: true, href: "#packs", media: "Operatory render", img: "operatoryDesk" },
   { id: "warranty", title: "After-care", sub: "Installed, trained and serviced in the US.", tone: "dark", wide: true, href: "#aftercare", media: "Technician at work", img: "technician" },
-  { id: "lease", title: "Find your space", sub: "Tenant-only real estate with Arc Medical Realty.", tone: "mist", href: "#faq", media: "Clinic exterior", img: "building" },
+  { id: "lease", title: "Find your space", sub: "Tenant-only real estate.", tone: "mist", href: "#faq", media: "Clinic exterior", img: "building" },
   { id: "design", title: "Design that flows", sub: "Ergonomic layouts and 3D floor plans.", tone: "mist", href: "#faq", media: "3D floor plan", img: "waiting" },
   { id: "finance", title: "Financing, explained", sub: "Startup, equipment and working-capital options.", tone: "dark", href: "#faq", media: "Financing guidance", img: "tablet", icon: Landmark },
-  { id: "software", title: "One cloud system", sub: "Practice software and in-house membership plans.", tone: "mist", href: "#faq", media: "Software screen", img: "xray" },
-  { id: "marketing", title: "Fill your schedule", sub: "Brand, website and ads with Rumiq.", tone: "mist", href: "#faq", media: "Campaign preview", img: "phone" },
+  { id: "software", title: "Practice software", sub: "Patient management systems, billing, in-house membership plans.", tone: "mist", href: "#faq", media: "Software screen", img: "xray" },
+  { id: "marketing", title: "Fill your schedule", sub: "Digital marketing and tech solutions that respect patient privacy.", tone: "mist", href: "#faq", media: "Campaign preview", img: "phone" },
   { title: "Orlando showroom", sub: "See it. Sit in it. Then decide.", tone: "dark", href: "#resources", media: "Showroom photo", img: "operatoryRoom", icon: Armchair },
 ];
 

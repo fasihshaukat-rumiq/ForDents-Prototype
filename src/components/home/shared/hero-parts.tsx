@@ -42,8 +42,8 @@ export function useHeroPrice() {
   return { min, from: k(min), monthly: usd(monthly), digital: k(packs[1]?.min ?? min) };
 }
 
-export const H1_TEXT = "Open your practice with one dentist-led team.";
-export const SUB_TEXT = "Lease, design, equipment, financing guidance and after-care, from first lease to first patient.";
+export const H1_TEXT = "Open your practice with a dentist-led team";
+export const SUB_TEXT = "Lease, design, equipment, financing, software, marketing and after‑care, from first dream to first patient.";
 
 export function PriceLine({ children, className, dark }: { children?: React.ReactNode; className?: string; dark?: boolean }) {
   const p = useHeroPrice();

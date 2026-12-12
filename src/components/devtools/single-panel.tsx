@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { THEMES } from "@/lib/site-mode";
+import { OFFERED_THEMES, THEMES } from "@/lib/site-mode";
 import { themeColors } from "@/lib/site-mode";
 import { usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
@@ -59,8 +59,8 @@ export function SingleDevTools() {
             {open && (
               <div role="dialog" aria-label="Theme" className="w-[280px] rounded-2xl border border-black/10 bg-white p-3 text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)]">
                 <p id="fd-theme-label" className="px-1 text-[13px] font-semibold">Theme</p>
-                <div role="radiogroup" aria-labelledby="fd-theme-label" className="mt-2 grid grid-cols-3 gap-2">
-                  {THEMES.filter((t) => t.key !== "mix").map((th) => {
+                <div role="radiogroup" aria-labelledby="fd-theme-label" className="mt-2 grid grid-cols-2 gap-2">
+                  {THEMES.filter((t) => OFFERED_THEMES.includes(t.key)).map((th) => {
                     const c = themeColors(th.key);
                     const on = theme === th.key;
                     return (

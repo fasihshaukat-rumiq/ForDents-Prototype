@@ -70,19 +70,14 @@ export function PhoneHero() {
           <p className="text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
           <h1 className="mt-4 text-balance text-[length:calc(34px*var(--fd-heading-scale))] font-semibold tracking-[-0.025em] leading-[1.06]">{H1_TEXT}</h1>
           <p className="mt-6 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-white/90">{SUB_TEXT}</p>
-          <PriceLine dark className="mt-6 text-[length:calc(14px*var(--fd-body-scale))] leading-6" />
-          <div className="mt-6 flex flex-col items-stretch">
-            <PrimaryButton href="#packs" className="bg-glow text-ink hover:bg-white">See Starter Packs & prices</PrimaryButton>
-            <SecondaryLink href="#finance" className="justify-center text-white">Estimate my monthly cost</SecondaryLink>
-          </div>
-          <ProofStrip dark className="mt-4 !justify-start text-white/90" />
+          <ProofStrip dark className="mt-6 !justify-start text-white/90" />
           <button
             onClick={() => setOpen(true)}
-            aria-label="Play founder film: Dr. Sheryar Khan, 2 minutes"
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 bg-white/12 px-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium backdrop-blur-md active:bg-white/25"
+            aria-label="Play a message from Dr. Sheryar Khan, CEO and founder"
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-2 text-center border border-white/30 bg-white/12 px-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium backdrop-blur-md active:bg-white/25"
           >
             <Play aria-hidden className="size-4 fill-current" />
-            Watch Dr. Sheryar Khan · 2 min
+            Message from Dr. Sheryar Khan, CEO/Founder
             <Sample dark className="ml-0" />
           </button>
         </Reveal>
