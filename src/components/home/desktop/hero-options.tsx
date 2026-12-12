@@ -140,7 +140,7 @@ function CentredHero({ option }: { option: "a" | "b" }) {
 */
 function VideoHero() {
   return (
-    <section className="fd-hero-video relative isolate flex min-h-[600px] items-center overflow-hidden bg-night py-16 text-white lg:h-[clamp(680px,calc(100svh-53px),880px)]">
+    <section className="fd-hero-video relative isolate flex min-h-[600px] items-center overflow-hidden bg-night py-16 text-white lg:h-[clamp(680px,calc(100svh-65px),880px)]">
       <MediaPlaceholder
         label="Founder film"
         media="filmOperatory"

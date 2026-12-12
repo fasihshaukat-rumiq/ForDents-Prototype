@@ -35,13 +35,13 @@ export function SectionPair({
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "id" | "className" | "children">) {
   const viewport = useViewport();
   return (
-    <div id={id} className={cn(id && "scroll-mt-14", aliases?.length && "relative", className)} {...rest}>
+    <div id={id} className={cn(id && "scroll-mt-14 md:scroll-mt-16", aliases?.length && "relative", className)} {...rest}>
       {aliases?.map((a) => (
         <span
           key={a.id}
           id={a.id}
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 block h-px scroll-mt-14"
+          className="pointer-events-none absolute inset-x-0 block h-px scroll-mt-14 md:scroll-mt-16"
           style={a.bottom ? { bottom: a.bottom } : { top: 0 }}
         />
       ))}

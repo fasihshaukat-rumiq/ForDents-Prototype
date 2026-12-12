@@ -38,7 +38,7 @@ export function PhoneFinance() {
 
       <div className="fd-card shadow-card mt-8 rounded-panel bg-surface">
         {/* No overflow-hidden on the card or its parents: the payment strip below must stick to the viewport. */}
-        <div className="sticky top-13 z-10 rounded-t-panel bg-night p-5 text-white">
+        <div className="sticky top-14 z-10 rounded-t-panel bg-night p-5 text-white">
           <p className="text-[length:calc(13px*var(--fd-body-scale))] text-white/70">Estimated monthly payment</p>
           <p className="font-semibold tracking-[-0.03em] tabular-nums">
             <span className="text-[length:calc(44px*var(--fd-heading-scale))] leading-none">

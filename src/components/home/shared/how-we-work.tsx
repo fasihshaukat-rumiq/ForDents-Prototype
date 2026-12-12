@@ -109,7 +109,11 @@ export function HowWeWork() {
             CONTINUOUS
               ? {
                   ["--hww-dist" as string]: `${n * stride}px`,
-                  animation: reduce ? "none" : `fd-hww-flow ${Math.round((n * stride) / SPEED)}s linear infinite`,
+                  // Longhands only (mixing the shorthand with animationPlayState warns on re-render).
+                  animationName: reduce ? "none" : "fd-hww-flow",
+                  animationDuration: `${Math.round((n * stride) / SPEED)}s`,
+                  animationTimingFunction: "linear",
+                  animationIterationCount: "infinite",
                   animationPlayState: stop ? "paused" : "running",
                 }
               : {

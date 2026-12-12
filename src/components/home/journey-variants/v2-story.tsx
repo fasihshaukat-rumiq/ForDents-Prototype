@@ -49,7 +49,7 @@ function Story({ stages }: { stages: JStage[] }) {
   const stage = stages[idx];
   return (
     <div ref={outer} className="relative h-[400svh]">
-      <div className="sticky top-14 flex h-[calc(100svh-3.5rem)] items-center">
+      <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center">
         <div className="mx-auto grid w-full max-w-[1200px] items-center gap-12 px-6 md:grid-cols-12">
           <div className="md:col-span-4">
             <Head />

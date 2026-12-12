@@ -109,14 +109,15 @@ export function SingleHeader() {
         scrolled ? "border-ink/10 bg-white/80 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-white",
       )}
     >
-      <div className="mx-auto flex h-13 max-w-[1280px] items-center gap-4 px-5 md:px-6 xl:gap-6">
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-5 md:h-16 md:px-6 xl:gap-6">
         <a href="#top" aria-label={`${brand.name} home`} className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
           {brand.logo === "image" && brand.logoData ? (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded in Dev Tools as a data URL
             <img src={brand.logoData} alt={brand.name} style={{ height: brand.logoHeight }} className="w-auto max-w-[200px] object-contain" />
           ) : (
             <>
-              <LogoHorizontal height={30} />
+              <LogoHorizontal height={30} className="md:hidden" />
+              <LogoHorizontal height={36} className="hidden md:inline-flex" />
               <span className="sr-only">{brand.name}</span>
             </>
           )}
