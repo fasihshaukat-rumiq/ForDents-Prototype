@@ -4,6 +4,12 @@ import {
   Building2,
   CalendarCheck,
   Check,
+  ClipboardCheck,
+  FileText,
+  Gauge,
+  Receipt,
+  Scale,
+  UserRound,
   Clock,
   DoorOpen,
   Headset,
@@ -50,6 +56,13 @@ export const SERVICE_ICONS = {
   delivery: Truck,
   time: Clock,
   check: Check,
+  // How we work
+  contract: FileText,
+  contact: UserRound,
+  neutral: Scale,
+  fees: Receipt,
+  permits: ClipboardCheck,
+  calibrated: Gauge,
   // Journey stages
   opening: DoorOpen,
   acquiring: KeyRound,
@@ -69,13 +82,26 @@ export function IconBadge({
   icon: Icon,
   size = "md",
   tone = "light",
+  variant = "square",
   className,
 }: {
   icon: LucideIcon | React.ElementType;
   size?: keyof typeof SIZE;
   tone?: "light" | "dark";
+  /** "hex": thin hexagon outline (40px) with the icon inside; used by "How we work" only. */
+  variant?: "square" | "hex";
   className?: string;
 }) {
+  if (variant === "hex") {
+    return (
+      <span aria-hidden className={cn("relative grid size-10 shrink-0 place-items-center text-brand", className)}>
+        <svg viewBox="0 0 40 40" className="absolute inset-0 size-10" fill="none">
+          <polygon points="20,1.5 36.5,10.75 36.5,29.25 20,38.5 3.5,29.25 3.5,10.75" stroke="var(--color-brand)" strokeOpacity="0.3" strokeWidth={ICON_STROKE} strokeLinejoin="round" />
+        </svg>
+        <Icon className="relative size-5" strokeWidth={ICON_STROKE} />
+      </span>
+    );
+  }
   const s = SIZE[size];
   return (
     <span

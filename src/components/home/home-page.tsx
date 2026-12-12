@@ -31,7 +31,7 @@ import { BrandLocationsDesktop, BrandLocationsMobile } from "./brand/locations";
 import { PhoneHeader } from "./mobile/header";
 import { PhoneBottomBar } from "./mobile/bottom-bar";
 import { PhoneFooter } from "./mobile/footer";
-import { PromiseTicker } from "./shared/promise-ticker";
+import { HowWeWork } from "./shared/how-we-work";
 import { SingleFooter } from "./shared/site-footer";
 
 const APPLE_FONT = FONTS.system.css;
@@ -117,7 +117,8 @@ export function HomePage() {
       <span id="plan" aria-hidden className="pointer-events-none fixed left-0 top-0 size-px" />
       <main ref={main} id="main-content" tabIndex={-1} className="outline-none">
         <SectionPair id="about" data-fd-hero mobile={<M.HeroMobile />} desktop={<HeroOptionsDesktop />} />
-        {IS_SINGLE && <PromiseTicker />}
+        {/* PromiseTicker kept (unused): replaced by the "How we work" marquee. */}
+        {IS_SINGLE && <HowWeWork />}
         {order.map((id) => (
           <React.Fragment key={id}>{sections[id]}</React.Fragment>
         ))}
