@@ -2,8 +2,8 @@
 
 import * as React from "react";
 
-/** TRIAL switch. Off by default: nothing trial-related shows or loads. ?trial=1 shows the trials for us, ?trial=0 forces off (this visit only). */
-export const ANIMATION_TRIAL = false;
+/** TRIAL switch. ON by default (boss approved the 3D map and 3D floor plan). ?trial=0 forces the flat versions for one visit. */
+export const ANIMATION_TRIAL = true;
 
 function subscribe(cb: () => void) {
   window.addEventListener("popstate", cb);
