@@ -27,10 +27,10 @@ export function SingleDevTools() {
   const root = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("demo");
-    if (q === "1" || q === "0") localStorage.setItem(DEMO_KEY, q);
+    // ?demo=1 hides the Theme pill for THIS visit only (it used to be remembered, which hid it for good).
+    localStorage.removeItem(DEMO_KEY); // clear the old remembered value
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration
-    setDemo(localStorage.getItem(DEMO_KEY) === "1");
+    setDemo(new URLSearchParams(window.location.search).get("demo") === "1");
   }, []);
 
   React.useEffect(() => {
