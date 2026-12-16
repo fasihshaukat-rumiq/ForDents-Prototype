@@ -17,7 +17,7 @@ import { DesktopFinance } from "./desktop/finance";
 import { HowWePaid } from "./desktop/how-we-earn";
 import { PhoneReveal } from "@/components/motion/phone-reveal";
 import { AfterCarePromise } from "./desktop/aftercare-promise";
-import { ShowroomBooking } from "./desktop/visit";
+import { DesktopBooking } from "./desktop/visit";
 import { FinalCta } from "./desktop/final-cta";
 import { FinalCtaCard } from "./desktop/final-cta-card";
 import { PlanningBand } from "./desktop/planning-band";
@@ -93,7 +93,7 @@ export function HomePage() {
     "aftercare-promise": <SectionPair {...TONE["aftercare-promise"]} mobile={brand ? <BrandAftercareMobile /> : <M.AfterCareMobile />} desktop={brand ? <BrandAftercareDesktop /> : <AfterCarePromise />} />,
     protect: <SectionPair {...TONE["protect"]} id="aftercare" mobile={brand ? <BrandProtectMobile /> : <M.ProtectMobile />} desktop={brand ? <BrandProtectDesktop /> : <ProtectDesktop />} />,
     locations: <SectionPair {...TONE["locations"]} id="resources" aliases={[{ id: "book", bottom: "7rem" }]} mobile={brand ? <BrandLocationsMobile /> : <M.LocationsMobile />} desktop={brand ? <BrandLocationsDesktop /> : <LocationsDesktop />} />,
-    visit: <SectionPair {...TONE["visit"]} id="visit" mobile={<M.VisitMobile />} desktop={<ShowroomBooking />} />,
+    visit: <SectionPair {...TONE["visit"]} id="visit" mobile={<M.VisitMobile />} desktop={<DesktopBooking />} />,
     faq: <SectionPair {...TONE["faq"]} id="faq" mobile={<M.FaqMobile />} desktop={<FaqSection />} />,
     "planning-band": <SectionPair {...TONE["planning-band"]} mobile={<PlanningBand />} desktop={<PlanningBand />} />,
     "final-cta": IS_SINGLE ? <SectionPair {...TONE["final-cta"]} mobile={<FinalCtaCard />} desktop={<FinalCtaCard />} /> : <SectionPair {...TONE["final-cta"]} mobile={<M.FinalCtaMobile />} desktop={<FinalCta />} />,

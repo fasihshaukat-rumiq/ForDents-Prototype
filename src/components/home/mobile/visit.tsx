@@ -8,6 +8,8 @@ import { useFx } from "@/components/motion/dental-motion";
 import { DAY_LEFT, NextChip, SLOTS, SummaryBox, Success, TrustRow, VISIT_TYPES, WhatYouGet, fmtDate, focusStep, useBooking, useRadioNav } from "../shared/booking-parts";
 import { useIsBrand } from "../shared/section-style";
 import { PhoneHead } from "./ui";
+import { PhoneVisitPremium } from "../shared/booking-premium";
+import { useBookingStyle } from "@/lib/booking-style";
 
 const LABEL = "text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2";
 const STEP_NO = "mr-1.5 font-semibold text-brand";
@@ -150,4 +152,9 @@ export function PhoneVisit() {
       )}
     </section>
   );
+}
+
+/** What the page mounts on phones: Current or Premium, per the Theme panel switch. */
+export function PhoneVisitSwitch() {
+  return useBookingStyle() === "premium" ? <PhoneVisitPremium /> : <PhoneVisit />;
 }

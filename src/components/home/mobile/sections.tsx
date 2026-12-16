@@ -9,6 +9,6 @@ export { PhoneHowWePaid as HowWePaidMobile } from "./how-we-earn";
 export { PhoneServices as ServicesMobile } from "./services";
 export { PhonePromise as AfterCareMobile, PhoneProtect as ProtectMobile } from "./aftercare";
 export { PhoneLocations as LocationsMobile } from "./locations";
-export { PhoneVisit as VisitMobile } from "./visit";
+export { PhoneVisitSwitch as VisitMobile } from "./visit";
 export { PhoneFaq as FaqMobile } from "./faq";
 export { PhoneFinalCta as FinalCtaMobile } from "./final-cta";

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { HeroTagline } from "../shared/hero-tagline";
 import { motion, useMotionTemplate, useScroll, useTransform } from "motion/react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -154,7 +155,7 @@ function VideoHero() {
       {/* Same container as the header (LocalNav); the copy is centred (Apple-style) over the even overlay. */}
       <div className="relative mx-auto w-full max-w-[1280px] px-6">
         <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
-          <p style={{ "--i": 0 } as React.CSSProperties} className="fd-rise text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
+          <HeroTagline />
           <h1 className={h1cls("mt-4 text-[length:calc(48px*var(--fd-heading-scale))] lg:text-[length:calc(60px*var(--fd-heading-scale))] xl:text-[length:calc(68px*var(--fd-heading-scale))]")}>
             <span style={{ "--i": 1 } as React.CSSProperties} className="fd-rise block">Open your practice</span>
             <span style={{ "--i": 2 } as React.CSSProperties} className="fd-rise block">with a dentist-led team</span>

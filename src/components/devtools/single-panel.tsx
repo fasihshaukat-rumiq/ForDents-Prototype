@@ -8,6 +8,7 @@ import { themeColors } from "@/lib/site-mode";
 import { usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
 import { ThemeStyle } from "./theme-style";
+import { BOOKING_STYLE_DEFAULT, setBookingStyle, useBookingStyle, type BookingStyle } from "@/lib/booking-style";
 import { FINANCE_STYLE_DEFAULT, setFinanceStyle, useFinanceStyle, type FinanceStyle } from "@/lib/finance-style";
 import { PACKS_STYLE_DEFAULT, setPacksStyle, usePacksStyle, type PacksStyle } from "@/lib/packs-style";
 import { HERO_DIM_DEFAULT, HERO_DIM_MAX, HERO_DIM_MIN, applyHeroDim, readHeroDim } from "@/lib/hero-dim";
@@ -34,6 +35,7 @@ export function SingleDevTools() {
   const [dim, setDim] = React.useState(HERO_DIM_DEFAULT);
   const packsStyle = usePacksStyle();
   const financeStyle = useFinanceStyle();
+  const bookingStyle = useBookingStyle();
 
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration
@@ -158,6 +160,24 @@ export function SingleDevTools() {
                         className={`h-8 rounded-md text-[12px] font-medium transition-colors ${financeStyle === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
                       >
                         {v === FINANCE_STYLE_DEFAULT ? "Current" : v === "compact" ? "Compact" : "Premium"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {/* Booking style: Current or Premium. Remembered on this device, switches live. */}
+                <div className="mt-3 border-t border-black/10 px-1 pt-3">
+                  <p id="fd-booking-style" className="text-[13px] font-semibold">Booking style</p>
+                  <div role="radiogroup" aria-labelledby="fd-booking-style" className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-black/5 p-1">
+                    {(["current", "premium"] as BookingStyle[]).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={bookingStyle === v}
+                        onClick={() => setBookingStyle(v)}
+                        className={`h-8 rounded-md text-[12px] font-medium transition-colors ${bookingStyle === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
+                      >
+                        {v === BOOKING_STYLE_DEFAULT ? "Current" : "Premium"}
                       </button>
                     ))}
                   </div>

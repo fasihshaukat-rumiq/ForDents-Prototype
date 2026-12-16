@@ -604,3 +604,7 @@ html[data-fd-reduced] .fd-shine::after { display: none; }
   0% { opacity: 1; transform: translateX(0) skewX(-18deg); }
   100% { opacity: 1; transform: translateX(480%) skewX(-18deg); }
 }
+
+/* Booking fields: keep browser autofill on our surface colour instead of its pale blue, focus ring included. */
+.fd-field:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px var(--color-surface) inset; -webkit-text-fill-color: var(--fd-ink); caret-color: var(--fd-ink); }
+.fd-field:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 40px var(--color-surface) inset, 0 0 0 3px color-mix(in oklab, var(--color-brand) 16%, transparent); }

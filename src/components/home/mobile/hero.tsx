@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { HeroTagline } from "../shared/hero-tagline";
 import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -73,7 +74,7 @@ export function PhoneHero() {
           style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 80%, transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 62%, transparent) 38%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 28%, transparent) 60%, transparent 80%), color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 1%), transparent)" }}
         />
         <div className="relative">
-          <p style={{ "--i": 0 } as React.CSSProperties} className="fd-rise text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
+          <HeroTagline small />
           <h1 className="mt-4 text-[length:calc(34px*var(--fd-heading-scale))] font-semibold tracking-[-0.025em] leading-[1.06]">
             <span style={{ "--i": 1 } as React.CSSProperties} className="fd-rise block">Open your practice</span>
             <span style={{ "--i": 2 } as React.CSSProperties} className="fd-rise block">with a dentist-led team</span>

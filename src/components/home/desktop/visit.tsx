@@ -8,6 +8,8 @@ import { useFx } from "@/components/motion/dental-motion";
 import { DAY_LEFT, NextChip, SLOTS, SummaryBox, Success, TrustRow, VISIT_TYPES, WhatYouGet, fmtDate, focusStep, nextWeekdays, useBooking, useRadioNav } from "../shared/booking-parts";
 import { SectionHead } from "./section-head";
 import { useIsBrand } from "../shared/section-style";
+import { ShowroomBookingPremium } from "../shared/booking-premium";
+import { useBookingStyle } from "@/lib/booking-style";
 
 // The phone copy and anything else importing these keeps working.
 export { SLOTS, VISIT_TYPES, nextWeekdays };
@@ -168,4 +170,9 @@ export function ShowroomBooking() {
       </div>
     </section>
   );
+}
+
+/** What the page mounts: the Current booking or Premium, per the Theme panel switch (live). */
+export function DesktopBooking() {
+  return useBookingStyle() === "premium" ? <ShowroomBookingPremium /> : <ShowroomBooking />;
 }

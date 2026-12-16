@@ -22,6 +22,7 @@ export const FX_BUTTON_SHINE = true; // hover light sweep on the main buttons (h
 
 /** Class that gives a button the hover sweep (see .fd-shine in globals.css). "dark" = for white buttons. */
 export const shine = (dark?: boolean) => (FX_BUTTON_SHINE ? (dark ? "fd-shine fd-shine-dark" : "fd-shine") : "");
+export const FX_HERO_TAGLINE = true; // Hero "BY DENTS · tooth · FOR DENTS" pill: words slide in from both sides and meet at the tooth
 export const FX_PHONE_REVEAL = true; // Phone: blocks marked data-fd-reveal fade up like desktop <Reveal> (motion/phone-reveal.tsx)
 
 /** True when the visitor prefers reduced motion, or the Dev Tools "reduced" preview is on: effects show their final state. */
