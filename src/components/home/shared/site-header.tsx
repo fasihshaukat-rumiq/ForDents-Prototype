@@ -13,6 +13,7 @@ import { Sample } from "@/components/site/shared";
 import { telHref } from "../mobile/ui";
 import { useServiceDesk } from "../mobile/header";
 import { navClick } from "./scroll-nav";
+import { shine } from "@/components/motion/fx";
 
 /*
   Single-mode header (desktop + phone; LocalNav / PhoneHeader stay for full mode). Links in page order. Below 1280px
@@ -210,7 +211,7 @@ export function SingleHeader() {
           <a
             href="#visit"
             onClick={(e) => navClick(e, "visit")}
-            className="hidden h-9 items-center whitespace-nowrap rounded-full bg-white px-4 text-[length:calc(13px*var(--fd-body-scale))] font-semibold text-brand hover:bg-white/90 sm:inline-flex"
+            className={cn("hidden h-9 items-center whitespace-nowrap rounded-full bg-white px-4 text-[length:calc(13px*var(--fd-body-scale))] font-semibold text-brand hover:bg-white/90 sm:inline-flex", shine(true))}
           >
             Book a call
           </a>

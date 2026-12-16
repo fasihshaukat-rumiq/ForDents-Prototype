@@ -1,5 +1,7 @@
 "use client";
 
+import { shine } from "@/components/motion/fx";
+import { cn } from "@/lib/utils";
 import { HeadingReveal } from "@/components/motion/heading-reveal";
 import { CheckIcon } from "@/components/site/icons";
 import { usePlan } from "@/components/plan/plan-provider";
@@ -31,7 +33,7 @@ export function FinalCtaCard() {
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <a
                     href="#visit"
-                    className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-white px-7 text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-night transition-colors hover:bg-white/90"
+                    className={cn("inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-white px-7 text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-night transition-colors hover:bg-white/90", shine(true))}
                   >
                     Book a free call
                   </a>

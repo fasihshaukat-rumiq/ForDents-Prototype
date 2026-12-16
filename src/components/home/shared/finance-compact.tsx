@@ -1,5 +1,6 @@
 "use client";
 
+import { shine } from "@/components/motion/fx";
 import * as React from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -148,7 +149,7 @@ export function CompactCalc({ phone }: { phone?: boolean }) {
       </p>
       <a
         href="#visit"
-        className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25 hover:bg-brand-hover"
+        className={cn("mt-auto inline-flex h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25 hover:bg-brand-hover", shine(true))}
       >
         Talk to a financing advisor
       </a>

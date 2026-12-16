@@ -1,7 +1,7 @@
 "use client";
 
 import { DriftImage } from "@/components/motion/drift-image";
-import { FX_TILE_DRIFT } from "@/components/motion/fx";
+import { FX_SMOOTH_OPEN, FX_TILE_DRIFT } from "@/components/motion/fx";
 import * as React from "react";
 import { IS_SINGLE } from "@/lib/site-mode";
 import { createPortal } from "react-dom";
@@ -467,8 +467,9 @@ export function SkipLink({ href = "#main-content" }: { href?: string }) {
 export function PlusMinus({ open, className }: { open: boolean; className?: string }) {
   return (
     <span aria-hidden className={cn("relative block size-4", className)}>
-      <Plus className={cn("absolute inset-0 size-4 transition-opacity duration-200", open ? "opacity-0" : "opacity-100")} />
-      <Minus className={cn("absolute inset-0 size-4 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")} />
+      {/* FX_SMOOTH_OPEN: the plus turns a quarter while it fades into the minus, in step with the 0.3s height ease. */}
+      <Plus className={cn("absolute inset-0 size-4", FX_SMOOTH_OPEN ? "transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" : "transition-opacity duration-200", open ? (FX_SMOOTH_OPEN ? "rotate-90 opacity-0" : "opacity-0") : "opacity-100")} />
+      <Minus className={cn("absolute inset-0 size-4", FX_SMOOTH_OPEN ? "transition-opacity duration-300 motion-reduce:transition-none" : "transition-opacity duration-200", open ? "opacity-100" : "opacity-0")} />
     </span>
   );
 }

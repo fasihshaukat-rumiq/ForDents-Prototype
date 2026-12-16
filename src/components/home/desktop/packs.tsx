@@ -1,5 +1,6 @@
 "use client";
 
+import { PriceRange } from "@/components/motion/price-count";
 import { PacksSubLine } from "@/components/motion/scrub-words";
 import * as React from "react";
 import { Check, ChevronLeft, ChevronRight, CircleCheck, Recycle, ShieldCheck, Truck } from "lucide-react";
@@ -13,7 +14,7 @@ import { useFinance, useLayout, usePacks } from "@/components/devtools/tweaks-pr
 import { PACK_MEDIA } from "@/lib/media";
 import { AddToPlanButton } from "@/components/plan/plan-controls";
 import { MediaPlaceholder, Reveal, Sample } from "@/components/site/shared";
-import { usd, k } from "../shared/format";
+import { usd } from "../shared/format";
 import { SectionHead } from "./section-head";
 
 /** One pack card. Its rows sit on a subgrid, so names, prices, lists and buttons line up across cards in a row. */
@@ -41,7 +42,7 @@ function PackCard({ p, i, className }: { p: Pack; i: number; className?: string 
       <div className="px-7 pt-5">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="whitespace-nowrap text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] lg:text-[length:calc(28px*var(--fd-heading-scale))]">
-            {k(p.min)} – {k(p.max)}
+            <PriceRange min={p.min} max={p.max} />
           </span>
           <Sample className="ml-0" />
         </p>
@@ -107,7 +108,7 @@ function PacksTable({ packs }: { packs: Pack[] }) {
                 <span className="block text-lg font-semibold leading-snug">{p.name}</span>
                 <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="whitespace-nowrap text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">
-                    {k(p.min)} – {k(p.max)}
+                    <PriceRange min={p.min} max={p.max} />
                   </span>
                   <Sample className="ml-0" />
                 </span>
@@ -301,7 +302,7 @@ function PackCardMinimal({ p, i }: { p: Pack; i: number }) {
       <div className="pt-8">
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <span className="whitespace-nowrap text-[length:calc(40px*var(--fd-heading-scale))] font-semibold leading-none tracking-[-0.03em]">
-            {k(p.min)} – {k(p.max)}
+            <PriceRange min={p.min} max={p.max} />
           </span>
           <Sample className="ml-0" />
         </p>

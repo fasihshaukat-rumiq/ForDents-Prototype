@@ -1,5 +1,6 @@
 "use client";
 
+import { shine } from "@/components/motion/fx";
 import * as React from "react";
 import { AnimatePresence, animate, motion, useAnimationControls, useMotionValue, useTransform } from "motion/react";
 import { CircleCheck, ChevronDown } from "lucide-react";
@@ -306,7 +307,7 @@ export function PremiumCalc({ phone }: { phone?: boolean }) {
 
         <a
           href="#visit"
-          className="mt-1 inline-flex h-12 max-md:h-11 w-full items-center justify-center rounded-full bg-brand px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white hover:bg-brand-hover"
+          className={cn("mt-auto inline-flex h-12 max-md:h-11 w-full items-center justify-center rounded-full bg-brand px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white hover:bg-brand-hover", shine())}
         >
           Talk to a financing advisor
         </a>

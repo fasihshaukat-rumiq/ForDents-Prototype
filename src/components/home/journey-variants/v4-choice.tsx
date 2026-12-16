@@ -2,11 +2,69 @@
 
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
+import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
+import { FX_JOURNEY_LINE, useFxReduced } from "@/components/motion/fx";
 import { cn } from "@/lib/utils";
 import { IconBadge } from "@/components/site/icons";
 import { AutoHeight, CtaPair, SectionTop, StageMeta, useStages } from "./shared";
 
 const KEY = "fordents-journey-choice";
+
+type Step = { id: string; name: string; Icon: React.ElementType };
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/** One step of the timeline: its connecting line segment (drawn as the shared progress passes it) and its dot / badge (pops in as the line reaches it). */
+function TimelineStep({ s, i, n, p }: { s: Step; i: number; n: number; p: MotionValue<number> }) {
+  const seg = useTransform(p, (v) => clamp01(v * (n - 1) - i));
+  // Each dot pops over 0.3 of a step as the line arrives; the last one finishes exactly when the line does.
+  const pop = useTransform(p, (v) => clamp01((v * (n - 1 + 0.3) - i) / 0.3));
+  const scale = useTransform(pop, (x) => 0.8 + 0.2 * x);
+  return (
+    <li className="relative flex gap-4 pb-6 last:pb-0 md:block md:pb-0 md:pt-8">
+      <motion.span
+        aria-hidden
+        style={{ ["--s" as string]: seg }}
+        className="absolute left-5 top-10 bottom-0 w-px origin-top bg-line [transform:scaleY(var(--s))] last:hidden md:left-10 md:right-[-1rem] md:top-3 md:h-px md:w-auto md:bottom-auto md:origin-left md:[transform:scaleX(var(--s))]"
+      />
+      <motion.span aria-hidden style={{ opacity: pop, scale }} className="absolute left-3 top-1.5 hidden size-4 rounded-full border-2 border-brand bg-surface md:left-0 md:top-0.5 md:block" />
+      <motion.span style={{ opacity: pop, scale }} className="relative flex shrink-0 md:hidden">
+        <IconBadge icon={s.Icon} size="md" />
+      </motion.span>
+      <span className="block min-w-0 md:mt-1">
+        <span className="block font-mono text-[length:calc(12px*var(--fd-body-scale))] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
+        <span className="block text-[length:calc(15px*var(--fd-body-scale))] font-semibold leading-snug">{s.name}</span>
+      </span>
+    </li>
+  );
+}
+
+/**
+ * "Your plan" timeline (FX_JOURNEY_LINE): the line draws from the first step to the last (0.9s) and each dot / badge pops in
+ * (fade + scale 0.8 to 1) as the line reaches it. Runs every time a stage is opened. Finished, it looks exactly like the static
+ * timeline; reduced motion shows that straight away. Horizontal from md, vertical on phones.
+ */
+function JourneyTimeline({ steps }: { steps: Step[] }) {
+  const reduced = useFxReduced();
+  const play = FX_JOURNEY_LINE && !reduced;
+  const p = useMotionValue(play ? 0 : 1);
+  React.useEffect(() => {
+    if (!play) {
+      p.set(1);
+      return;
+    }
+    p.set(0);
+    const c = animate(p, 1, { duration: 0.9, ease: [0.22, 1, 0.36, 1] });
+    return () => c.stop();
+  }, [play, p]);
+  return (
+    <ol className="mt-8 grid gap-0 md:auto-cols-fr md:grid-flow-col md:gap-4">
+      {steps.map((s, i) => (
+        <TimelineStep key={s.id} s={s} i={i} n={steps.length} p={p} />
+      ))}
+    </ol>
+  );
+}
+
 
 /** V4 Guided choice: four large buttons; choosing one swaps them for "Your plan" (a static timeline). Remembered on this device. */
 export function JourneyV4() {
@@ -64,20 +122,7 @@ export function JourneyV4() {
                   {stage.name}
                 </h3>
                 <p className="mt-2 max-w-[640px] text-[length:calc(17px*var(--fd-body-scale))] leading-relaxed text-ink-2">{stage.line}</p>
-                {/* Static timeline: horizontal from md, vertical on phones. No animated bar. */}
-                <ol className="mt-8 grid gap-0 md:auto-cols-fr md:grid-flow-col md:gap-4">
-                  {stage.steps.map((s, i) => (
-                    <li key={s.id} className="relative flex gap-4 pb-6 last:pb-0 md:block md:pb-0 md:pt-8">
-                      <span aria-hidden className="absolute left-5 top-10 bottom-0 w-px bg-line last:hidden md:left-10 md:right-[-1rem] md:top-3 md:h-px md:w-auto md:bottom-auto" />
-                      <span aria-hidden className="absolute left-3 top-1.5 hidden size-4 rounded-full border-2 border-brand bg-surface md:left-0 md:top-0.5 md:block" />
-                      <IconBadge icon={s.Icon} size="md" className="relative md:hidden" />
-                      <span className="block min-w-0 md:mt-1">
-                        <span className="block font-mono text-[length:calc(12px*var(--fd-body-scale))] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
-                        <span className="block text-[length:calc(15px*var(--fd-body-scale))] font-semibold leading-snug">{s.name}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+                <JourneyTimeline steps={stage.steps} />
                 <div className="mt-8 flex flex-col gap-6 border-t border-line pt-8 md:flex-row md:items-end md:justify-between">
                   <StageMeta stage={stage} />
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -95,3 +140,20 @@ export function JourneyV4() {
     </section>
   );
 }
+
+/* The previous static timeline, kept for reference (not rendered):
+                {/* Static timeline: horizontal from md, vertical on phones. No animated bar. * /}
+                <ol className="mt-8 grid gap-0 md:auto-cols-fr md:grid-flow-col md:gap-4">
+                  {stage.steps.map((s, i) => (
+                    <li key={s.id} className="relative flex gap-4 pb-6 last:pb-0 md:block md:pb-0 md:pt-8">
+                      <span aria-hidden className="absolute left-5 top-10 bottom-0 w-px bg-line last:hidden md:left-10 md:right-[-1rem] md:top-3 md:h-px md:w-auto md:bottom-auto" />
+                      <span aria-hidden className="absolute left-3 top-1.5 hidden size-4 rounded-full border-2 border-brand bg-surface md:left-0 md:top-0.5 md:block" />
+                      <IconBadge icon={s.Icon} size="md" className="relative md:hidden" />
+                      <span className="block min-w-0 md:mt-1">
+                        <span className="block font-mono text-[length:calc(12px*var(--fd-body-scale))] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="block text-[length:calc(15px*var(--fd-body-scale))] font-semibold leading-snug">{s.name}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+*/

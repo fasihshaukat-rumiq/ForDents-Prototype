@@ -1,5 +1,6 @@
 "use client";
 
+import { FX_SMOOTH_OPEN } from "@/components/motion/fx";
 import { HeadingReveal } from "@/components/motion/heading-reveal";
 import * as React from "react";
 import { motion, useInView, useMotionTemplate, useScroll, useTransform } from "motion/react";
@@ -446,11 +447,13 @@ export function Tiles({ id = "services", phone }: { id?: string | null; phone?: 
     <section id={id ?? undefined} className={cn("scroll-mt-14 grid gap-x-3 pt-3 md:grid-cols-2", phone ? "px-5" : "px-3")}>
       {list.map((t, i) => {
         const dark = phone && TILES_ALTERNATE_PHONE ? i % 2 === 1 : t.tone === "dark";
+        // FX_SMOOTH_OPEN: on phones the tiles added by "See all services" glide in (fade + 16px rise, 60ms apart).
+        const glide = !!phone && FX_SMOOTH_OPEN && !PHONE_TILES.includes(t.title);
         return (
           <Reveal
             key={t.title}
-            delay={t.wide ? 0 : (i % 2) * 0.06}
-            y={40}
+            delay={glide ? 0.06 * list.slice(0, i).filter((x) => !PHONE_TILES.includes(x.title)).length : t.wide ? 0 : (i % 2) * 0.06}
+            y={glide ? 16 : 40}
             // Subgrid: tiles in the same row share row heights, so titles, text,
             // buttons and images line up even when one tile's text wraps more.
             className={cn(

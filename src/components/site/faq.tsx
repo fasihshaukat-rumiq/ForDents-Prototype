@@ -1,5 +1,6 @@
 "use client";
 
+import { FX_SMOOTH_OPEN } from "@/components/motion/fx";
 import { HeadingReveal } from "@/components/motion/heading-reveal";
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -118,7 +119,7 @@ export function Faq({
                         initial={fx ? { height: 0, opacity: 0 } : false}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={fx ? { height: 0, opacity: 0 } : undefined}
-                        transition={{ duration: DUR.ui, ease: EASE.ui }}
+                        transition={{ duration: FX_SMOOTH_OPEN ? 0.3 : DUR.ui, ease: EASE.ui }}
                         className="overflow-hidden"
                       >
                         <p className={cn("pb-6 pl-9 pr-12 text-[length:calc(15px*var(--fd-body-scale))] leading-relaxed", dark ? "text-white/70" : "text-ink-2")}>

@@ -13,6 +13,15 @@ export const FX_FOOTER_WORDS = true; // C: big "BY DENTS" / "FOR DENTS" slide in
 export const FX_FOOTER_SIGNATURE = false; // C (tried 2026-12-16, not chosen): one full-width line at the footer bottom, letters rise
 export const FX_TILE_DRIFT = true; // D: Services tile photos drift inside their frames (scrubbed)
 export const FX_FOOTER_BLEND = true; // E: soft gradient into the dark footer
+// Task 6 micro-animations
+export const FX_JOURNEY_LINE = true; // the Journey V4 timeline line draws itself, the step dots pop in
+export const FX_PRICE_COUNT = true; // Starter Packs price ranges count up from 0 when the card first shows
+export const FX_SMOOTH_OPEN = true; // FAQ / accordion answers ease open (0.3s); phone "See all services" tiles glide in
+export const FX_PLUS_CHECK = true; // "Add to plan": the plus morphs into a check
+export const FX_BUTTON_SHINE = true; // hover light sweep on the main buttons (hover-capable devices only)
+
+/** Class that gives a button the hover sweep (see .fd-shine in globals.css). "dark" = for white buttons. */
+export const shine = (dark?: boolean) => (FX_BUTTON_SHINE ? (dark ? "fd-shine fd-shine-dark" : "fd-shine") : "");
 export const FX_PHONE_REVEAL = true; // Phone: blocks marked data-fd-reveal fade up like desktop <Reveal> (motion/phone-reveal.tsx)
 
 /** True when the visitor prefers reduced motion, or the Dev Tools "reduced" preview is on: effects show their final state. */

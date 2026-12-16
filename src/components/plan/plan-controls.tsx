@@ -5,6 +5,8 @@ import { Check, ClipboardList, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePlan } from "./plan-provider";
 import { flyToPlan } from "@/components/motion/dental-motion";
+import { PlusCheckIcon } from "@/components/motion/plus-check";
+import { FX_PLUS_CHECK, shine } from "@/components/motion/fx";
 
 type Tone = "brand" | "outline" | "dark" | "light" | "glass" | "apple" | "appleDark";
 
@@ -59,11 +61,16 @@ export function AddToPlanButton({
         "group inline-flex h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-all duration-200 active:scale-[0.98]",
         pill ? "rounded-btn" : "rounded-control",
         on ? toneOn[tone] : toneOff[tone],
+        tone === "brand" && !on && shine(),
         className,
       )}
     >
       {/* "+" turns into a tick (rotates 90°), and the label crossfades; 200ms total. Reduced motion: instant swap. */}
       <span className="relative grid size-4 place-items-center">
+        {/* FX_PLUS_CHECK: the plus morphs into the tick (0.35s). The crossfade below is kept for when the flag is off. */}
+        {FX_PLUS_CHECK ? (
+          <PlusCheckIcon on={on} className="size-4" />
+        ) : (
         <AnimatePresence mode="wait" initial={false}>
           {on ? (
             <motion.span key="on" initial={{ rotate: reduce ? 0 : -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: d, ease }} className="grid place-items-center">
@@ -75,6 +82,7 @@ export function AddToPlanButton({
             </motion.span>
           )}
         </AnimatePresence>
+        )}
       </span>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={on ? "on" : "off"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: d, ease }}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { shine } from "@/components/motion/fx";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useFinance, usePacks } from "@/components/devtools/tweaks-provider";
@@ -93,7 +94,7 @@ export function PaymentCalculator() {
               <TermTotal r={r} years={years} deferMonths={FIN.deferMonths} />
               <a
                 href="#visit"
-                className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25 hover:bg-brand-hover"
+                className={cn("mt-auto inline-flex h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25 hover:bg-brand-hover", shine(true))}
               >
                 Talk to a financing advisor
               </a>

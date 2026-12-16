@@ -587,3 +587,20 @@ html[data-fd-reduced] .fd-hww-set { padding-inline: 1.5rem; }
 /* Phone hero: the text sits on its own dark fade, so the wide 18px glow (for the desktop film) only smudged it.
    Keep a fine 1px shadow for crisp edges. */
 .fd-hero-phone :is(h1, p, li) { text-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+
+/* Button shine (FX_BUTTON_SHINE): one soft diagonal sweep per hover. Only hover-capable devices, never with reduced motion. */
+.fd-shine { position: relative; overflow: hidden; isolation: isolate; }
+.fd-shine::after {
+  content: ""; position: absolute; top: -30%; bottom: -30%; left: -60%; width: 45%; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 0%, var(--fd-shine, rgb(255 255 255 / 0.25)) 50%, transparent 100%);
+  transform: translateX(0) skewX(-18deg);
+}
+.fd-shine-dark { --fd-shine: rgb(11 17 20 / 0.12); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fd-shine:hover::after { animation: fd-shine-sweep 0.7s ease-out 1; }
+}
+html[data-fd-reduced] .fd-shine::after { display: none; }
+@keyframes fd-shine-sweep {
+  0% { opacity: 1; transform: translateX(0) skewX(-18deg); }
+  100% { opacity: 1; transform: translateX(480%) skewX(-18deg); }
+}

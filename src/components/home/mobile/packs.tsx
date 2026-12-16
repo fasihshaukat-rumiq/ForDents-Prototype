@@ -1,5 +1,6 @@
 "use client";
 
+import { PriceRange } from "@/components/motion/price-count";
 import { PacksSubLine } from "@/components/motion/scrub-words";
 import * as React from "react";
 import { Check, ChevronRight, CircleCheck } from "lucide-react";
@@ -14,7 +15,7 @@ import { useFinance, usePacks } from "@/components/devtools/tweaks-provider";
 import { AddToPlanButton } from "@/components/plan/plan-controls";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { MediaPlaceholder, Sample } from "@/components/site/shared";
-import { k, usd } from "../shared/format";
+import { usd } from "../shared/format";
 import { PhoneHead, useSnap } from "./ui";
 
 /**
@@ -79,7 +80,7 @@ export function PhonePacks() {
                 <p className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Best for: {p.bestFor}</p>
                 <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="whitespace-nowrap text-[length:calc(26px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em]">
-                    {k(p.min)} – {k(p.max)}
+                    <PriceRange min={p.min} max={p.max} />
                   </span>
                   <Sample className="ml-0" />
                 </p>
@@ -189,7 +190,7 @@ function PackSlideMinimal({ p, i, count, featured, from, years }: { p: ReturnTyp
       <p className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Best for: {p.bestFor}</p>
       <p className="mt-7 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="whitespace-nowrap text-[length:calc(34px*var(--fd-heading-scale))] font-semibold leading-none tracking-[-0.03em]">
-          {k(p.min)} – {k(p.max)}
+          <PriceRange min={p.min} max={p.max} />
         </span>
         <Sample className="ml-0" />
       </p>

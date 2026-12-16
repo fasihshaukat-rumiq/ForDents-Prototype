@@ -1,5 +1,6 @@
 "use client";
 
+import { shine } from "@/components/motion/fx";
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -118,7 +119,7 @@ export function PhoneFinance() {
           <Timeline r={r} years={years} deferMonths={FIN.deferMonths} />
           <RepayBar amount={amount} r={r} />
           <CrownsCard monthly={r.monthly} crownFee={FIN.crownFee} />
-          <a href="#visit" className="flex h-12 items-center justify-center rounded-full bg-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25">
+          <a href="#visit" className={cn("flex h-12 items-center justify-center rounded-full bg-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25", shine(true))}>
             Talk to a financing advisor
           </a>
         </div>
