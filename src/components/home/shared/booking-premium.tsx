@@ -445,15 +445,20 @@ function ContactStep({ b, onBack, onDone, headingRef }: { b: Booking; onBack: ()
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div>
-        <h3 ref={headingRef} tabIndex={-1} className="text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em] outline-none">
-          Your details
-        </h3>
-        {b.date && b.slot && (
-          <p className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">
-            {b.visit.t} · {dayTitle(b.date)} · {b.slot} ET
-            <button type="button" onClick={onBack} className="ml-2 inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4">
+        {/* "Change" sits on the heading row (always room), so the summary never wraps it onto its own line at 375. */}
+        <div className="flex items-center justify-between gap-4">
+          <h3 ref={headingRef} tabIndex={-1} className="text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em] outline-none">
+            Your details
+          </h3>
+          {b.date && b.slot && (
+            <button type="button" onClick={onBack} aria-label="Change visit, day or time" className="inline-flex min-h-11 shrink-0 items-center text-[length:calc(14px*var(--fd-body-scale))] font-medium text-brand underline underline-offset-4">
               Change
             </button>
+          )}
+        </div>
+        {b.date && b.slot && (
+          <p className="text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">
+            {b.visit.t} · {dayTitle(b.date)} · {b.slot} ET
           </p>
         )}
       </div>
@@ -471,7 +476,12 @@ function ContactStep({ b, onBack, onDone, headingRef }: { b: Booking; onBack: ()
       >
         {busy ? <DrawnCheck /> : "Confirm booking"}
       </button>
-      <p className="text-center text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">Free, no obligation · Hosted by a dentist</p>
+      {/* Phone: two deliberate centred lines instead of an awkward wrap; desktop: one line with a dot. */}
+      <p className="flex flex-col items-center gap-0.5 text-center text-[length:calc(13px*var(--fd-body-scale))] text-ink-2 md:block">
+        <span>Free, no obligation</span>
+        <span aria-hidden className="hidden md:inline"> · </span>
+        <span>Powered by <a href="https://rumiq.ai/" target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-2 hover:no-underline">Rumiq Technologies</a></span>
+      </p>
     </form>
   );
 }
@@ -525,7 +535,7 @@ export function ShowroomBookingPremium() {
                   <VisitRows b={b} uid={uid} />
                 </div>
                 <Includes type={b.type} />
-                <p className="mt-auto text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">Hosted by a dentist</p>
+                <p className="mt-auto text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">Powered by <a href="https://rumiq.ai/" target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-2 hover:no-underline">Rumiq Technologies</a></p>
               </div>
 
               {/* The schedule / contact */}
