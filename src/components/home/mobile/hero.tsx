@@ -65,7 +65,12 @@ export function PhoneHero() {
     return (
       <section className="fd-hero-video relative isolate flex min-h-[600px] flex-col justify-end overflow-hidden bg-night px-5 pb-8 pt-40 text-white">
         <MediaPlaceholder label="Operatory photo" media="operatory" priority sizes="100vw" className="absolute inset-0 !rounded-none [&_img]:object-[78%_50%]" />
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_82%,transparent)_0%,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_78%,transparent)_62%,color-mix(in_srgb,var(--fd-scrim,var(--fd-night))_15%,transparent)_100%)]" />
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          // Scales with --fd-hero-dim (Theme panel; default 45 gives 62% / 45% / 10%).
+          style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(min(var(--fd-hero-dim, 45) + 17, 100) * 1%), transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 45) * 1%), transparent) 62%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 45) * 0.22%), transparent) 100%)" }}
+        />
         <div className="relative">
           <p style={{ "--i": 0 } as React.CSSProperties} className="fd-rise text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
           <h1 className="mt-4 text-[length:calc(34px*var(--fd-heading-scale))] font-semibold tracking-[-0.025em] leading-[1.06]">

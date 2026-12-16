@@ -48,12 +48,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fontVars} h-full antialiased`} data-fd-single={IS_SINGLE ? "" : undefined} suppressHydrationWarning>
-      <body className="min-h-full flex flex-col">
+      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before React loads. */}
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {IS_SINGLE && (
           // Single-site mode: paint the chosen theme before React loads, so there is no flash of the old colours.
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","")}catch(e){}})()`,
+              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","");var d=Number(localStorage.getItem("fordents-hero-dim"));if(localStorage.getItem("fordents-hero-dim")!==null&&d>=0&&d<=80)s.setProperty("--fd-hero-dim",String(d))}catch(e){}})()`,
             }}
           />
         )}

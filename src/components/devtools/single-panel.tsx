@@ -8,6 +8,7 @@ import { themeColors } from "@/lib/site-mode";
 import { usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
 import { ThemeStyle } from "./theme-style";
+import { HERO_DIM_DEFAULT, HERO_DIM_MAX, HERO_DIM_MIN, applyHeroDim, readHeroDim } from "@/lib/hero-dim";
 
 
 // Phone: the floating swatch is hidden (max-md:hidden on .fd-theme-fab); the phone menu carries a Theme row instead.
@@ -26,6 +27,16 @@ export function SingleDevTools() {
   const [open, setOpen] = React.useState(false);
   const [demo, setDemo] = React.useState(false);
   const root = React.useRef<HTMLDivElement>(null);
+  const [dim, setDim] = React.useState(HERO_DIM_DEFAULT);
+
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration
+    setDim(readHeroDim());
+  }, []);
+  const changeDim = (n: number) => {
+    setDim(n);
+    applyHeroDim(n);
+  };
 
   React.useEffect(() => {
     // ?demo=1 hides the Theme pill for THIS visit only (it used to be remembered, which hid it for good).
@@ -82,6 +93,30 @@ export function SingleDevTools() {
                       </button>
                     );
                   })}
+                </div>
+                {/* Hero darkness: the dark layer over the hero film (desktop and phone). Remembered on this device. */}
+                <div className="mt-3 border-t border-black/10 px-1 pt-3">
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="fd-hero-dim" className="text-[13px] font-semibold">Hero darkness</label>
+                    <span className="text-[12px] tabular-nums text-black/60">{dim}%</span>
+                  </div>
+                  <input
+                    id="fd-hero-dim"
+                    type="range"
+                    min={HERO_DIM_MIN}
+                    max={HERO_DIM_MAX}
+                    step={5}
+                    value={dim}
+                    onChange={(e) => changeDim(Number(e.target.value))}
+                    className="mt-2 h-6 w-full cursor-pointer accent-black"
+                  />
+                  <div className="flex items-center justify-between text-[11px] text-black/50">
+                    <span>Lighter</span>
+                    <button type="button" onClick={() => changeDim(HERO_DIM_DEFAULT)} disabled={dim === HERO_DIM_DEFAULT} className="rounded px-1.5 py-1 font-medium text-black/70 hover:bg-black/5 disabled:opacity-40">
+                      Reset to {HERO_DIM_DEFAULT}%
+                    </button>
+                    <span>Darker</span>
+                  </div>
                 </div>
                 {SHOW_HOLD_ORIGINAL && (
                 <button

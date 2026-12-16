@@ -68,6 +68,14 @@ export function LogoHorizontal({ className, height = 32 }: { tone?: "color"; cla
   );
 }
 
+/** Header lockup in white, for the dark header (public/brand/logo-white-horizontal.svg, 156×36). */
+export function LogoHorizontalWhite({ className, height = 36 }: { className?: string; height?: number }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- tiny static logo, sized exactly
+    <img src="/brand/logo-white-horizontal.svg" alt="" className={className} width={Math.round((height * 156) / 36)} height={height} decoding="async" />
+  );
+}
+
 /** Footer lockup: bold stacked logo in white. */
 export function LogoStacked({ className, height = 72 }: { tone?: "white"; className?: string; height?: number }) {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogoHorizontal } from "@/components/site/brand-logo";
+import { LogoHorizontalWhite } from "@/components/site/brand-logo";
 import * as React from "react";
 import { ChevronDown, ClipboardList, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ import { navClick } from "./scroll-nav";
 /*
   Single-mode header (desktop + phone; LocalNav / PhoneHeader stay for full mode). Links in page order. Below 1280px
   "Locations" and "FAQ" move into a "More" menu so nothing wraps or overflows at 1024. The link of the section in view
-  gets ink colour and a 2px brand underline. After 8px of scroll the bar turns translucent with a blur and hairline.
+  gets white and a 2px white underline. The bar uses the footer colour (bg-night) with the white logo. After 8px of scroll it turns translucent with a blur and hairline.
   Its height never changes.
 */
 
@@ -71,7 +71,7 @@ function useScrolled() {
   return s;
 }
 
-const LINK = "relative inline-flex min-h-11 items-center whitespace-nowrap text-[length:calc(13px*var(--fd-body-scale))] transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] hover:text-ink";
+const LINK = "relative inline-flex min-h-11 items-center whitespace-nowrap text-[length:calc(13px*var(--fd-body-scale))] transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-white after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] hover:text-white";
 
 export function SingleHeader() {
   const brand = useBrand();
@@ -105,18 +105,18 @@ export function SingleHeader() {
     <div
       className={cn(
         "sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200",
-        scrolled ? "border-ink/10 bg-white/80 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-white",
+        scrolled ? "border-white/10 bg-night/90 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-night",
       )}
     >
       <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-5 md:h-16 md:px-6 xl:gap-6">
-        <a href="#top" aria-label={`${brand.name} home`} className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
+        <a href="#top" aria-label={`${brand.name} home`} className="flex shrink-0 text-white items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
           {brand.logo === "image" && brand.logoData ? (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded in Dev Tools as a data URL
             <img src={brand.logoData} alt={brand.name} style={{ height: brand.logoHeight }} className="w-auto max-w-[200px] object-contain" />
           ) : (
             <>
-              <LogoHorizontal height={30} className="md:hidden" />
-              <LogoHorizontal height={36} className="hidden md:inline-flex" />
+              <LogoHorizontalWhite height={30} className="md:hidden" />
+              <LogoHorizontalWhite height={36} className="hidden md:block" />
               <span className="sr-only">{brand.name}</span>
             </>
           )}
@@ -131,7 +131,7 @@ export function SingleHeader() {
                 href={`#${l.id}`}
                 onClick={(e) => navClick(e, l.id)}
                 aria-current={on ? "location" : undefined}
-                className={cn(LINK, "more" in l && l.more && "hidden xl:inline-flex", on ? "text-ink after:scale-x-100" : "text-ink/75")}
+                className={cn(LINK, "more" in l && l.more && "hidden xl:inline-flex", on ? "text-white after:scale-x-100" : "text-white/75")}
               >
                 {l.label}
               </a>
@@ -143,7 +143,7 @@ export function SingleHeader() {
               aria-expanded={more}
               aria-haspopup="true"
               onClick={() => setMore((v) => !v)}
-              className={cn(LINK, "gap-1", moreActive ? "text-ink after:scale-x-100" : "text-ink/75")}
+              className={cn(LINK, "gap-1", moreActive ? "text-white after:scale-x-100" : "text-white/75")}
             >
               More
               <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-200", more && "rotate-180")} />
@@ -167,10 +167,10 @@ export function SingleHeader() {
             <a
               href={telHref(desk.cta)}
               aria-label={`Call the service desk, ${desk.cta}`}
-              className="relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-ink/80 hover:text-ink"
+              className="relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:text-white"
             >
               <span className="grid size-11 place-items-center 2xl:size-auto">
-                <Phone aria-hidden className="size-[18px] text-brand 2xl:size-4" />
+                <Phone aria-hidden className="size-[18px] text-white 2xl:size-4" />
               </span>
               <span className="hidden 2xl:inline">{desk.cta}</span>
               <Sample className="max-2xl:absolute max-2xl:-bottom-0.5 max-2xl:left-1/2 max-2xl:ml-0 max-2xl:-translate-x-1/2 max-2xl:px-1 max-2xl:py-px max-2xl:text-[8px]" />
@@ -181,12 +181,12 @@ export function SingleHeader() {
             onClick={() => plan.setOpen(true)}
             title="My Practice Plan"
             aria-label={`My Practice Plan, ${count} ${count === 1 ? "item" : "items"}`}
-            className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-ink/80 hover:bg-ink/5 hover:text-ink"
+            className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:bg-white/10 hover:text-white"
           >
             <span className="relative grid size-6 place-items-center">
               <ClipboardList aria-hidden className="size-[18px]" />
               {count > 0 && (
-                <span key={count} className="absolute -right-2 -top-2 grid size-4.5 place-items-center rounded-full bg-brand text-[10px] font-semibold text-white animate-in zoom-in-50 duration-300">
+                <span key={count} className="absolute -right-2 -top-2 grid size-4.5 place-items-center rounded-full bg-white text-[10px] font-semibold text-brand animate-in zoom-in-50 duration-300">
                   {count}
                 </span>
               )}
@@ -196,11 +196,11 @@ export function SingleHeader() {
           <a
             href="#visit"
             onClick={(e) => navClick(e, "visit")}
-            className="hidden h-9 items-center whitespace-nowrap rounded-full bg-brand px-4 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white hover:bg-brand-hover sm:inline-flex"
+            className="hidden h-9 items-center whitespace-nowrap rounded-full bg-white px-4 text-[length:calc(13px*var(--fd-body-scale))] font-semibold text-brand hover:bg-white/90 sm:inline-flex"
           >
             Book a call
           </a>
-          <button onClick={() => setOpen(true)} aria-label="Open menu" className="grid size-11 place-items-center rounded-full hover:bg-ink/5 lg:hidden">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10 lg:hidden">
             <Menu className="size-5" />
           </button>
         </div>

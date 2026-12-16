@@ -4,7 +4,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { Canvas, invalidate, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Html, Line } from "@react-three/drei";
+import { ContactShadows, Line } from "@react-three/drei";
 import { useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { ORLANDO, STATE_OUTLINES } from "@/lib/brand-data";
 import { useTweaks } from "@/components/devtools/tweaks-provider";
@@ -17,6 +17,8 @@ import { mapStore, useMapState, type StateId } from "./map-store";
     0-.25   flat top view            .25-.5  camera tilts to ~45 degrees
     .5-.8   states rise: FL, GA, SC, NC   .8-1   the Orlando pin drops, one soft pulse, a thin ring on the ground
   Hover a state (or its list row) lifts it ~9%; the ZIP check lifts and glows the matching state.
+  Labels are plain DOM over the canvas (MapLabels), moved into place every frame by Map3D. drei <Html> made a React root
+  per label and unmounted it inside React's commit, which logged "synchronously unmount a root" errors in dev.
 */
 
 // Same equirectangular projection as the SVG map (48 px per degree north-south, cos(30.8 deg) east-west).
@@ -80,7 +82,36 @@ function resolveCss(host: HTMLElement, value: string): THREE.Color {
 
 type Palette = { brand: THREE.Color; tint: THREE.Color; fl: THREE.Color; glow: THREE.Color };
 
-function Map3D({ palette, progress, onReady }: { palette: Palette; progress: React.RefObject<number>; onReady: () => void }) {
+type LabelKey = StateId | "orlando";
+type LabelEls = React.RefObject<Partial<Record<LabelKey, HTMLElement | null>>>;
+
+/** Font sizes in container-width units: n px at the 520 px design width, scaled with the map like the old fontPx(n). */
+const cq = (n: number) => `${((n / VB_W) * 100).toFixed(3)}cqw`;
+
+/** The state codes and the Orlando label, as DOM over the canvas. Map3D sets each one's position every frame. */
+function MapLabels({ els }: { els: LabelEls }) {
+  const base: React.CSSProperties = { fontSize: cq(17), letterSpacing: cq(2), lineHeight: 1, whiteSpace: "nowrap" };
+  const at = (k: LabelKey) => (el: HTMLElement | null) => void (els.current[k] = el);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 select-none overflow-hidden">
+      {IDS.map((id) => (
+        <span key={id} ref={at(id)} className="absolute left-0 top-0 invisible">
+          <span className="block -translate-x-1/2 -translate-y-1/2 font-mono text-ink" style={base}>
+            {id}
+          </span>
+        </span>
+      ))}
+      <span ref={at("orlando")} className="absolute left-0 top-0 invisible">
+        <span className="flex items-center font-mono text-ink" style={{ ...base, fontSize: cq(15), letterSpacing: 0, transform: `translate(${cq(9)}, -50%)`, textShadow: "0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff" }}>
+          <span style={{ width: cq(29), borderTop: "1px solid currentColor", display: "inline-block" }} />
+          <span style={{ marginLeft: cq(6) }}>Orlando showroom</span>
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function Map3D({ palette, progress, onReady, labelEl }: { palette: Palette; progress: React.RefObject<number>; onReady: () => void; labelEl: (k: LabelKey) => HTMLElement | null }) {
   const states = React.useMemo(() => buildStates(), []);
   const size = useThree((st) => st.size);
   const groups = React.useRef<Record<string, THREE.Group | null>>({});
@@ -112,6 +143,7 @@ function Map3D({ palette, progress, onReady }: { palette: Palette; progress: Rea
   const sideColor = React.useMemo(() => new THREE.Color(), []);
   const topColor = React.useMemo(() => new THREE.Color(), []);
   const glowColor = React.useMemo(() => new THREE.Color(), []);
+  const labelPos = React.useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, delta) => {
     const camera = state.camera;
@@ -181,11 +213,21 @@ function Map3D({ palette, progress, onReady }: { palette: Palette; progress: Rea
       const mat = mesh?.material as THREE.Material | undefined;
       if (mat) mat.opacity = 0.32 * smooth(seg(p, 0.3, 0.55));
     }
+
+    // Labels: the same spots the drei <Html> labels used (top of each state; Orlando on top of Florida), projected to px.
+    camera.updateMatrixWorld();
+    const place = (k: LabelKey, x: number, z: number, h: number) => {
+      const el = labelEl(k);
+      if (!el) return;
+      labelPos.set(x, 1.02 * h, z).project(camera);
+      el.style.transform = `translate3d(${((labelPos.x + 1) / 2) * size.width}px, ${((1 - labelPos.y) / 2) * size.height}px, 0)`;
+      el.style.visibility = "visible";
+    };
+    states.forEach((s) => place(s.id, s.cx + LABEL_NUDGE[s.id][0], s.cz + LABEL_NUDGE[s.id][1], groups.current[s.id]?.scale.y ?? 0.02));
+    place("orlando", orlando.x, orlando.z, groups.current.FL?.scale.y ?? 0.02);
   });
 
-  const fontPx = (n: number) => `${(n * scale).toFixed(2)}px`;
   const lineW = Math.max(1, 1.5 * scale);
-  const labelStyle: React.CSSProperties = { fontSize: fontPx(17), letterSpacing: `${(2 * scale).toFixed(2)}px`, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none", userSelect: "none" };
 
   return (
     <>
@@ -209,24 +251,6 @@ function Map3D({ palette, progress, onReady }: { palette: Palette; progress: Rea
             <meshStandardMaterial ref={(m) => void (sides.current[s.id] = m)} attach="material-1" color={palette.tint} roughness={0.95} metalness={0} />
           </mesh>
           <Line points={s.outline} color={palette.brand} lineWidth={lineW} />
-          <Html
-            position={[s.cx + LABEL_NUDGE[s.id][0], 1.02, s.cz + LABEL_NUDGE[s.id][1]]}
-            center
-            zIndexRange={[20, 0]}
-            style={{ pointerEvents: "none" }}
-          >
-            <span className="font-mono text-ink" style={labelStyle}>
-              {s.id}
-            </span>
-          </Html>
-          {s.id === "FL" && (
-            <Html position={[orlando.x, 1.02, orlando.z]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-              <span className="flex items-center font-mono text-ink" style={{ ...labelStyle, fontSize: fontPx(15), letterSpacing: 0, transform: `translate(${fontPx(9)}, -50%)`, textShadow: "0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff" }}>
-                <span style={{ width: fontPx(29), borderTop: "1px solid currentColor", display: "inline-block" }} />
-                <span style={{ marginLeft: fontPx(6) }}>Orlando showroom</span>
-              </span>
-            </Html>
-          )}
         </group>
       ))}
       {/* flat dot, as in the SVG map */}
@@ -268,6 +292,8 @@ export default function Locations3D({ onReady }: { onReady: () => void }) {
   const brandHex = tweaks.colors.brand;
   const host = React.useRef<HTMLDivElement>(null);
   const [palette, setPalette] = React.useState<Palette | null>(null);
+  const labels = React.useRef<Partial<Record<LabelKey, HTMLElement | null>>>({});
+  const labelEl = React.useCallback((k: LabelKey) => labels.current[k] ?? null, []);
   const { scrollYProgress } = useScroll({ target: host, offset: ["start end", "center center"] });
   const smoothP = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.5 });
   const value = React.useRef(0);
@@ -288,7 +314,7 @@ export default function Locations3D({ onReady }: { onReady: () => void }) {
   }, [brandHex]);
 
   return (
-    <div ref={host} className="size-full">
+    <div ref={host} className="relative size-full [container-type:inline-size]">
       {palette && (
         <Canvas
           orthographic
@@ -302,9 +328,10 @@ export default function Locations3D({ onReady }: { onReady: () => void }) {
             gl.toneMapping = THREE.NoToneMapping;
           }}
         >
-          <Map3D palette={palette} progress={value} onReady={onReady} />
+          <Map3D palette={palette} progress={value} onReady={onReady} labelEl={labelEl} />
         </Canvas>
       )}
+      {palette && <MapLabels els={labels} />}
     </div>
   );
 }
