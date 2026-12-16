@@ -13,7 +13,7 @@ import { JourneySection } from "./desktop/journey";
 import { JourneyVariantSlot } from "./journey-variants/slot"; // JOURNEY
 import { FaqSection } from "./desktop/faq";
 import { DesktopPacks } from "./desktop/packs";
-import { PaymentCalculator } from "./desktop/finance";
+import { DesktopFinance } from "./desktop/finance";
 import { HowWePaid } from "./desktop/how-we-earn";
 import { AfterCarePromise } from "./desktop/aftercare-promise";
 import { ShowroomBooking } from "./desktop/visit";
@@ -85,7 +85,7 @@ export function HomePage() {
   const sections: Record<string, React.ReactNode> = {
     journey: <JourneyVariantSlot {...TONE["journey"]} fallback={<SectionPair {...TONE["journey"]} id="journey" mobile={<M.JourneyMobile />} desktop={<JourneySection />} />} />, // JOURNEY (?journey=1|2|3|4; none = this one)
     packs: <SectionPair {...TONE["packs"]} id="packs" mobile={<M.PacksMobile />} desktop={<DesktopPacks />} />,
-    finance: <SectionPair {...TONE["finance"]} id="finance" mobile={<M.FinanceMobile />} desktop={<PaymentCalculator />} />,
+    finance: <SectionPair {...TONE["finance"]} id="finance" mobile={<M.FinanceMobile />} desktop={<DesktopFinance />} />,
     "how-we-earn": <SectionPair {...TONE["how-we-earn"]} id="how-we-earn" mobile={brand ? <BrandHowWePaidMobile /> : <M.HowWePaidMobile />} desktop={brand ? <BrandHowWePaidDesktop /> : <HowWePaid />} />,
     services: <SectionPair {...TONE["services"]} id="services" aliases={[{ id: "roadmap" }]} mobile={<M.ServicesMobile />} desktop={<ServicesDesktop />} />,
     tiles: <SectionPair {...TONE["tiles"]} id="all-services" mobile={<Tiles id={null} phone />} desktop={<Tiles id={null} />} />,

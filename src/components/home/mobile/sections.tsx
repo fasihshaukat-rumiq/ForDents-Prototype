@@ -4,7 +4,7 @@
 export { PhoneHero as HeroMobile } from "./hero";
 export { PhoneJourney as JourneyMobile } from "./journey";
 export { PhonePacksSwitch as PacksMobile } from "./packs";
-export { PhoneFinance as FinanceMobile } from "./finance";
+export { PhoneFinanceSwitch as FinanceMobile } from "./finance";
 export { PhoneHowWePaid as HowWePaidMobile } from "./how-we-earn";
 export { PhoneServices as ServicesMobile } from "./services";
 export { PhonePromise as AfterCareMobile, PhoneProtect as ProtectMobile } from "./aftercare";

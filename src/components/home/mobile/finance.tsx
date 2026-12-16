@@ -11,6 +11,9 @@ import { usd } from "../shared/format";
 import { useCalcState } from "../shared/home-state";
 import { CrownsCard, PackCards, RangeField, RepayBar, SwitchRow, Timeline, Tween, calcResults } from "../shared/finance-parts";
 import { PhoneHead } from "./ui";
+import { CompactCalc } from "../shared/finance-compact";
+import { PremiumCalc } from "../shared/finance-premium";
+import { useFinanceStyle } from "@/lib/finance-style";
 
 const TERMS = [5, 7, 10, 15];
 
@@ -121,6 +124,44 @@ export function PhoneFinance() {
         </div>
       </div>
       <p className="mt-4 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
+        Estimate for planning only, not a loan offer. Real rates and terms come from our lending partners.
+        <Sample />
+      </p>
+    </section>
+  );
+}
+
+/** Compact financing on phones: the result panel first (the answer, in view at once), the inputs right under it. */
+export function PhoneFinanceCompact() {
+  return (
+    <section className="bg-mist px-5 py-12">
+      <PhoneHead eyebrow="Financing" title="What will it cost each month?" sub="See what monthly payments could look like. Financing guidance only, not a loan offer." />
+      <div className="mt-6">
+        <CompactCalc phone />
+      </div>
+      <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
+        Estimate for planning only, not a loan offer. Real rates and terms come from our lending partners.
+        <Sample />
+      </p>
+    </section>
+  );
+}
+
+/** What the page mounts on phones: Current or Compact, per the Theme panel switch. */
+export function PhoneFinanceSwitch() {
+  const style = useFinanceStyle();
+  return style === "premium" ? <PhoneFinancePremium /> : style === "compact" ? <PhoneFinanceCompact /> : <PhoneFinance />;
+}
+
+/** Premium financing on phones: result first, inputs under it (same reason as Compact). Ring 112px. */
+export function PhoneFinancePremium() {
+  return (
+    <section className="bg-mist px-5 py-10">
+      <PhoneHead eyebrow="Financing" title="What will it cost each month?" sub="See what monthly payments could look like. Financing guidance only, not a loan offer." />
+      <div className="mt-5">
+        <PremiumCalc phone />
+      </div>
+      <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
         Estimate for planning only, not a loan offer. Real rates and terms come from our lending partners.
         <Sample />
       </p>

@@ -7,7 +7,11 @@ import { Reveal, Sample } from "@/components/site/shared";
 import { useCalcState } from "../shared/home-state";
 import { usd } from "../shared/format";
 import { CrownsCard, PackCards, RangeField, RepayBar, SwitchRow, TermTotal, Timeline, Tween, calcResults } from "../shared/finance-parts";
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import { SectionHead } from "./section-head";
+import { CompactCalc } from "../shared/finance-compact";
+import { PremiumCalc } from "../shared/finance-premium";
+import { useFinanceStyle } from "@/lib/finance-style";
 
 const TERMS = [5, 7, 10, 15];
 
@@ -97,6 +101,65 @@ export function PaymentCalculator() {
           </div>
         </Reveal>
         <p className="mt-4 text-center text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
+          Estimate for planning only, not a loan offer. Real rates and terms come from our lending partners.
+          <Sample />
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Compact financing (Theme panel > Financing style): heading, one short card, footnote. Section target: 720px at 1440x900. */
+export function PaymentCalculatorCompact() {
+  return (
+    <section className="bg-mist py-14">
+      <div className="mx-auto max-w-[1100px] px-6">
+        {/* Same heading as SectionHead, with a wider sub-line so it stays on one row (saves ~34px). */}
+        <Reveal className="text-center">
+          <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold text-brand">Financing</p>
+          <HeadingReveal className="mt-2 text-balance text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
+            What will it cost each month?
+          </HeadingReveal>
+          <p className="mx-auto mt-3 max-w-[860px] text-[length:calc(19px*var(--fd-body-scale))] leading-relaxed text-ink-2">
+            See what monthly payments could look like. Financing guidance only, not a loan offer.
+          </p>
+        </Reveal>
+        <div className="mt-8">
+          <CompactCalc />
+        </div>
+        <p className="mt-3 text-center text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
+          Estimate for planning only, not a loan offer. Real rates and terms come from our lending partners.
+          <Sample />
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** What the page mounts: the Current calculator or Compact, per the Theme panel switch (live). */
+export function DesktopFinance() {
+  const style = useFinanceStyle();
+  return style === "premium" ? <PaymentCalculatorPremium /> : style === "compact" ? <PaymentCalculatorCompact /> : <PaymentCalculator />;
+}
+
+/** Premium financing (Theme panel > Financing style): Minimal-pack look, animated result. Section target: 760px at 1440x900. */
+export function PaymentCalculatorPremium() {
+  return (
+    <section className="bg-mist py-14">
+      <div className="mx-auto max-w-[1100px] px-6">
+        <Reveal className="text-center">
+          <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold text-brand">Financing</p>
+          <HeadingReveal className="mt-2 text-balance text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
+            What will it cost each month?
+          </HeadingReveal>
+          <p className="mx-auto mt-3 max-w-[860px] text-[length:calc(19px*var(--fd-body-scale))] leading-relaxed text-ink-2">
+            See what monthly payments could look like. Financing guidance only, not a loan offer.
+          </p>
+        </Reveal>
+        <div className="mt-8">
+          <PremiumCalc />
+        </div>
+        <p className="mt-3 text-center text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
           Estimate for planning only, not a loan offer. Real rates and terms come from our lending partners.
           <Sample />
         </p>

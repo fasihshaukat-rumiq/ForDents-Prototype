@@ -561,3 +561,15 @@ html[data-fd-reduced] .fd-hww-set { padding-inline: 1.5rem; }
 /* Hero copy at 10% darkness (boss decision): a soft shadow keeps the white text readable over the bright film,
    without darkening the video itself. Text only, not the film pill. */
 .fd-hero-video :is(h1, p, li) { text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 18px rgb(0 0 0 / 0.45); }
+
+/* Premium financing slider (Theme panel > Financing style > Premium): 4px track, brand fill, 20px white thumb with a brand ring. */
+.fd-prem .fd-range::-webkit-slider-runnable-track { height: 4px; }
+.fd-prem .fd-range::-moz-range-track { height: 4px; }
+.fd-prem .fd-range::-moz-range-progress { height: 4px; }
+.fd-prem .fd-range::-webkit-slider-thumb {
+  width: 20px; height: 20px; margin-top: -8px; background: #fff; border: 2px solid var(--fd-brand);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+}
+.fd-prem .fd-range::-moz-range-thumb {
+  width: 16px; height: 16px; background: #fff; border: 2px solid var(--fd-brand); box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+}

@@ -8,6 +8,7 @@ import { themeColors } from "@/lib/site-mode";
 import { usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
 import { ThemeStyle } from "./theme-style";
+import { FINANCE_STYLE_DEFAULT, setFinanceStyle, useFinanceStyle, type FinanceStyle } from "@/lib/finance-style";
 import { PACKS_STYLE_DEFAULT, setPacksStyle, usePacksStyle, type PacksStyle } from "@/lib/packs-style";
 import { HERO_DIM_DEFAULT, HERO_DIM_MAX, HERO_DIM_MIN, applyHeroDim, readHeroDim } from "@/lib/hero-dim";
 
@@ -32,6 +33,7 @@ export function SingleDevTools() {
   const root = React.useRef<HTMLDivElement>(null);
   const [dim, setDim] = React.useState(HERO_DIM_DEFAULT);
   const packsStyle = usePacksStyle();
+  const financeStyle = useFinanceStyle();
 
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration
@@ -138,6 +140,24 @@ export function SingleDevTools() {
                         className={`h-8 rounded-md text-[12px] font-medium transition-colors ${packsStyle === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
                       >
                         {v === PACKS_STYLE_DEFAULT ? "Current" : "Minimal"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {/* Financing style: Current or Compact. Remembered on this device, switches live. */}
+                <div className="mt-3 border-t border-black/10 px-1 pt-3">
+                  <p id="fd-finance-style" className="text-[13px] font-semibold">Financing style</p>
+                  <div role="radiogroup" aria-labelledby="fd-finance-style" className="mt-2 grid grid-cols-3 gap-1 rounded-lg bg-black/5 p-1">
+                    {(["current", "compact", "premium"] as FinanceStyle[]).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={financeStyle === v}
+                        onClick={() => setFinanceStyle(v)}
+                        className={`h-8 rounded-md text-[12px] font-medium transition-colors ${financeStyle === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
+                      >
+                        {v === FINANCE_STYLE_DEFAULT ? "Current" : v === "compact" ? "Compact" : "Premium"}
                       </button>
                     ))}
                   </div>
