@@ -103,7 +103,7 @@ export function BrandProtectMobile() {
   return (
     <section className="px-5 py-14">
       <BrandHead small index="03" eyebrow="Protect plans" title="Protect what you’ve built." sub={<>{SUB}<Sample /></>} />
-      <div role="group" aria-label="Choose a plan" className="mt-8 grid grid-cols-3 rounded-full bg-mist p-1">
+      <div data-fd-reveal role="group" aria-label="Choose a plan" className="mt-8 grid grid-cols-3 rounded-full bg-mist p-1">
         {AFTERCARE_PLANS.map((p, n) => (
           <button
             key={p.name}
@@ -119,6 +119,7 @@ export function BrandProtectMobile() {
       </div>
       <motion.dl
         key={plan.name}
+        data-fd-reveal
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: DUR.ui }}

@@ -27,8 +27,8 @@ export function PhonePromise() {
         }
       />
       <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-panel bg-white/10">
-        {promise.map((p) => (
-          <div key={p.t} className="flex flex-col bg-night p-4">
+        {promise.map((p, i) => (
+          <div key={p.t} data-fd-reveal style={{ ["--fd-i" as string]: i }} className="flex flex-col bg-night p-4">
             <IconBadge icon={p.icon} size="md" tone="dark" />
             <p className="mt-4 text-[length:calc(28px*var(--fd-heading-scale))] font-semibold leading-none tracking-[-0.02em]">{p.big}</p>
             <p className="mt-2 text-[length:calc(15px*var(--fd-body-scale))] font-semibold">{p.t}</p>
@@ -62,6 +62,7 @@ export function PhoneProtect() {
         }
       />
       <Accordion
+        data-fd-reveal
         className="mt-6"
         defaultOpen="Extended"
         items={AFTERCARE_PLANS.map((p) => ({

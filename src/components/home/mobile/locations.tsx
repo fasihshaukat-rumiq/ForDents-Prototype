@@ -13,7 +13,7 @@ export function PhoneLocations() {
   return (
     <section className="bg-mist px-5 py-14">
       <PhoneHead title="Close to your practice." />
-      <ul className="mt-6 divide-y divide-line rounded-panel bg-surface ring-1 ring-line">
+      <ul data-fd-reveal className="mt-6 divide-y divide-line rounded-panel bg-surface ring-1 ring-line">
         {LOCATIONS.map((l) => (
           <li key={l.t} className="px-5 py-4">
             <p className="text-xs font-semibold uppercase tracking-[0.1em] text-brand">

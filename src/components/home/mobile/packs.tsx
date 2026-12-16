@@ -54,7 +54,7 @@ export function PhonePacks() {
         role="group"
         aria-roledescription="carousel"
         aria-label="Starter Packs"
-        data-lenis-prevent-horizontal className="mt-8 grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-lenis-prevent-horizontal className="mt-6 grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {PACKS.map((p, i) => {
           const from = monthlyPayment(p.min, FINANCE.rate, FINANCE.years);
@@ -251,7 +251,7 @@ export function PhonePacksMinimal() {
         aria-roledescription="carousel"
         aria-label="Starter Packs"
         data-lenis-prevent-horizontal
-        className="mt-8 grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-6 pt-2 grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {PACKS.map((p, i) => (
           <PackSlideMinimal key={p.id} p={p} i={i} count={PACKS.length} featured={i === featured} from={monthlyPayment(p.min, FINANCE.rate, FINANCE.years)} years={FINANCE.years} />

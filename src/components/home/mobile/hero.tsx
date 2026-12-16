@@ -63,13 +63,14 @@ export function PhoneHero() {
     // Calm video hero on phones: same order as desktop, the photo behind, a strong scrim rising from the bottom.
     // The film stays a tap away (a sheet), so the first screen loads a poster, not a video.
     return (
-      <section className="fd-hero-video relative isolate flex min-h-[600px] flex-col justify-end overflow-hidden bg-night px-5 pb-8 pt-40 text-white">
-        <MediaPlaceholder label="Operatory photo" media="operatory" priority sizes="100vw" className="absolute inset-0 !rounded-none [&_img]:object-[78%_50%]" />
+      <section className="fd-hero-video fd-hero-phone relative isolate flex min-h-[clamp(540px,70svh,620px)] flex-col justify-end overflow-hidden bg-night px-5 pb-8 pt-24 text-white">
+        <MediaPlaceholder label="Operatory photo" media="operatory" priority sizes="100vw" className="absolute inset-0 !rounded-none [&_img]:object-[40%_58%]" />
         <div
           aria-hidden
           className="absolute inset-0"
-          // Scales with --fd-hero-dim (Theme panel; default 10 gives 27% / 10% / 2.2%).
-          style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(min(var(--fd-hero-dim, 10) + 17, 100) * 1%), transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 1%), transparent) 62%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 0.22%), transparent) 100%)" }}
+          // Even light layer at --fd-hero-dim (10%) so the photo stays bright, plus a fade that is dark only where the text
+          // sits ("magazine cover": bright photo on top, text and button on a dark base at the bottom).
+          style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 80%, transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 62%, transparent) 38%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 28%, transparent) 60%, transparent 80%), color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 1%), transparent)" }}
         />
         <div className="relative">
           <p style={{ "--i": 0 } as React.CSSProperties} className="fd-rise text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>
@@ -79,16 +80,22 @@ export function PhoneHero() {
           </h1>
           <p style={{ "--i": 3 } as React.CSSProperties} className="fd-rise mt-6 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-white/90">{SUB_TEXT}</p>
           <div style={{ "--i": 4 } as React.CSSProperties} className="fd-rise">
-            <ProofStrip dark className="mt-6 !justify-start text-white/90" />
+            <ProofStrip dark className="mt-6 !justify-start text-white" />
           </div>
           <button
             style={{ "--i": 5 } as React.CSSProperties}
             onClick={() => setOpen(true)}
             aria-label="Play a message from Dr. Sheryar Khan, CEO and founder"
-            className="fd-rise mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-2 text-center border border-white/30 bg-white/12 px-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium backdrop-blur-md active:bg-white/25"
+            // Compact light-glass pill sized to its text (not a full-width dark bar): white play circle, name, role below.
+            className="fd-rise mt-6 inline-flex min-h-12 max-w-full items-center gap-3 self-start rounded-full border border-white/30 bg-white/15 py-1.5 pl-1.5 pr-5 text-left backdrop-blur-sm active:bg-white/25"
           >
-            <Play aria-hidden className="size-4 fill-current" />
-            Message from Dr. Sheryar Khan, CEO/Founder
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-night">
+              <Play className="ml-0.5 size-4 fill-current" />
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-[length:calc(14px*var(--fd-body-scale))] font-semibold">Message from Dr. Sheryar Khan</span>
+              <span className="block text-[length:calc(12px*var(--fd-body-scale))] text-white/80">CEO/Founder</span>
+            </span>
             <Sample dark className="ml-0" />
           </button>
         </div>

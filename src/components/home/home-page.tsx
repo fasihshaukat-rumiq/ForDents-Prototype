@@ -15,6 +15,7 @@ import { FaqSection } from "./desktop/faq";
 import { DesktopPacks } from "./desktop/packs";
 import { DesktopFinance } from "./desktop/finance";
 import { HowWePaid } from "./desktop/how-we-earn";
+import { PhoneReveal } from "@/components/motion/phone-reveal";
 import { AfterCarePromise } from "./desktop/aftercare-promise";
 import { ShowroomBooking } from "./desktop/visit";
 import { FinalCta } from "./desktop/final-cta";
@@ -104,6 +105,7 @@ export function HomePage() {
       className="bg-surface text-ink antialiased"
       style={{ fontFamily: APP_BODY, ["--fd-font-heading" as string]: APP_HEADING }}
     >
+      {IS_SINGLE && <PhoneReveal />}
       {IS_SINGLE ? (
         <SingleHeader />
       ) : (

@@ -89,7 +89,7 @@ export function HowWeWork() {
     <section
       aria-labelledby="hww-h"
       data-paused={paused}
-      className="fd-hww border-b border-line py-8 bg-[color-mix(in_oklab,var(--color-brand)_12%,var(--color-mist))]"
+      className="fd-hww relative border-b border-line py-10 bg-[color-mix(in_oklab,var(--color-brand)_12%,var(--color-mist))]"
       style={{ backgroundImage: "radial-gradient(color-mix(in oklab, var(--color-ink) 5%, transparent) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
     >
       <h2 id="hww-h" className="sr-only">
@@ -127,7 +127,8 @@ export function HowWeWork() {
           <Cards hidden />
         </div>
       </div>
-      <div className="mx-auto mt-2 flex max-w-[1280px] items-center justify-end px-5 md:px-6">
+      {/* Pause sits inside the bottom padding (not below the cards), so the space above and below the cards is equal. */}
+      <div className="absolute inset-x-0 bottom-1 mx-auto flex max-w-[1280px] items-center justify-end px-5 md:px-6">
         <div aria-hidden className="fd-hww-bars hidden items-center gap-2">{/* step bars hidden (boss feedback); kept in code */}
           {CARDS.map((c, k) => (
             <span key={c.title} className={cn("h-0.5 w-8 rounded-full transition-colors duration-300", k === active ? "bg-brand" : "bg-ink/55")} />

@@ -13,6 +13,7 @@ export const FX_FOOTER_WORDS = true; // C: big "BY DENTS" / "FOR DENTS" slide in
 export const FX_FOOTER_SIGNATURE = false; // C (tried 2026-12-16, not chosen): one full-width line at the footer bottom, letters rise
 export const FX_TILE_DRIFT = true; // D: Services tile photos drift inside their frames (scrubbed)
 export const FX_FOOTER_BLEND = true; // E: soft gradient into the dark footer
+export const FX_PHONE_REVEAL = true; // Phone: blocks marked data-fd-reveal fade up like desktop <Reveal> (motion/phone-reveal.tsx)
 
 /** True when the visitor prefers reduced motion, or the Dev Tools "reduced" preview is on: effects show their final state. */
 export function useFxReduced() {

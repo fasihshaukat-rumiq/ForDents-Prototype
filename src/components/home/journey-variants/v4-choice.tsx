@@ -39,10 +39,12 @@ export function JourneyV4() {
           <AutoHeight k={stage ? `plan-${stage.id}` : "choices"}>
             {!stage ? (
               <div role="group" aria-label="Where are you today?" className={cn("mx-auto grid max-w-[860px] gap-4 sm:grid-cols-2", !asked && "opacity-0")}>
-                {stages.map((s) => (
+                {stages.map((s, n) => (
                   <button
                     key={s.id}
                     type="button"
+                    data-fd-reveal
+                    style={{ ["--fd-i" as string]: n }}
                     onClick={() => pick(s.id)}
                     className="group flex min-h-[112px] items-center gap-5 rounded-card border border-line bg-surface p-5 text-left transition-colors duration-300 hover:border-brand"
                   >

@@ -573,3 +573,17 @@ html[data-fd-reduced] .fd-hww-set { padding-inline: 1.5rem; }
 .fd-prem .fd-range::-moz-range-thumb {
   width: 16px; height: 16px; background: #fff; border: 2px solid var(--fd-brand); box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
 }
+
+/* Phone fade-ups (motion/phone-reveal.tsx). Only once the watcher is running (html.fd-reveal-on), so nothing is hidden
+   without JavaScript; never on desktop or with reduced motion. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  html.fd-reveal-on [data-fd-reveal]:not(.is-in) { opacity: 0; transform: translateY(16px); }
+  html.fd-reveal-on [data-fd-reveal] {
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--fd-i, 0) * 70ms);
+  }
+}
+
+/* Phone hero: the text sits on its own dark fade, so the wide 18px glow (for the desktop film) only smudged it.
+   Keep a fine 1px shadow for crisp edges. */
+.fd-hero-phone :is(h1, p, li) { text-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }

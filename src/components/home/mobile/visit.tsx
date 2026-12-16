@@ -46,7 +46,7 @@ export function PhoneVisit() {
           <Success summary={b.summary} date={b.date} slot={b.slot} title={b.visit.t} planCount={b.planCount} onChange={() => b.patch({ sent: false })} />
         </div>
       ) : (
-        <div className="mt-8 flex flex-col gap-6">
+        <div data-fd-reveal className="mt-8 flex flex-col gap-6">
           <div>
             <p className={LABEL}>
               <span className={STEP_NO}>1 ·</span>What would you like?

@@ -44,6 +44,7 @@ export function PhoneJourney() {
 
       <div
         ref={ref}
+        data-fd-reveal
         data-fd-journey-card
         className="relative isolate mt-8 overflow-hidden rounded-[28px] bg-night text-white shadow-[0_24px_60px_-36px_rgba(11,17,20,0.25)]"
       >
