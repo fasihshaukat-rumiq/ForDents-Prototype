@@ -1,7 +1,11 @@
 "use client";
 
+import { PacksSubLine } from "@/components/motion/scrub-words";
 import * as React from "react";
-import { Check, ChevronRight, } from "lucide-react";
+import { Check, ChevronRight, CircleCheck } from "lucide-react";
+import { motion } from "motion/react";
+import { usePacksStyle } from "@/lib/packs-style";
+import { useCardRise } from "../desktop/packs";
 import { IconBadge, SERVICE_ICONS } from "@/components/site/icons";
 import { cn } from "@/lib/utils";
 import { monthlyPayment } from "@/lib/data";
@@ -37,7 +41,7 @@ export function PhonePacks() {
           title="Every operatory, priced up front."
           sub={
             <>
-              Installation, staff training and warranty included in every pack. No “call for price”.
+              <PacksSubLine />
               <Sample />
             </>
           }
@@ -50,7 +54,7 @@ export function PhonePacks() {
         role="group"
         aria-roledescription="carousel"
         aria-label="Starter Packs"
-        className="mt-8 grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-lenis-prevent-horizontal className="mt-8 grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {PACKS.map((p, i) => {
           const from = monthlyPayment(p.min, FINANCE.rate, FINANCE.years);
@@ -128,13 +132,13 @@ export function PhonePacks() {
 }
 
 /** Certified pre-owned: one compact row; the details open in a bottom sheet. */
-function PreOwned() {
+function PreOwned({ minimal = false }: { minimal?: boolean }) {
   const [open, setOpen] = React.useState(false);
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fd-card flex min-h-16 w-full items-center gap-4 rounded-panel bg-mist p-4 text-left"
+        className={cn("flex min-h-16 w-full items-center gap-4 p-4 text-left", minimal ? "rounded-[24px] bg-surface ring-1 ring-line" : "fd-card rounded-panel bg-mist")}
       >
         <IconBadge icon={SERVICE_ICONS.preowned} size="md" />
         <span className="min-w-0 flex-1 text-[length:calc(16px*var(--fd-body-scale))] font-semibold">
@@ -164,4 +168,110 @@ function PreOwned() {
       </Sheet>
     </>
   );
+}
+
+/* Minimal style on phones (Theme panel > Starter Packs style): same swipe row, same data, no photo. */
+const MAX_TICKS = 5;
+
+function PackSlideMinimal({ p, i, count, featured, from, years }: { p: ReturnType<typeof usePacks>[number]; i: number; count: number; featured: boolean; from: number; years: number }) {
+  const rise = useCardRise(i);
+  return (
+    <motion.article
+      {...rise}
+      aria-roledescription="slide"
+      aria-label={`${i + 1} of ${count}: ${p.name}`}
+      className={cn("flex snap-center flex-col rounded-[24px] bg-surface p-6", featured ? "ring-[1.5px] ring-brand" : "ring-1 ring-line")}
+    >
+      <p aria-hidden={!featured} className={cn("h-5 text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase leading-5 tracking-[0.1em] text-brand", !featured && "invisible")}>
+        Most chosen
+      </p>
+      <h3 className="mt-2 text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">{p.name}</h3>
+      <p className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Best for: {p.bestFor}</p>
+      <p className="mt-7 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="whitespace-nowrap text-[length:calc(34px*var(--fd-heading-scale))] font-semibold leading-none tracking-[-0.03em]">
+          {k(p.min)} – {k(p.max)}
+        </span>
+        <Sample className="ml-0" />
+      </p>
+      <p className="mt-2 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2/80">
+        or from about {usd(from)}/mo over {years} years
+      </p>
+      <ul className="mt-8 space-y-3">
+        {p.items.slice(0, MAX_TICKS).map((it) => (
+          <li key={it} className="flex gap-3 text-[length:calc(15px*var(--fd-body-scale))]">
+            <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" strokeWidth={1.5} />
+            {it}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-auto flex flex-col items-center gap-1 pt-8">
+        <AddToPlanButton id={p.id} tone="brand" pill label="Add to plan" shortLabel="In your plan" className="h-12 w-full" />
+        <a href="#finance" className="inline-flex min-h-11 items-center justify-center text-[length:calc(14px*var(--fd-body-scale))] text-brand underline-offset-4 hover:underline">
+          See payments
+        </a>
+      </div>
+      {/* min-h = two lines, so the button row lines up across cards whether the meta wraps or not */}
+      <p className="min-h-[3.25rem] pt-3 text-center text-[length:calc(12px*var(--fd-body-scale))] leading-[1.5] text-ink-2/80">
+        Installed in {p.lead}
+        <Sample className="ml-1" />
+        <span aria-hidden className="mx-2">·</span>
+        Warranty included
+      </p>
+    </motion.article>
+  );
+}
+
+export function PhonePacksMinimal() {
+  const PACKS = usePacks();
+  const FINANCE = useFinance();
+  const { ref, index, setIndex, onScroll, go } = useSnap(PACKS.length);
+  const featured = 1;
+  React.useLayoutEffect(() => {
+    go(featured, false);
+    setIndex(featured);
+  }, [go, setIndex]);
+  return (
+    <section className="py-14">
+      <div className="px-5">
+        <PhoneHead
+          eyebrow="Starter Packs"
+          title="Every operatory, priced up front."
+          sub={
+            <>
+              <PacksSubLine />
+              <Sample />
+            </>
+          }
+        />
+      </div>
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Starter Packs"
+        data-lenis-prevent-horizontal
+        className="mt-8 grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col gap-x-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {PACKS.map((p, i) => (
+          <PackSlideMinimal key={p.id} p={p} i={i} count={PACKS.length} featured={i === featured} from={monthlyPayment(p.min, FINANCE.rate, FINANCE.years)} years={FINANCE.years} />
+        ))}
+      </div>
+      <div className="flex justify-center" role="group" aria-label="Choose a pack">
+        {PACKS.map((p, i) => (
+          <button key={p.id} onClick={() => go(i)} aria-label={`Show ${p.name}`} aria-current={i === index} className="grid size-11 place-items-center">
+            <span className={cn("block h-2 rounded-full transition-all duration-200", i === index ? "w-6 bg-ink" : "w-2 bg-ink/30")} />
+          </button>
+        ))}
+      </div>
+      <div className="px-5 pt-3">
+        <PreOwned minimal />
+      </div>
+    </section>
+  );
+}
+
+/** What the page mounts on phones: Current or Minimal, per the Theme panel switch. */
+export function PhonePacksSwitch() {
+  return usePacksStyle() === "minimal" ? <PhonePacksMinimal /> : <PhonePacks />;
 }

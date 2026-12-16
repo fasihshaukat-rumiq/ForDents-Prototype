@@ -240,6 +240,8 @@
 }
 
 html { scroll-behavior: smooth; }
+/* Lenis owns smooth scrolling while it runs; native smooth would fight it. */
+html.lenis, html.lenis body { scroll-behavior: auto; }
 ::selection { background: var(--fd-glow); color: var(--fd-ink); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -555,3 +557,7 @@ html[data-fd-reduced] .fd-hww-set { padding-inline: 1.5rem; }
 
 /* How we work: continuous drift by exactly one set of cards (seamless loop). */
 @keyframes fd-hww-flow { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--hww-dist))); } }
+
+/* Hero copy at 10% darkness (boss decision): a soft shadow keeps the white text readable over the bright film,
+   without darkening the video itself. Text only, not the film pill. */
+.fd-hero-video :is(h1, p, li) { text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 18px rgb(0 0 0 / 0.45); }

@@ -8,12 +8,15 @@ import { themeColors } from "@/lib/site-mode";
 import { usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
 import { ThemeStyle } from "./theme-style";
+import { PACKS_STYLE_DEFAULT, setPacksStyle, usePacksStyle, type PacksStyle } from "@/lib/packs-style";
 import { HERO_DIM_DEFAULT, HERO_DIM_MAX, HERO_DIM_MIN, applyHeroDim, readHeroDim } from "@/lib/hero-dim";
 
 
 // Phone: the floating swatch is hidden (max-md:hidden on .fd-theme-fab); the phone menu carries a Theme row instead.
 // The boss only switches between the three colours, so "Hold to see original" is hidden (kept in code).
 const SHOW_HOLD_ORIGINAL = false;
+// Hero darkness slider: hidden after the boss fixed it at 10% (HERO_DIM_DEFAULT). Kept in code.
+const SHOW_HERO_DIM = false;
 /*
   Dev Tools in single-site mode (lib/site-mode.ts): a 3-swatch theme picker and "Hold to see original".
   Every other control stays in dev-tools.tsx and comes back when SITE_MODE is "full".
@@ -28,6 +31,7 @@ export function SingleDevTools() {
   const [demo, setDemo] = React.useState(false);
   const root = React.useRef<HTMLDivElement>(null);
   const [dim, setDim] = React.useState(HERO_DIM_DEFAULT);
+  const packsStyle = usePacksStyle();
 
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration
@@ -95,6 +99,7 @@ export function SingleDevTools() {
                   })}
                 </div>
                 {/* Hero darkness: the dark layer over the hero film (desktop and phone). Remembered on this device. */}
+                {SHOW_HERO_DIM && (
                 <div className="mt-3 border-t border-black/10 px-1 pt-3">
                   <div className="flex items-center justify-between">
                     <label htmlFor="fd-hero-dim" className="text-[13px] font-semibold">Hero darkness</label>
@@ -116,6 +121,25 @@ export function SingleDevTools() {
                       Reset to {HERO_DIM_DEFAULT}%
                     </button>
                     <span>Darker</span>
+                  </div>
+                </div>
+                )}
+                {/* Starter Packs style: Current (photos) or Minimal. Remembered on this device, switches live. */}
+                <div className="mt-3 border-t border-black/10 px-1 pt-3">
+                  <p id="fd-packs-style" className="text-[13px] font-semibold">Starter Packs style</p>
+                  <div role="radiogroup" aria-labelledby="fd-packs-style" className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-black/5 p-1">
+                    {(["current", "minimal"] as PacksStyle[]).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={packsStyle === v}
+                        onClick={() => setPacksStyle(v)}
+                        className={`h-8 rounded-md text-[12px] font-medium transition-colors ${packsStyle === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
+                      >
+                        {v === PACKS_STYLE_DEFAULT ? "Current" : "Minimal"}
+                      </button>
+                    ))}
                   </div>
                 </div>
                 {SHOW_HOLD_ORIGINAL && (

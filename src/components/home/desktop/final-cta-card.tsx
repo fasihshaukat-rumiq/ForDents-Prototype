@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import { CheckIcon } from "@/components/site/icons";
 import { usePlan } from "@/components/plan/plan-provider";
 import { MediaPlaceholder, Reveal, Sample } from "@/components/site/shared";
@@ -20,9 +21,9 @@ export function FinalCtaCard() {
             <div className="grid gap-10 md:grid-cols-12 md:items-stretch md:gap-x-12">
               <div className="self-center md:col-span-7">
                 <p className="text-[length:calc(13px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-white/90">Free · no obligation</p>
-                <h2 className="mt-4 text-balance text-[length:calc(36px*var(--fd-heading-scale))] font-semibold leading-[1.05] tracking-[-0.025em] md:text-[length:calc(48px*var(--fd-heading-scale))]">
+                <HeadingReveal className="mt-4 text-balance text-[length:calc(36px*var(--fd-heading-scale))] font-semibold leading-[1.05] tracking-[-0.025em] md:text-[length:calc(48px*var(--fd-heading-scale))]">
                   Ready to plan your practice?
-                </h2>
+                </HeadingReveal>
                 <p className="mt-4 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-white/90">
                   Talk to a dentist about your space, equipment and budget. We reply within one business day.
                   <Sample dark />

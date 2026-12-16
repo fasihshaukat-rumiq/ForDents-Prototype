@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
@@ -33,9 +34,9 @@ export function Faq({
         <div className={single ? "text-center" : "lg:sticky lg:top-24 lg:self-start"}>
           <Reveal>
             <Eyebrow dark={dark}>Frequently asked questions</Eyebrow>
-            <h2 className="mt-4 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] md:text-[length:calc(48px*var(--fd-heading-scale))]">
+            <HeadingReveal className="mt-4 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] md:text-[length:calc(48px*var(--fd-heading-scale))]">
               Most new practices juggle several vendors. You shouldn’t have to.
-            </h2>
+            </HeadingReveal>
             <p className={cn("mt-4 text-lg leading-relaxed", dark ? "text-white/65" : "text-ink-2")}>
               Straight answers on timing, costs, leases and equipment.
             </p>

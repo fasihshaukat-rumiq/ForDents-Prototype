@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import * as React from "react";
 import { JourneySelector } from "@/components/site/journey";
 import { Reveal } from "@/components/site/shared";
@@ -18,9 +19,9 @@ export function JourneySection({ version = "desktop" }: { version?: Version }) {
       <div className="mx-auto max-w-[1200px] px-6">
         <Reveal className="text-center">
           <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold text-brand">Your journey</p>
-          <h2 className="mt-2 text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
+          <HeadingReveal className="mt-2 text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
             Where are you today?
-          </h2>
+          </HeadingReveal>
           <p className="mx-auto mt-4 max-w-[620px] text-[length:calc(19px*var(--fd-body-scale))] leading-relaxed text-ink-2">
             Pick your stage to see the phases ahead. One team covers all of them.
           </p>

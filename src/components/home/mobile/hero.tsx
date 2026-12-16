@@ -68,8 +68,8 @@ export function PhoneHero() {
         <div
           aria-hidden
           className="absolute inset-0"
-          // Scales with --fd-hero-dim (Theme panel; default 45 gives 62% / 45% / 10%).
-          style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(min(var(--fd-hero-dim, 45) + 17, 100) * 1%), transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 45) * 1%), transparent) 62%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 45) * 0.22%), transparent) 100%)" }}
+          // Scales with --fd-hero-dim (Theme panel; default 10 gives 27% / 10% / 2.2%).
+          style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(min(var(--fd-hero-dim, 10) + 17, 100) * 1%), transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 1%), transparent) 62%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 0.22%), transparent) 100%)" }}
         />
         <div className="relative">
           <p style={{ "--i": 0 } as React.CSSProperties} className="fd-rise text-[length:calc(16px*var(--fd-body-scale))] font-semibold leading-6 text-white">By Dents, For Dents</p>

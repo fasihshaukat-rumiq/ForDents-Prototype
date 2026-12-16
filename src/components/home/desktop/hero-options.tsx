@@ -147,10 +147,10 @@ function VideoHero() {
         priority
         className="absolute inset-0 !rounded-none [&_img]:scale-[1.3] [&_img]:object-[55%_45%] [&_video]:scale-[1.3] [&_video]:object-[55%_45%]"
       />
-      {/* Even overlay at --fd-hero-dim % (default 45, set in the Theme panel) so the film shows through; a soft centre
+      {/* Even overlay at --fd-hero-dim % (default 10; the Theme panel slider is hidden) so the film shows through; a soft centre
           shade (0.85× that) keeps the white copy readable. The film is zoomed 30% so its own dark edges are cropped off. */}
-      <div aria-hidden className="absolute inset-0" style={{ background: "color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 45) * 1%), transparent)" }} />
-      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 42% at 50% 50%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 45) * 0.85%), transparent), transparent)" }} />
+      <div aria-hidden className="absolute inset-0" style={{ background: "color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 1%), transparent)" }} />
+      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 42% at 50% 50%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 0.85%), transparent), transparent)" }} />
       {/* Same container as the header (LocalNav); the copy is centred (Apple-style) over the even overlay. */}
       <div className="relative mx-auto w-full max-w-[1280px] px-6">
         <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">

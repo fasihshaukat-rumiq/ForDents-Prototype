@@ -1,8 +1,11 @@
 "use client";
 
+import { PacksSubLine } from "@/components/motion/scrub-words";
 import * as React from "react";
-import { Check, ChevronLeft, ChevronRight, Recycle, ShieldCheck, Truck } from "lucide-react";
-import { useReducedMotion } from "motion/react";
+import { Check, ChevronLeft, ChevronRight, CircleCheck, Recycle, ShieldCheck, Truck } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { usePacksStyle } from "@/lib/packs-style";
+import { useOsReducedMotion, useReducedPreview } from "@/components/devtools/tweaks-provider";
 import { cn } from "@/lib/utils";
 import { monthlyPayment } from "@/lib/data";
 import type { Pack } from "@/lib/content";
@@ -184,7 +187,7 @@ function PacksCarousel({ packs }: { packs: Pack[] }) {
         role="region"
         aria-label="Starter Packs, scroll sideways"
         tabIndex={0}
-        className="grid auto-cols-[min(440px,85%)] grid-flow-col grid-rows-[repeat(6,auto)] gap-x-5 overflow-x-auto overscroll-x-contain scroll-px-1 snap-x snap-mandatory px-1 pb-4 [scrollbar-width:thin]"
+        data-lenis-prevent-horizontal className="grid auto-cols-[min(440px,85%)] grid-flow-col grid-rows-[repeat(6,auto)] gap-x-5 overflow-x-auto overscroll-x-contain scroll-px-1 snap-x snap-mandatory px-1 pb-4 [scrollbar-width:thin]"
       >
         {packs.map((p, i) => (
           <PackCard key={p.id} p={p} i={i} className="snap-start" />
@@ -205,7 +208,7 @@ export function PricedPacks() {
           title="Every operatory, priced up front."
           sub={
             <>
-              Installation, staff training and warranty included in every pack. No “call for price”.
+              <PacksSubLine />
               <Sample />
             </>
           }
@@ -250,4 +253,138 @@ export function PricedPacks() {
       </div>
     </section>
   );
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Minimal style (Theme panel > Starter Packs style). Same data and Add to plan as above; the Current cards are untouched.
+   ------------------------------------------------------------------------------------------------------------------ */
+const SHOW_PACK_PHOTO = false; // the photo on top of a card is hidden in Minimal; flip to bring it back
+const MAX_TICKS = 5;
+
+/** Rise-in for the cards: fade + 24px, 120ms apart, once. Reduced motion: no movement, no fade. */
+export function useCardRise(i: number) {
+  const os = useOsReducedMotion();
+  const preview = useReducedPreview();
+  const reduced = os || preview;
+  if (reduced) return {};
+  return {
+    initial: { opacity: 0, y: 24 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: "some" as const },
+    transition: { duration: 0.5, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+  };
+}
+
+/** One minimal card. Five rows on a subgrid (head, price, ticks, button, meta) so every row lines up across the cards. */
+function PackCardMinimal({ p, i }: { p: Pack; i: number }) {
+  const FINANCE_SAMPLE = useFinance();
+  const featured = i === 1;
+  const from = monthlyPayment(p.min, FINANCE_SAMPLE.rate, FINANCE_SAMPLE.years);
+  const rise = useCardRise(i);
+  return (
+    <motion.article
+      {...rise}
+      className={cn(
+        "row-span-5 grid grid-rows-subgrid gap-0 rounded-[24px] bg-surface p-10",
+        featured ? "ring-[1.5px] ring-brand" : "ring-1 ring-line",
+      )}
+    >
+      <div>
+        {SHOW_PACK_PHOTO && <MediaPlaceholder label={`${p.name} photo`} media={PACK_MEDIA[p.id]} className="mb-6 aspect-[16/10] rounded-2xl" sizes="33vw" />}
+        {/* Same height on every card, so the names line up; only the featured card shows the words. */}
+        <p aria-hidden={!featured} className={cn("h-5 text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase leading-5 tracking-[0.1em] text-brand", !featured && "invisible")}>
+          Most chosen
+        </p>
+        <h3 className="mt-2 text-[length:calc(24px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">{p.name}</h3>
+        <p className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Best for: {p.bestFor}</p>
+      </div>
+      <div className="pt-8">
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="whitespace-nowrap text-[length:calc(40px*var(--fd-heading-scale))] font-semibold leading-none tracking-[-0.03em]">
+            {k(p.min)} – {k(p.max)}
+          </span>
+          <Sample className="ml-0" />
+        </p>
+        <p className="mt-2 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2/80">
+          or from about {usd(from)}/mo over {FINANCE_SAMPLE.years} years
+        </p>
+      </div>
+      <ul className="space-y-3 pt-10">
+        {p.items.slice(0, MAX_TICKS).map((it) => (
+          <li key={it} className="flex gap-3 text-[length:calc(15px*var(--fd-body-scale))]">
+            <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" strokeWidth={1.5} />
+            {it}
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-10">
+        <AddToPlanButton id={p.id} tone="brand" pill label="Add to plan" shortLabel="In your plan" />
+        <a href="#finance" className="inline-flex min-h-11 items-center text-[length:calc(14px*var(--fd-body-scale))] text-brand underline-offset-4 hover:underline">
+          See payments
+        </a>
+      </div>
+      <p className="pt-6 text-[length:calc(12px*var(--fd-body-scale))] text-ink-2/80">
+        Installed in {p.lead}
+        <Sample className="ml-1" />
+        <span aria-hidden className="mx-2">·</span>
+        Warranty included
+      </p>
+    </motion.article>
+  );
+}
+
+/** Certified pre-owned strip, Minimal style: white, hairline border, same 24px radius. */
+function PreOwnedMinimal() {
+  return (
+    <Reveal className="mt-5">
+      <div className="flex flex-col gap-5 rounded-[24px] bg-surface p-7 ring-1 ring-line md:flex-row md:items-center">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-mist text-brand">
+          <Recycle className="size-6" strokeWidth={1.5} />
+        </span>
+        <div className="flex-1">
+          <p className="text-[length:calc(19px*var(--fd-body-scale))] font-semibold">
+            Certified pre-owned
+            <Sample />
+          </p>
+          <p className="mt-1 text-[length:calc(15px*var(--fd-body-scale))] leading-relaxed text-ink-2">
+            Chairs, units and imaging inspected and refurbished by our technicians, with a 1-year warranty. Usually 30–50% below new.
+          </p>
+        </div>
+        <a href="#visit" className="inline-flex h-11 items-center justify-center rounded-full border border-brand px-5 text-[length:calc(15px*var(--fd-body-scale))] font-medium text-brand hover:bg-brand hover:text-white">
+          Ask what’s in stock
+        </a>
+      </div>
+    </Reveal>
+  );
+}
+
+export function PacksMinimal() {
+  const PACKS = usePacks();
+  return (
+    <section className="py-section">
+      <div className="mx-auto max-w-[1200px] px-6">
+        <SectionHead
+          eyebrow="Starter Packs"
+          title="Every operatory, priced up front."
+          sub={
+            <>
+              <PacksSubLine />
+              <Sample />
+            </>
+          }
+        />
+        <div className="mt-14 grid gap-x-5 md:grid-cols-3">
+          {PACKS.map((p, i) => (
+            <PackCardMinimal key={p.id} p={p} i={i} />
+          ))}
+        </div>
+        <PreOwnedMinimal />
+      </div>
+    </section>
+  );
+}
+
+/** What the page mounts: the Current cards or Minimal, per the Theme panel switch (live, no reload). */
+export function DesktopPacks() {
+  return usePacksStyle() === "minimal" ? <PacksMinimal /> : <PricedPacks />;
 }

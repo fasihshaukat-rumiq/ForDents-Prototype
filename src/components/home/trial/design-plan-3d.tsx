@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as THREE from "three";
 import { Canvas, invalidate, useFrame, useThree } from "@react-three/fiber";
-import { Html, RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
 import { useMotionValueEvent, type MotionValue } from "motion/react";
 
 /*
@@ -88,7 +88,24 @@ function cssColor(host: HTMLElement, value: string): THREE.Color {
 
 type Palette = { glow: THREE.Color; brand: THREE.Color };
 
-function Plan({ palette, progress, onReady }: { palette: Palette; progress: React.RefObject<number>; onReady: () => void }) {
+/** Room labels as DOM over the canvas (drei <Html> made a React root per label and unmounted it inside React's commit,
+    which logged "synchronously unmount a root" in dev). Plan positions and styles them every frame. */
+const cq = (n: number) => `${((n / VB_W) * 100).toFixed(3)}cqw`;
+function PlanLabels({ at }: { at: (i: number) => (el: HTMLElement | null) => void }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 select-none overflow-hidden">
+      {ROOMS.map((r, i) => (
+        <span key={r.t} ref={at(i)} className="invisible absolute left-0 top-0">
+          <span className="block font-sans font-semibold" style={{ fontSize: cq(11), lineHeight: 1, whiteSpace: "nowrap", transform: "translate(0, -85%)", color: "#fff", opacity: 0.75, transition: "opacity 160ms ease" }}>
+            {r.t}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Plan({ palette, progress, onReady, labelEl }: { palette: Palette; progress: React.RefObject<number>; onReady: () => void; labelEl: (i: number) => HTMLElement | null }) {
   const size = useThree((s) => s.size);
   const walls = React.useMemo(() => ROOMS.map(wallGeometry), []);
   const grid = React.useMemo(() => gridGeometry(), []);
@@ -98,6 +115,7 @@ function Plan({ palette, progress, onReady }: { palette: Palette; progress: Reac
   const plate = React.useRef<THREE.MeshBasicMaterial>(null);
   const [hot, setHot] = React.useState<number | null>(null);
   const scale = size.width / VB_W;
+  const labelPos = React.useMemo(() => new THREE.Vector3(), []);
 
   React.useEffect(() => {
     onReady();
@@ -137,9 +155,24 @@ function Plan({ palette, progress, onReady }: { palette: Palette; progress: Reac
     chairMats.current.forEach((m) => {
       m.opacity = chair;
     });
+
+    // Room labels: same spot as the old <Html> (top-left corner of each room, lifted with it), projected to px.
+    cam.updateMatrixWorld();
+    const glowCss = "#" + palette.glow.getHexString();
+    ROOMS.forEach((r, i) => {
+      const el = labelEl(i);
+      if (!el) return;
+      labelPos.set(wx(r.x + 10), 0.3 + (groups.current[i]?.position.y ?? 0), wz(r.y + 20)).project(cam);
+      el.style.transform = `translate3d(${((labelPos.x + 1) / 2) * size.width}px, ${((1 - labelPos.y) / 2) * size.height}px, 0)`;
+      el.style.visibility = "visible";
+      const txt = el.firstElementChild as HTMLElement | null;
+      if (txt) {
+        txt.style.opacity = hot === i ? "1" : "0.75";
+        txt.style.textShadow = hot === i ? `0 0 ${cq(6)} ${glowCss}` : "none";
+      }
+    });
   });
 
-  const fs = (n: number) => `${(n * scale).toFixed(2)}px`;
   return (
     <>
       <ambientLight intensity={1.15} />
@@ -171,23 +204,6 @@ function Plan({ palette, progress, onReady }: { palette: Palette; progress: Reac
             <planeGeometry args={[r.w - WALL_T * 2, r.h - WALL_T * 2]} />
             <meshBasicMaterial color={palette.glow} transparent opacity={hot === i ? 0.16 : 0.06} depthWrite={false} />
           </mesh>
-          <Html position={[wx(r.x + 10), 0.3, wz(r.y + 20)]} style={{ pointerEvents: "none" }} zIndexRange={[20, 0]}>
-            <span
-              className="font-sans font-semibold"
-              style={{
-                fontSize: fs(11),
-                lineHeight: 1,
-                whiteSpace: "nowrap",
-                transform: `translate(0, -85%)`,
-                color: "#fff",
-                opacity: hot === i ? 1 : 0.75,
-                textShadow: hot === i ? `0 0 ${fs(6)} ${"#" + palette.glow.getHexString()}` : "none",
-                transition: "opacity 160ms ease",
-              }}
-            >
-              {r.t}
-            </span>
-          </Html>
         </group>
       ))}
       {CHAIRS.map((cx) => (
@@ -209,6 +225,9 @@ export default function Plan3D({ progress, onReady }: { progress: MotionValue<nu
   const host = React.useRef<HTMLDivElement>(null);
   const [palette, setPalette] = React.useState<Palette | null>(null);
   const value = React.useRef(0);
+  const labels = React.useRef<(HTMLElement | null)[]>([]);
+  const labelEl = React.useCallback((i: number) => labels.current[i] ?? null, []);
+  const at = React.useCallback((i: number) => (el: HTMLElement | null) => void (labels.current[i] = el), []);
   useMotionValueEvent(progress, "change", (v) => {
     value.current = v;
     invalidate();
@@ -224,7 +243,7 @@ export default function Plan3D({ progress, onReady }: { progress: MotionValue<nu
     return () => mo.disconnect();
   }, []);
   return (
-    <div ref={host} className="size-full">
+    <div ref={host} className="relative size-full [container-type:inline-size]">
       {palette && (
         <Canvas
           orthographic
@@ -238,9 +257,10 @@ export default function Plan3D({ progress, onReady }: { progress: MotionValue<nu
             gl.toneMapping = THREE.NoToneMapping;
           }}
         >
-          <Plan palette={palette} progress={value} onReady={onReady} />
+          <Plan palette={palette} progress={value} onReady={onReady} labelEl={labelEl} />
         </Canvas>
       )}
+      {palette && <PlanLabels at={at} />}
     </div>
   );
 }

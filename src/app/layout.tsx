@@ -18,6 +18,7 @@ import { DEFAULT_THEME, IS_SINGLE, THEME_COLORS_JSON, THEME_STORAGE_KEY } from "
 import { DevTools } from "@/components/devtools/dev-tools";
 import { FlyLayer } from "@/components/motion/dental-motion";
 import { DemoToast } from "@/components/site/shared";
+import { SmoothScroll } from "@/components/home/shared/smooth-scroll";
 import "./globals.css";
 
 // Default fonts (preloaded)
@@ -54,10 +55,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           // Single-site mode: paint the chosen theme before React loads, so there is no flash of the old colours.
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","");var d=Number(localStorage.getItem("fordents-hero-dim"));if(localStorage.getItem("fordents-hero-dim")!==null&&d>=0&&d<=80)s.setProperty("--fd-hero-dim",String(d))}catch(e){}})()`,
+              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","");localStorage.removeItem("fordents-hero-dim")}catch(e){}})()`,
             }}
           />
         )}
+        {IS_SINGLE && <SmoothScroll />}
         <TweaksProvider>
           <PlanProvider>
             {children}

@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, Plus } from "lucide-react";
@@ -70,7 +71,7 @@ export function SectionTop() {
   return (
     <Reveal className="text-center">
       <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold text-brand">Your journey</p>
-      <h2 className="mt-2 text-[length:calc(36px*var(--fd-heading-scale))] font-semibold leading-[1.05] tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">Where are you today?</h2>
+      <HeadingReveal className="mt-2 text-[length:calc(36px*var(--fd-heading-scale))] font-semibold leading-[1.05] tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">Where are you today?</HeadingReveal>
       <p className="mx-auto mt-4 max-w-[620px] text-[length:calc(17px*var(--fd-body-scale))] leading-relaxed text-ink-2 md:text-[length:calc(19px*var(--fd-body-scale))]">
         Pick your stage and see the steps ahead. One team covers all of them.
       </p>

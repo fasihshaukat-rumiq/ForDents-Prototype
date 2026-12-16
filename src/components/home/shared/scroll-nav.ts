@@ -3,9 +3,46 @@
  * settled, then re-checks the target's top and corrects it (at most 2 times) in case lazy content changed the page
  * height on the way. Reduced motion: instant jump. Uses pushState so Next's router never handles the hash.
  */
+type LenisLike = { scrollTo: (t: HTMLElement | number, o?: { offset?: number; immediate?: boolean; duration?: number }) => void };
+let lenisRef: LenisLike | null = null;
+/** Set by SmoothScroll while Lenis is running; null otherwise (then the native path below is used). */
+export function setLenis(l: LenisLike | null) {
+  lenisRef = l;
+}
+
+/** Lenis path: glide to the section, then check (and instantly fix, max 2x) the final offset, also if rAF is throttled. */
+function goWithLenis(el: HTMLElement, id: string, offset: number, lenis: LenisLike) {
+  // Lenis already subtracts the element's scroll-margin-top (= header height), so only add what is missing.
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const extra = margin - offset;
+  lenis.scrollTo(el, { offset: extra, duration: 1.1 });
+  if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+  let n = 0;
+  const check = () => {
+    const d = el.getBoundingClientRect().top - offset;
+    if (Math.abs(d) > 2 && n < 2) {
+      n++;
+      lenis.scrollTo(el, { offset: extra, immediate: true });
+      window.setTimeout(check, 250);
+    }
+  };
+  window.setTimeout(check, 1500);
+}
+
+/** Scroll the page to a y position: through Lenis when it runs, else native (instant for reduced motion). */
+export function scrollToY(y: number) {
+  if (lenisRef) return lenisRef.scrollTo(y, { duration: 0.9 });
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-fd-reduced");
+  window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+}
+
 export function goToSection(id: string): boolean {
   const el = document.getElementById(id);
   if (!el) return false;
+  if (lenisRef) {
+    goWithLenis(el, id, parseFloat(getComputedStyle(el).scrollMarginTop) || 56, lenisRef);
+    return true;
+  }
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-fd-reduced");
   const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
   const offset = parseFloat(getComputedStyle(el).scrollMarginTop) || 56;

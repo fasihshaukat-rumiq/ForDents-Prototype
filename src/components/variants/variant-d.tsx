@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import * as React from "react";
 import { motion, useInView, useMotionTemplate, useScroll, useTransform } from "motion/react";
 import {
@@ -225,9 +226,53 @@ export function Hero({ anchorIds = true }: { anchorIds?: boolean } = {}) {
 
 /** Side padding that lines the gallery up with the 1280px content column. Used for
     scroll-padding too, so snapped cards keep the same left edge as the heading. */
-const GALLERY_PAD = "max(24px, calc((100% - 1280px) / 2 + 24px))";
+export const GALLERY_PAD = "max(24px, calc((100% - 1280px) / 2 + 24px))";
 
-/** `anchorIds={false}`: leave out #roadmap (see Hero). */
+/** One highlight card (dark panel, text column, illustration). Shared by the pinned scroll and the old carousel. */
+export function HighlightCard({ s, i, n, className, onFocus }: { s: (typeof SERVICES)[number]; i: number; n: number; className?: string; onFocus?: () => void }) {
+  return (
+    <article
+      aria-roledescription="slide"
+      aria-label={`${i + 1} of ${n}: ${s.phase}`}
+      // No fixed aspect: the flex track stretches every card to the tallest one,
+      // so nothing clips and the buttons share one baseline.
+      className={cn("relative flex w-[86vw] max-w-[1040px] shrink-0 flex-col overflow-hidden rounded-panel bg-night text-white sm:w-[80vw] sm:flex-row", className)}
+      onFocus={onFocus}
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(60% 70% at 78% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
+        }}
+      />
+
+      {/* Text column */}
+      <div className="relative flex flex-1 flex-col p-6 sm:w-[44%] sm:flex-none sm:p-8 md:p-10 lg:p-12">
+        <p className="flex items-center gap-3 text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
+          <IconBadge icon={PHASE_ICONS[s.group]} size="sm" tone="dark" />
+          Phase {s.n} · {s.group}
+        </p>
+        <p className="mt-3 text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug md:text-[length:calc(22px*var(--fd-body-scale))] lg:text-[length:calc(26px*var(--fd-body-scale))]">
+          {s.headline}.{" "}
+          <span className="text-white/55">{s.desc}</span>
+        </p>
+        <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-white/60">{s.note}</p>
+        <div className="mt-auto pt-6">
+          <AddToPlanButton id={s.id} tone="appleDark" pill label="Add to plan" shortLabel="In your plan" />
+        </div>
+      </div>
+
+      {/* Illustration: bleeds off the bottom edge like a product shot */}
+      <div className="relative mx-5 -mb-5 h-[250px] shrink-0 sm:absolute sm:bottom-[-20px] sm:left-[47%] sm:right-8 sm:top-10 sm:mx-0 sm:mb-0 sm:h-auto md:right-10 md:top-12 lg:right-12">
+        <HighlightVisual id={s.id} />
+      </div>
+    </article>
+  );
+}
+
+/** `anchorIds={false}`: leave out #roadmap (see Hero). Old swipe carousel with autoplay (kept; /home uses PinnedHighlights). */
 export function Highlights({ anchorIds = true }: { anchorIds?: boolean } = {}) {
   const fx = useFx();
   const ref = React.useRef<HTMLDivElement>(null);
@@ -272,9 +317,9 @@ export function Highlights({ anchorIds = true }: { anchorIds?: boolean } = {}) {
     <section id={anchorIds ? "roadmap" : undefined} className="scroll-mt-14 bg-mist py-section">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-4 px-6">
         <Reveal>
-          <h2 className="text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
+          <HeadingReveal className="text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
             Get the highlights.
-          </h2>
+          </HeadingReveal>
         </Reveal>
         <a href="#services" className="group inline-flex min-h-11 items-center gap-1 text-[length:calc(17px*var(--fd-body-scale))] text-brand">
           See every service <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -287,47 +332,10 @@ export function Highlights({ anchorIds = true }: { anchorIds?: boolean } = {}) {
         onPointerDown={() => setPlaying(false)}
         onWheel={(e) => Math.abs(e.deltaX) > Math.abs(e.deltaY) && setPlaying(false)}
         style={{ paddingInline: GALLERY_PAD, scrollPaddingInline: GALLERY_PAD }}
-        className="relative mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-lenis-prevent-horizontal className="relative mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {SERVICES.map((s, i) => (
-          <article
-            key={s.id}
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${n}: ${s.phase}`}
-            // No fixed aspect: the flex track stretches every card to the tallest one,
-            // so nothing clips and the buttons share one baseline.
-            className="relative flex min-h-[600px] w-[86vw] max-w-[1040px] shrink-0 snap-start flex-col overflow-hidden rounded-panel bg-night text-white sm:min-h-[440px] sm:w-[80vw] sm:flex-row lg:min-h-[540px]"
-          >
-            <div
-              aria-hidden
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(60% 70% at 78% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
-              }}
-            />
-
-            {/* Text column */}
-            <div className="relative flex flex-1 flex-col p-6 sm:w-[44%] sm:flex-none sm:p-8 md:p-10 lg:p-12">
-              <p className="flex items-center gap-3 text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
-                <IconBadge icon={PHASE_ICONS[s.group]} size="sm" tone="dark" />
-                Phase {s.n} · {s.group}
-              </p>
-              <p className="mt-3 text-[length:calc(19px*var(--fd-body-scale))] font-semibold leading-snug md:text-[length:calc(22px*var(--fd-body-scale))] lg:text-[length:calc(26px*var(--fd-body-scale))]">
-                {s.headline}.{" "}
-                <span className="text-white/55">{s.desc}</span>
-              </p>
-              <p className="mt-3 text-[length:calc(13px*var(--fd-body-scale))] text-white/60">{s.note}</p>
-              <div className="mt-auto pt-6">
-                <AddToPlanButton id={s.id} tone="appleDark" pill label="Add to plan" shortLabel="In your plan" />
-              </div>
-            </div>
-
-            {/* Illustration: bleeds off the bottom edge like a product shot */}
-            <div className="relative mx-5 -mb-5 h-[250px] shrink-0 sm:absolute sm:bottom-[-20px] sm:left-[47%] sm:right-8 sm:top-10 sm:mx-0 sm:mb-0 sm:h-auto md:right-10 md:top-12 lg:right-12">
-              <HighlightVisual id={s.id} />
-            </div>
-          </article>
+          <HighlightCard key={s.id} s={s} i={i} n={n} className="min-h-[600px] snap-start sm:min-h-[440px] lg:min-h-[540px]" />
         ))}
       </div>
 
@@ -415,17 +423,21 @@ type Tile = {
 const TILES: Tile[] = [
   // Starter Packs leads (wide), then the journey: space → design → equipment → financing → software → marketing → after-care → showroom.
   { id: "equipment", title: "Starter Packs", sub: "Every operatory. Ready on day one.", tone: "mist", wide: true, href: "#packs", media: "Operatory render", img: "packFull" },
-  { id: "lease", title: "Find your space", sub: "Tenant-only real estate.", tone: "mist", href: "#faq", media: "Clinic exterior", img: "tileSpace" },
+  { id: "lease", title: "Find your space", sub: "Tenant-only real estate.", tone: "dark", href: "#faq", media: "Clinic exterior", img: "tileSpace" },
   { id: "design", title: "Design that flows", sub: "Ergonomic layouts and 3D floor plans.", tone: "mist", href: "#faq", media: "3D floor plan", img: "tileDesign" },
-  { id: "finance", title: "Financing, explained", sub: "Startup, equipment and working-capital options.", tone: "dark", href: "#faq", media: "Financing guidance", img: "tileFinancing", icon: Landmark },
-  { id: "software", title: "Practice software", sub: "Patient management systems, billing, in-house membership plans.", tone: "mist", href: "#faq", media: "Software screen", img: "tileSoftware" },
-  { id: "marketing", title: "Get found. Get booked.", sub: "Digital marketing and tech solutions that respect patient privacy.", tone: "mist", href: "#faq", media: "Campaign preview", img: "tileBooking" },
-  { id: "warranty", title: "After-care", sub: "Installed, trained and serviced in the US.", tone: "dark", href: "#aftercare", media: "Technician at work", img: "tileAftercare" },
+  { id: "finance", title: "Financing, explained", sub: "Startup, equipment and working-capital options.", tone: "mist", href: "#faq", media: "Financing guidance", img: "tileFinancing", icon: Landmark },
+  { id: "software", title: "Practice software", sub: "Patient management systems, billing, in-house membership plans.", tone: "dark", href: "#faq", media: "Software screen", img: "tileSoftware" },
+  { id: "marketing", title: "Get found. Get booked.", sub: "Digital marketing and tech solutions that respect patient privacy.", tone: "dark", href: "#faq", media: "Campaign preview", img: "tileBooking" },
+  { id: "warranty", title: "After-care", sub: "Installed, trained and serviced in the US.", tone: "mist", href: "#aftercare", media: "Technician at work", img: "tileAftercare" },
   { title: "Orlando showroom", sub: "See it. Sit in it. Then decide.", tone: "dark", wide: true, href: "#resources", media: "Showroom photo", img: "tileShowroom", icon: Armchair },
 ];
 
 /** Phone: the four headline tiles first (20px side margins like the other sections), the rest behind "See all services". */
 const PHONE_TILES = ["Starter Packs", "After-care", "Financing, explained", "Orlando showroom"];
+/** Desktop uses each tile's `tone` (set 2026-12-16: Packs light | Space dark, Design light | Financing light, Software
+    dark | Marketing dark, After-care light | Showroom dark). Phone (one column) alternates by position instead:
+    light, dark, light, dark. */
+const TILES_ALTERNATE_PHONE = true;
 
 export function Tiles({ id = "services", phone }: { id?: string | null; phone?: boolean } = {}) {
   const [all, setAll] = React.useState(false);
@@ -433,7 +445,7 @@ export function Tiles({ id = "services", phone }: { id?: string | null; phone?: 
   return (
     <section id={id ?? undefined} className={cn("scroll-mt-14 grid gap-x-3 pt-3 md:grid-cols-2", phone ? "px-5" : "px-3")}>
       {list.map((t, i) => {
-        const dark = t.tone === "dark";
+        const dark = phone && TILES_ALTERNATE_PHONE ? i % 2 === 1 : t.tone === "dark";
         return (
           <Reveal
             key={t.title}
@@ -444,7 +456,7 @@ export function Tiles({ id = "services", phone }: { id?: string | null; phone?: 
             className={cn(
               "row-span-4 mb-3 grid grid-rows-subgrid justify-items-center overflow-hidden pt-12 text-center md:pt-14",
               t.wide && "md:col-span-2",
-              dark ? "bg-night text-white" : t.tone === "mist" ? "bg-mist" : "bg-surface",
+              dark ? "bg-night text-white" : (phone && TILES_ALTERNATE_PHONE) || t.tone === "mist" ? "bg-mist" : "bg-surface",
             )}
           >
               <h3
@@ -483,6 +495,7 @@ export function Tiles({ id = "services", phone }: { id?: string | null; phone?: 
                   dark={dark}
                   label={t.media}
                   media={t.img}
+                  drift
                   className={cn("rounded-b-none", t.wide ? "aspect-[16/7]" : "aspect-[16/10]", phone && "max-h-[200px]")}
                 />
               </div>
@@ -520,9 +533,9 @@ export function Compare() {
     <section id="packs" className="scroll-mt-14 py-section">
       <div className="mx-auto max-w-[1100px] px-6">
         <Reveal className="text-center">
-          <h2 className="text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
+          <HeadingReveal className="text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
             Which Starter Pack is right for you?
-          </h2>
+          </HeadingReveal>
           <a href="#packs" data-demo="The full equipment catalog" className="group mt-4 inline-flex min-h-11 items-center gap-1 text-[length:calc(17px*var(--fd-body-scale))] text-brand">
             Browse all 14 equipment categories <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </a>
@@ -565,9 +578,9 @@ export function Protect({ anchorIds = true }: { anchorIds?: boolean } = {}) {
           <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand text-white">
             <ToothMark className="size-7" />
           </span>
-          <h2 className="mt-6 text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
+          <HeadingReveal className="mt-6 text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
             Protect what you’ve built.
-          </h2>
+          </HeadingReveal>
           <p className="mx-auto mt-4 max-w-[640px] text-[length:calc(19px*var(--fd-body-scale))] leading-relaxed text-ink-2 md:text-[length:calc(21px*var(--fd-body-scale))]">
             After-care plans keep your equipment running, with technicians in the US. Prices are per operatory.<Sample />
           </p>
@@ -615,9 +628,9 @@ export function HelpNow() {
     <section id="help" className="scroll-mt-14 py-section-sm">
       <div className="mx-auto max-w-[1024px] px-6">
         <Reveal>
-          <h2 className="text-center text-[length:calc(32px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(40px*var(--fd-heading-scale))]">
+          <HeadingReveal className="text-center text-[length:calc(32px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(40px*var(--fd-heading-scale))]">
             Need help now?
-          </h2>
+          </HeadingReveal>
         </Reveal>
         <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
           {ROUTES.map((r, i) => {
@@ -652,9 +665,9 @@ export function Locations({ bookHref, anchorIds = true }: { bookHref?: string; a
     <section id={anchorIds ? "resources" : undefined} className="scroll-mt-14 bg-mist py-section">
       <div className="mx-auto max-w-[1100px] px-6 text-center">
         <Reveal>
-          <h2 className="text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
+          <HeadingReveal className="text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
             Close to your practice.
-          </h2>
+          </HeadingReveal>
         </Reveal>
         <div className="mt-14 grid gap-4 md:grid-cols-3">
           {LOCATIONS.map((l, i) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import { IconBadge, SERVICE_ICONS } from "@/components/site/icons";
 import { useResponse } from "@/components/devtools/tweaks-provider";
 import { Reveal, Sample } from "@/components/site/shared";
@@ -26,9 +27,9 @@ export function AfterCarePromise() {
       <div className="mx-auto max-w-[1100px] px-6">
         <Reveal className="text-center">
           <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold text-glow">After-care</p>
-          <h2 className="mt-2 text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
+          <HeadingReveal className="mt-2 text-[length:calc(40px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] md:text-[length:calc(56px*var(--fd-heading-scale))]">
             When a chair goes down, so does your day.
-          </h2>
+          </HeadingReveal>
           <p className="mx-auto mt-4 max-w-[640px] text-[length:calc(19px*var(--fd-body-scale))] leading-relaxed text-white/70">
             So we put our response times in writing.
             <Sample dark />

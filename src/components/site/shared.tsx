@@ -1,5 +1,7 @@
 "use client";
 
+import { DriftImage } from "@/components/motion/drift-image";
+import { FX_TILE_DRIFT } from "@/components/motion/fx";
 import * as React from "react";
 import { IS_SINGLE } from "@/lib/site-mode";
 import { createPortal } from "react-dom";
@@ -131,6 +133,7 @@ export function MediaPlaceholder({
   priority,
   hero,
   sizes = "(min-width: 1024px) 50vw, 100vw",
+  drift,
 }: {
   label: string;
   kind?: "image" | "video";
@@ -145,10 +148,13 @@ export function MediaPlaceholder({
   hero?: boolean;
   /** How wide the image shows, for picking a file size. */
   sizes?: string;
+  /** Services tiles: the photo drifts inside its frame as it crosses the screen (see motion/drift-image). */
+  drift?: boolean;
 }) {
   // Clips only autoplay when animations are on and the OS doesn't ask for reduced motion.
   const reduced = useOsReducedMotion();
   const ui = useUi();
+  const ImgTag = (drift && FX_TILE_DRIFT ? DriftImage : "img") as React.ElementType;
   const heroTag = (hero ?? Boolean(className?.includes("inset-0"))) ? "hero" : "";
   const motionOn = useMotionEnabled() && !reduced && ui.media.autoplay !== "off";
   const swap = media ? ui.media.swaps[media] : undefined;
@@ -193,8 +199,8 @@ export function MediaPlaceholder({
             )}
           </>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- remote stock photo for the prototype
-          <img
+          <ImgTag
+            {...(drift && FX_TILE_DRIFT ? { boxRef: box } : {})}
             src={m.src}
             // Unsplash resizes on the fly, so phones get a small file instead of the 1800px one.
             srcSet={m.src.includes("w=1800") ? [480, 800, 1200, 1800].map((w) => `${m.src.replace("w=1800", `w=${w}`)} ${w}w`).join(", ") : undefined}

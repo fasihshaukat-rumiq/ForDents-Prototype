@@ -2,6 +2,7 @@
 
 import { LogoHorizontalWhite } from "@/components/site/brand-logo";
 import * as React from "react";
+import { motion, useScroll } from "motion/react";
 import { ChevronDown, ClipboardList, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -73,6 +74,18 @@ function useScrolled() {
 
 const LINK = "relative inline-flex min-h-11 items-center whitespace-nowrap text-[length:calc(13px*var(--fd-body-scale))] transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-white after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] hover:text-white";
 
+/** 2px page-progress line on the header's bottom edge (white 70%). Absolute, so the header height never changes. */
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  return (
+    <motion.div
+      aria-hidden
+      style={{ scaleX: scrollYProgress }}
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-0.5 origin-left bg-white/70 motion-reduce:hidden [html[data-fd-reduced]_&]:hidden"
+    />
+  );
+}
+
 export function SingleHeader() {
   const brand = useBrand();
   const plan = usePlan();
@@ -108,6 +121,7 @@ export function SingleHeader() {
         scrolled ? "border-white/10 bg-night/90 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-night",
       )}
     >
+      <ScrollProgress />
       <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-5 md:h-16 md:px-6 xl:gap-6">
         <a href="#top" aria-label={`${brand.name} home`} className="flex shrink-0 text-white items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
           {brand.logo === "image" && brand.logoData ? (
@@ -149,7 +163,7 @@ export function SingleHeader() {
               <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-200", more && "rotate-180")} />
             </button>
             {more && (
-              <ul className="absolute right-0 top-full z-50 mt-1 w-44 rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_40px_-16px_rgba(11,17,20,0.3)]">
+              <ul data-lenis-prevent className="absolute right-0 top-full z-50 mt-1 w-44 rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_40px_-16px_rgba(11,17,20,0.3)]">
                 {LINKS.filter((l) => "more" in l && l.more).map((l) => (
                   <li key={l.id}>
                     <a href={`#${l.id}`} onClick={(e) => navClick(e, l.id, () => setMore(false))} className={cn("flex min-h-11 items-center rounded-xl px-3 text-[length:calc(14px*var(--fd-body-scale))] hover:bg-mist", active === l.id ? "font-semibold text-ink" : "text-ink/80")}>

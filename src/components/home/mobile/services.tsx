@@ -26,7 +26,7 @@ export function PhoneServices() {
         role="group"
         aria-roledescription="carousel"
         aria-label="Services by phase"
-        className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-lenis-prevent-horizontal className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {SERVICES.map((s, i) => (
           <article

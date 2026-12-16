@@ -1,0 +1,38 @@
+"use client";
+
+import * as React from "react";
+import { useOsReducedMotion, useReducedPreview } from "@/components/devtools/tweaks-provider";
+
+/*
+  Scroll effects (Task 3). Each one has its own flag: set it to false to switch that effect off (the code stays).
+  Motion only: none of them adds page height, pins anything or changes the layout.
+*/
+export const FX_HEADINGS = true; // A: section headings rise from behind a line
+export const FX_PACKS_SUB = true; // B: Starter Packs sub-line lights up word by word (scrubbed)
+export const FX_FOOTER_WORDS = true; // C: big "BY DENTS" / "FOR DENTS" slide in opposite ways behind the footer and end fully readable
+export const FX_FOOTER_SIGNATURE = false; // C (tried 2026-12-16, not chosen): one full-width line at the footer bottom, letters rise
+export const FX_TILE_DRIFT = true; // D: Services tile photos drift inside their frames (scrubbed)
+export const FX_FOOTER_BLEND = true; // E: soft gradient into the dark footer
+
+/** True when the visitor prefers reduced motion, or the Dev Tools "reduced" preview is on: effects show their final state. */
+export function useFxReduced() {
+  const os = useOsReducedMotion();
+  const preview = useReducedPreview();
+  return os || preview;
+}
+
+export const isPhoneNow = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
+const PHONE_Q = "(max-width: 767px)";
+/** Phone width, hydration-safe (false on the server and for the first client render, then the real value). */
+export function useIsPhone() {
+  return React.useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(PHONE_Q);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(PHONE_Q).matches,
+    () => false,
+  );
+}

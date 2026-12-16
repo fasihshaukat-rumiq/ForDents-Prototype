@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePlan } from "@/components/plan/plan-provider";
@@ -12,9 +13,9 @@ export function FinalCta() {
   return (
     <section className={cn("bg-mist px-6 py-section", !brand && "text-center")}>
       <Reveal className={brand ? "mx-auto max-w-[1100px]" : undefined}>
-        <h2 className={cn("max-w-[760px] text-[length:calc(40px*var(--fd-heading-scale))] font-semibold leading-[1.05] tracking-[-0.025em] md:text-[length:calc(64px*var(--fd-heading-scale))]", !brand && "mx-auto")}>
+        <HeadingReveal className={cn("max-w-[760px] text-[length:calc(40px*var(--fd-heading-scale))] font-semibold leading-[1.05] tracking-[-0.025em] md:text-[length:calc(64px*var(--fd-heading-scale))]", !brand && "mx-auto")}>
           {brand ? "Ready to plan your practice?" : "One plan. One team. Built by dentists."}
-        </h2>
+        </HeadingReveal>
         <div className={cn("mt-10 flex flex-wrap items-center gap-x-8 gap-y-4", !brand && "justify-center")}>
           <button
             onClick={() => plan.setOpen(true)}

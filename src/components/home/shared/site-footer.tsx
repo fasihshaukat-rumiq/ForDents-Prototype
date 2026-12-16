@@ -2,11 +2,13 @@
 
 import { LogoStacked } from "@/components/site/brand-logo";
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { FX_FOOTER_BLEND, FX_FOOTER_SIGNATURE, FX_FOOTER_WORDS, useFxReduced } from "@/components/motion/fx";
 import { Check, MapPin } from "lucide-react";
 import { FOOTER_COLS } from "@/lib/data";
 import { useBrand } from "@/components/devtools/tweaks-provider";
 import { Sample } from "@/components/site/shared";
+import { cn } from "@/lib/utils";
 
 /*
   Single-mode footer (desktop + phone). The earlier AppleFooter / PhoneFooter stay for full mode.
@@ -235,10 +237,179 @@ function Tagline() {
   );
 }
 
+/**
+ * Decoration behind the footer content: two huge, very faint lines. "BY DENTS" slides left and "FOR DENTS" slides right
+ * (15% of the screen width in total) while the footer scrolls into view. Absolute, so it adds no height; aria-hidden;
+ * each line is wider than the screen at every position. Reduced motion: static, centred.
+ */
+// Earlier version (repeated, cropped lines). Kept, unused.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function FooterWordsLoop({ target }: { target: React.RefObject<HTMLElement | null> }) {
+  const reduced = useFxReduced();
+  const { scrollYProgress } = useScroll({ target, offset: ["start end", "end end"] });
+  const left = useTransform(scrollYProgress, [0, 1], ["-8vw", "-23vw"]);
+  const right = useTransform(scrollYProgress, [0, 1], ["-23vw", "-8vw"]);
+  const line = "select-none whitespace-nowrap font-semibold uppercase leading-[0.88] tracking-[-0.04em] text-white/[0.06] text-[clamp(72px,17vw,270px)]";
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[19.5rem] z-0 md:bottom-[11rem]">
+      <motion.p className={line} style={{ x: reduced ? "-15.5vw" : left }}>
+        By Dents · By Dents · By Dents · By Dents
+      </motion.p>
+      <motion.p className={line} style={{ x: reduced ? "-15.5vw" : right }}>
+        For Dents · For Dents · For Dents · For Dents
+      </motion.p>
+    </div>
+  );
+}
+
+/**
+ * Decoration behind the footer content: two huge, very faint lines, "BY DENTS" and "FOR DENTS". While the footer
+ * scrolls into view, line 1 slides in from the right and line 2 from the left (opposite directions). When the page
+ * reaches the end they land fully readable: both start on the content's left edge and "FOR DENTS" fills the content
+ * width exactly (the font size is fitted to it). Absolute, so it adds no height; aria-hidden. Reduced motion: end state.
+ */
+function FooterWords({ target }: { target: React.RefObject<HTMLElement | null> }) {
+  const reduced = useFxReduced();
+  const box = React.useRef<HTMLDivElement>(null);
+  const longLine = React.useRef<HTMLParagraphElement>(null);
+  const [size, setSize] = React.useState<number | null>(null);
+  const { scrollYProgress } = useScroll({ target, offset: ["start end", "end end"] });
+  const right = useTransform(scrollYProgress, [0, 1], ["30%", "0%"]); // line 1 comes from the right
+  const left = useTransform(scrollYProgress, [0, 1], ["-30%", "0%"]); // line 2 comes from the left
+
+  // Fit "FOR DENTS" to the content width: measure it at the current size and scale.
+  React.useLayoutEffect(() => {
+    const el = box.current;
+    const ln = longLine.current;
+    if (!el || !ln) return;
+    const fit = () => {
+      const cur = parseFloat(getComputedStyle(ln).fontSize) || 100;
+      const w = ln.scrollWidth;
+      const cs = getComputedStyle(el);
+      const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (w > 0) setSize(Math.floor(((cur * inner) / w) * 1000) / 1000);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, []);
+
+  const line = "w-max select-none whitespace-nowrap font-semibold uppercase leading-[0.88] tracking-[-0.04em] text-white/[0.06]";
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[19.5rem] z-0 md:bottom-[11rem]">
+      <div ref={box} className="mx-auto max-w-[1280px] px-5 md:px-6" style={{ opacity: size ? 1 : 0 }}>
+        <motion.p className={line} style={{ x: reduced ? 0 : right, fontSize: size ?? 100 }}>
+          By Dents
+        </motion.p>
+        <motion.p ref={longLine} className={line} style={{ x: reduced ? 0 : left, fontSize: size ?? 100 }}>
+          For Dents
+        </motion.p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The footer's sign-off: "BY DENTS, FOR DENTS" as one line filling the content width exactly (two lines on phones,
+ * same size, sized to the longer one). White at 12% on the dark footer. Letters rise from behind a line, one by one,
+ * when it comes into view. Replaces the small label; reduced motion shows it still.
+ */
+const SIGNATURE_LINES = { wide: ["By Dents, For Dents"], phone: ["By Dents,", "For Dents"] };
+function FooterSignature() {
+  const reduced = useFxReduced();
+  const box = React.useRef<HTMLDivElement>(null);
+  const probe = React.useRef<HTMLSpanElement>(null);
+  const [size, setSize] = React.useState<number | null>(null);
+  const [phone, setPhone] = React.useState(false);
+  const [shown, setShown] = React.useState(false);
+  const lines = phone ? SIGNATURE_LINES.phone : SIGNATURE_LINES.wide;
+
+  // Fit: measure the longest line at 100px and scale so it fills the box width exactly.
+  React.useLayoutEffect(() => {
+    const el = box.current;
+    const pr = probe.current;
+    if (!el || !pr) return;
+    const fit = () => {
+      const isPhone = window.matchMedia("(max-width: 767px)").matches;
+      setPhone(isPhone);
+      const longest = (isPhone ? SIGNATURE_LINES.phone : SIGNATURE_LINES.wide).reduce((a, b) => (b.length > a.length ? b : a));
+      pr.textContent = longest;
+      const w = pr.getBoundingClientRect().width;
+      if (w > 0) setSize(Math.floor((100 * el.clientWidth) / w * 1000) / 1000);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, []);
+
+  // Second pass: letters set as separate spans render a little wider than the plain-text ruler, so measure the real
+  // longest line once at the fitted size and correct it to the exact box width.
+  const corrected = React.useRef<number | null>(null);
+  React.useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || size == null || corrected.current === size) return;
+    const widths = [...el.querySelectorAll<HTMLElement>("[data-sig-line]")].map((l) => {
+      const first = l.firstElementChild?.getBoundingClientRect();
+      const last = l.lastElementChild?.getBoundingClientRect();
+      return first && last ? last.right - first.left : 0;
+    });
+    const w = Math.max(...widths);
+    if (w > 0 && Math.abs(w - el.clientWidth) > 1) {
+      const next = Math.floor(((size * el.clientWidth) / w) * 1000) / 1000;
+      corrected.current = next;
+      setSize(next);
+    } else corrected.current = size;
+  }, [size, phone]);
+
+  React.useEffect(() => {
+    const el = box.current;
+    if (!el || reduced) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setShown(true), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced]);
+
+  const type = "select-none whitespace-nowrap font-semibold uppercase leading-[0.86] tracking-[-0.045em]";
+  let n = 0;
+  return (
+    <div ref={box} className="relative">
+      {/* Hidden ruler at 100px for the fit. */}
+      <span ref={probe} aria-hidden className={cn(type, "pointer-events-none invisible absolute left-0 top-0 text-[100px]")} />
+      <p aria-label="By Dents, For Dents" className={cn(type, "text-white/[0.12]")} style={{ fontSize: size ?? undefined, opacity: size ? 1 : 0 }}>
+        {lines.map((line) => (
+          <span key={line} data-sig-line aria-hidden className="block overflow-hidden pb-[0.06em]">
+            {line.split("").map((ch, i) => {
+              const d = n++ * 0.03;
+              return (
+                <span
+                  key={i}
+                  className="inline-block"
+                  style={{
+                    transform: reduced || shown ? "translateY(0)" : "translateY(105%)",
+                    transition: reduced ? undefined : `transform 0.7s cubic-bezier(0.22,1,0.36,1) ${d}s`,
+                  }}
+                >
+                  {ch === " " ? "\u00a0" : ch}
+                </span>
+              );
+            })}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
 export function SingleFooter() {
+  const ref = React.useRef<HTMLElement>(null);
   return (
     <footer
-      className="bg-night text-[length:calc(13px*var(--fd-body-scale))] text-ink-2"
+      ref={ref}
+      className="relative overflow-x-clip bg-night text-[length:calc(13px*var(--fd-body-scale))] text-ink-2"
       // Dark theme footer: re-point the text/line/brand tokens to light values inside the footer only.
       style={{
         ["--fd-ink" as string]: "#ffffff",
@@ -249,7 +420,21 @@ export function SingleFooter() {
       }}
     >
       {/* Same container as the header (max 1280px, 24px sides). */}
-      <div className="mx-auto max-w-[1280px] px-5 pt-12 md:px-6">
+      {/* Soft join: 120px above the footer's top edge, clear at the top and night at the bottom, so the light section above
+          melts into the dark footer. Absolute and pointer-free, so it adds no height. */}
+      {FX_FOOTER_BLEND && (
+        <div
+          aria-hidden
+          // 40px and mostly clear (was 120px): the long mid-tones read as a grey haze over the light section.
+          className="pointer-events-none absolute inset-x-0 bottom-full h-[40px]"
+          style={{
+            background:
+              "linear-gradient(to bottom, transparent 0%, color-mix(in oklab, var(--color-night) 12%, transparent) 55%, color-mix(in oklab, var(--color-night) 70%, transparent) 88%, var(--color-night) 100%)",
+          }}
+        />
+      )}
+      {FX_FOOTER_WORDS && <FooterWords target={ref} />}
+      <div className="relative z-10 mx-auto max-w-[1280px] px-5 pt-12 md:px-6">
         <div className="flex flex-col gap-12">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <BrandBlock />
@@ -261,7 +446,11 @@ export function SingleFooter() {
           <Socials className="flex md:hidden" />
 
           <div className="border-t border-line pb-12 pt-12">
-            <p className="text-[length:calc(14px*var(--fd-body-scale))] font-semibold uppercase leading-none tracking-[0.08em] text-ink">By Dents, For Dents</p>
+            {FX_FOOTER_SIGNATURE ? (
+              <FooterSignature />
+            ) : (
+              <p className="text-[length:calc(14px*var(--fd-body-scale))] font-semibold uppercase leading-none tracking-[0.08em] text-ink">By Dents, For Dents</p>
+            )}
             {/* Legal links and copyright face each other on one row (stacked on phones). */}
             <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <ul className="flex flex-wrap gap-x-6 text-[length:calc(15px*var(--fd-body-scale))] text-ink">

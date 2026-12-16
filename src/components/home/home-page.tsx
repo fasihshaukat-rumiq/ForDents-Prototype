@@ -12,7 +12,7 @@ import { HomeStateProvider } from "./shared/home-state";
 import { JourneySection } from "./desktop/journey";
 import { JourneyVariantSlot } from "./journey-variants/slot"; // JOURNEY
 import { FaqSection } from "./desktop/faq";
-import { PricedPacks } from "./desktop/packs";
+import { DesktopPacks } from "./desktop/packs";
 import { PaymentCalculator } from "./desktop/finance";
 import { HowWePaid } from "./desktop/how-we-earn";
 import { AfterCarePromise } from "./desktop/aftercare-promise";
@@ -84,7 +84,7 @@ export function HomePage() {
   // Each section is ONE root element: the phone copy and the desktop copy, switched by CSS. The anchor id sits here.
   const sections: Record<string, React.ReactNode> = {
     journey: <JourneyVariantSlot {...TONE["journey"]} fallback={<SectionPair {...TONE["journey"]} id="journey" mobile={<M.JourneyMobile />} desktop={<JourneySection />} />} />, // JOURNEY (?journey=1|2|3|4; none = this one)
-    packs: <SectionPair {...TONE["packs"]} id="packs" mobile={<M.PacksMobile />} desktop={<PricedPacks />} />,
+    packs: <SectionPair {...TONE["packs"]} id="packs" mobile={<M.PacksMobile />} desktop={<DesktopPacks />} />,
     finance: <SectionPair {...TONE["finance"]} id="finance" mobile={<M.FinanceMobile />} desktop={<PaymentCalculator />} />,
     "how-we-earn": <SectionPair {...TONE["how-we-earn"]} id="how-we-earn" mobile={brand ? <BrandHowWePaidMobile /> : <M.HowWePaidMobile />} desktop={brand ? <BrandHowWePaidDesktop /> : <HowWePaid />} />,
     services: <SectionPair {...TONE["services"]} id="services" aliases={[{ id: "roadmap" }]} mobile={<M.ServicesMobile />} desktop={<ServicesDesktop />} />,

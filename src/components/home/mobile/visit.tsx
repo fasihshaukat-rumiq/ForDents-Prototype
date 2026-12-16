@@ -85,7 +85,7 @@ export function PhoneVisit() {
                 <NextChip label={b.next?.label ?? null} onClick={b.pickNext} />
               </div>
             </div>
-            <div ref={dayRef} role="radiogroup" aria-label="Pick a day" className="mt-3 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div ref={dayRef} data-lenis-prevent-horizontal role="radiogroup" aria-label="Pick a day" className="mt-3 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {(b.days.length ? b.days : Array.from({ length: 10 }, () => null)).map((d, i) => {
                 const left = DAY_LEFT[i];
                 const full = !d || left === 0;

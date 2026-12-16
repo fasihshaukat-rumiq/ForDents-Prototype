@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingReveal } from "@/components/motion/heading-reveal";
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,7 @@ export function PhoneHead({
       {eyebrow && (
         <p className={cn("text-[length:calc(15px*var(--fd-body-scale))] font-semibold", dark ? "text-glow" : "text-brand")}>{eyebrow}</p>
       )}
-      <h2 className="mt-1.5 text-[length:calc(32px*var(--fd-heading-scale))] font-semibold leading-[1.1] tracking-[-0.02em]">{title}</h2>
+      <HeadingReveal className="mt-1.5 text-[length:calc(32px*var(--fd-heading-scale))] font-semibold leading-[1.1] tracking-[-0.02em]">{title}</HeadingReveal>
       {sub && (
         <p className={cn("mt-3 text-[length:calc(17px*var(--fd-body-scale))] leading-relaxed", dark ? "text-white/70" : "text-ink-2")}>{sub}</p>
       )}
