@@ -16,8 +16,16 @@ const isStyle = (v: unknown): v is BookingStyle => v === "current" || v === "pre
 const listeners = new Set<() => void>();
 let value: BookingStyle | null = null;
 
+/** Final choice (2026-12-17): locked to BOOKING_STYLE_DEFAULT for everyone; links and saved picks are ignored (and cleared).
+ *  The other style stays in the code. false = the Theme panel switch works again. */
+export const BOOKING_STYLE_LOCKED = true;
+
 function read(): BookingStyle {
   try {
+    if (BOOKING_STYLE_LOCKED) {
+      localStorage.removeItem(BOOKING_STYLE_KEY);
+      return BOOKING_STYLE_DEFAULT;
+    }
     const q = new URLSearchParams(window.location.search).get("booking");
     if (isStyle(q)) return q;
     const s = localStorage.getItem(BOOKING_STYLE_KEY);

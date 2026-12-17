@@ -22,6 +22,26 @@ export const PALETTE_GROUPS: { group: string; presets: { name: string; theme: Co
       { name: "Navy & teal", theme: { brand: "#3B6676", glow: "#BCD4E3", ink: "#18222F", mist: "#F1EBE5", night: "#18222F" } },
       // Aqua & gold (2026-12-17): Aqua clinic with a soft gold accent instead of the bright aqua (4.3:1 on the teal panels).
       { name: "Aqua & gold", theme: { brand: "#0E7490", glow: "#F0CF87", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      // Aqua & coral (2026-12-17): Aqua clinic with a soft coral accent, the exact complement of the teal (hue 13° vs 193°).
+      // Warm accent for a friendlier, less clinical feel; 3.75:1 on the teal panels, ink 9.8:1 on it.
+      { name: "Aqua & coral", theme: { brand: "#0E7490", glow: "#FFB4A0", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      // Aqua & mint (2026-12-17): Aqua clinic with a #8EE6C4 accent, analogous (157°, next to the teal on the green side).
+      { name: "Aqua & mint", theme: { brand: "#0E7490", glow: "#8EE6C4", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      // Aqua & periwinkle (2026-12-17): Aqua clinic with a #B7C4FF accent, analogous (229°, next to the teal on the blue side).
+      { name: "Aqua & periwinkle", theme: { brand: "#0E7490", glow: "#B7C4FF", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      // Aqua & rose (2026-12-17): Aqua clinic with a #F7B6CB accent, split-complementary (341°, beside the teal's opposite; gold is the other side).
+      { name: "Aqua & rose", theme: { brand: "#0E7490", glow: "#F7B6CB", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      // Aqua & lime (2026-12-17): Aqua clinic with a #D5EC8C accent, triadic (74°, a third of the wheel from the teal).
+      { name: "Aqua & lime", theme: { brand: "#0E7490", glow: "#C6E85A", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      // Bold accents for Aqua (2026-12-17), each with an Accent strength (Light / Medium / Bold) in the Theme panel (site-mode ACCENT_DENSITY).
+      // Tangerine: near-complement (29°). Sunflower: split-complement (47°). Orchid: triadic (294°).
+      { name: "Aqua & tangerine", theme: { brand: "#0E7490", glow: "#FFA24A", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      { name: "Aqua & sunflower", theme: { brand: "#0E7490", glow: "#FFD43B", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      { name: "Aqua & orchid", theme: { brand: "#0E7490", glow: "#F29CFA", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      // Muted warm earth tones (2026-12-17, colour research): teal's near-complement, matched to the teal's muted saturation.
+      // Sand: warm neutral (36°). Clay: muted terracotta (20°), teal's true complement direction.
+      { name: "Aqua & sand", theme: { brand: "#0E7490", glow: "#E3CBA6", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
+      { name: "Aqua & clay", theme: { brand: "#0E7490", glow: "#E6B399", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
       { name: "Aqua clinic", theme: { brand: "#0E7490", glow: "#67E8F9", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
       { name: "Sky dental", theme: { brand: "#0369A1", glow: "#7DD3FC", ink: "#0C1A27", mist: "#F2F8FC", night: "#0C1A27" } },
       { name: "Steel blue", theme: { brand: "#335C81", glow: "#9EC5E8", ink: "#101820", mist: "#F4F6F8", night: "#111A22" } },

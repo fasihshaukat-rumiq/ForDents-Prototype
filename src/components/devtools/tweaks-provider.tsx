@@ -12,7 +12,8 @@ import { setIconChoice } from "@/lib/icon-set";
 import { DEFAULT_UI } from "@/lib/ui-settings";
 import { DEFAULT_LAYOUT } from "@/lib/layout-settings";
 import { DEFAULT_INTERACT, type FxKey } from "@/lib/interact-settings";
-import { DEFAULT_THEME, IS_SINGLE, THEME_STORAGE_KEY, applySiteMode, extraVars, parseTheme, themeScrim, type ThemeKey } from "@/lib/site-mode";
+import { DEFAULT_THEME, IS_SINGLE, THEME_STORAGE_KEY, ACCENT_DENSITY_THEMES, accentFor, applySiteMode, extraVars, parseTheme, themeScrim, type ThemeKey } from "@/lib/site-mode";
+import { readAccentDensity, useAccentDensity } from "@/lib/accent-density";
 
 type Ctx = {
   /** What the site shows right now: the saved settings, or the defaults while "Hold to see original" is pressed. */
@@ -66,6 +67,10 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
     const ex = IS_SINGLE && th && !orig ? extraVars(th) : {};
     document.documentElement.style.removeProperty("--fd-soft");
     for (const [k, v] of Object.entries(ex)) document.documentElement.style.setProperty(`--fd-${k}`, v);
+    // Accent tone (lighter to darker) for the Aqua accent themes; applyTweaks above has just set the palette accent.
+    if (IS_SINGLE && th && !orig && ACCENT_DENSITY_THEMES.includes(th)) {
+      document.documentElement.style.setProperty("--fd-glow", accentFor(th, readAccentDensity()));
+    }
     // "For Dents mix": Aqua base plus section tones (Sky, Rose). Only while that theme is showing.
     document.documentElement.toggleAttribute("data-fd-mix", IS_SINGLE && th === "mix" && !orig);
   }, []);
@@ -108,6 +113,8 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [commit, paint]);
 
+  // Accent strength (Theme panel): repaint when it changes.
+  const density = useAccentDensity();
   // "Hold to see original": show the defaults without touching saved settings, history or storage.
   React.useEffect(() => {
     if (!mounted.current) {
@@ -115,7 +122,7 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     paint(current.current, theme, original);
-  }, [original, theme, paint]);
+  }, [original, theme, density, paint]);
 
   const setTheme = React.useCallback((k: ThemeKey) => {
     themeRef.current = k;

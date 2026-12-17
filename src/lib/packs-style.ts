@@ -16,8 +16,16 @@ const isStyle = (v: unknown): v is PacksStyle => v === "current" || v === "minim
 const listeners = new Set<() => void>();
 let value: PacksStyle | null = null;
 
+/** Final choice (2026-12-17): locked to PACKS_STYLE_DEFAULT for everyone; links and saved picks are ignored (and cleared).
+ *  The other style stays in the code. false = the Theme panel switch works again. */
+export const PACKS_STYLE_LOCKED = true;
+
 function read(): PacksStyle {
   try {
+    if (PACKS_STYLE_LOCKED) {
+      localStorage.removeItem(PACKS_STYLE_KEY);
+      return PACKS_STYLE_DEFAULT;
+    }
     const q = new URLSearchParams(window.location.search).get("packs");
     if (isStyle(q)) return q;
     const s = localStorage.getItem(PACKS_STYLE_KEY);

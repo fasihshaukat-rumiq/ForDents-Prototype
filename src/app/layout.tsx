@@ -14,7 +14,7 @@ import {
 import { PlanProvider } from "@/components/plan/plan-provider";
 import { PlanDrawer } from "@/components/plan/plan-drawer";
 import { TweaksProvider } from "@/components/devtools/tweaks-provider";
-import { DEFAULT_THEME, IS_SINGLE, THEME_COLORS_JSON, THEME_STORAGE_KEY } from "@/lib/site-mode";
+import { ACCENT_DENSITY_JSON, DEFAULT_THEME, IS_SINGLE, THEME_COLORS_JSON, THEME_STORAGE_KEY } from "@/lib/site-mode";
 import { DevTools } from "@/components/devtools/dev-tools";
 import { FlyLayer } from "@/components/motion/dental-motion";
 import { DemoToast } from "@/components/site/shared";
@@ -48,14 +48,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontVars} h-full antialiased`} data-fd-single={IS_SINGLE ? "" : undefined} suppressHydrationWarning>
+    <html lang="en" className={`${fontVars} h-full antialiased`} data-fd-single={IS_SINGLE ? "" : undefined}
+      // Final look (2026-12-17, locked in lib/header-style.ts and lib/look-preview.ts, which are client-only, so the values are
+      // written here): on the server, so the first paint is already right.
+      data-fd-header={IS_SINGLE ? "glass" : undefined}
+      data-fd-grad={IS_SINGLE ? "off" : undefined}
+      data-fd-herotext={IS_SINGLE ? "white" : undefined}
+      suppressHydrationWarning>
       {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before React loads. */}
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {IS_SINGLE && (
           // Single-site mode: paint the chosen theme before React loads, so there is no flash of the old colours.
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","");localStorage.removeItem("fordents-hero-dim");var o=function(p,key,vals,def,a){var v=q.get(p);if(vals.indexOf(v)<0)v=localStorage.getItem(key);if(vals.indexOf(v)>=0&&v!==def)r.setAttribute(a,v)};o("header","fordents-header-style",["current","glass"],"current","data-fd-header");o("grad","fordents-grad-look",["off","soft"],"soft","data-fd-grad");o("hero","fordents-herotext-look",["current","white"],"white","data-fd-herotext")}catch(e){}})()`,
+              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","");var D=${ACCENT_DENSITY_JSON};if(D.themes.indexOf(k)>=0){var dv=parseFloat(localStorage.getItem(D.key));if(!isFinite(dv))dv=0;dv=Math.round(Math.min(D.max,Math.max(D.min,dv)));if(dv!==0){var t=dv<0?1+dv/100:1-dv/100,e=dv<0?255:0,g=c.glow,o="#";for(var i=1;i<7;i+=2){var v=Math.round(parseInt(g.substr(i,2),16)*t+e*(1-t));o+=(v<16?"0":"")+v.toString(16)}s.setProperty("--fd-glow",o.toUpperCase())}}localStorage.removeItem("fordents-hero-dim")}catch(e){}})()`,
             }}
           />
         )}

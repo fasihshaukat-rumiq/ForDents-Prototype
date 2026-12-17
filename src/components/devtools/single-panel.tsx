@@ -3,7 +3,8 @@
 import * as React from "react";
 import { Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { OFFERED_THEMES, THEMES, extraVars } from "@/lib/site-mode";
+import { ACCENT_DENSITY_THEMES, ACCENT_TONE_MAX, ACCENT_TONE_MIN, OFFERED_THEMES, THEMES, accentDarkSafe, accentFor, clampTone, extraVars } from "@/lib/site-mode";
+import { setAccentDensity, useAccentDensity } from "@/lib/accent-density";
 import { themeColors } from "@/lib/site-mode";
 import { usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
@@ -18,6 +19,8 @@ import { HERO_DIM_DEFAULT, HERO_DIM_MAX, HERO_DIM_MIN, applyHeroDim, readHeroDim
 
 // Phone: the floating swatch is hidden (max-md:hidden on .fd-theme-fab); the phone menu carries a Theme row instead.
 // The boss only switches between the three colours, so "Hold to see original" is hidden (kept in code).
+/** Theme panel: the style switches (final choices are locked in the stores). Only the colour theme picker shows. */
+const SHOW_STYLE_SWITCHES = false;
 const SHOW_HOLD_ORIGINAL = false;
 // Hero darkness slider: hidden after the boss fixed it at 10% (HERO_DIM_DEFAULT). Kept in code.
 const SHOW_HERO_DIM = false;
@@ -39,6 +42,7 @@ export function SingleDevTools() {
   const financeStyle = useFinanceStyle();
   const bookingStyle = useBookingStyle();
   const headerStyle = useHeaderStyle();
+  const density = useAccentDensity();
   const gradLook = useGradLook();
   const heroText = useHeroTextLook();
 
@@ -108,6 +112,60 @@ export function SingleDevTools() {
                     );
                   })}
                 </div>
+                {/* Accent strength: one bar from Lighter to Darker (±60%); the middle (0) is the palette accent. Past the theme's
+                    safe point (site-mode ACCENT_DARK_SAFE) a low-contrast note shows. */}
+                {theme && ACCENT_DENSITY_THEMES.includes(theme) && (
+                  <div className="mt-3 border-t border-black/10 px-1 pt-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="fd-accent-strength" className="flex items-center gap-2 text-[13px] font-semibold">
+                        <span aria-hidden className="size-3.5 rounded-full ring-1 ring-black/15" style={{ background: accentFor(theme, density) }} />
+                        Accent strength
+                      </label>
+                      <span className="flex items-center gap-1.5 text-[12px] tabular-nums text-black/60">
+                        {(() => {
+                          const t = clampTone(theme, density);
+                          return t < 0 ? `${-t}% lighter` : t > 0 ? `${t}% darker` : "Original";
+                        })()}
+                        {clampTone(theme, density) !== 0 && (
+                          <button type="button" onClick={() => setAccentDensity(0)} className="rounded px-1 font-medium text-black/70 underline-offset-2 hover:underline">
+                            Reset
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                    <input
+                      id="fd-accent-strength"
+                      type="range"
+                      min={ACCENT_TONE_MIN}
+                      max={ACCENT_TONE_MAX}
+                      step={5}
+                      value={clampTone(theme, density)}
+                      onChange={(e) => setAccentDensity(Number(e.target.value))}
+                      aria-valuetext={clampTone(theme, density) < 0 ? `${-clampTone(theme, density)}% lighter` : clampTone(theme, density) > 0 ? `${clampTone(theme, density)}% darker` : "Original colour"}
+                      className="mt-2 h-6 w-full cursor-pointer"
+                      style={{ accentColor: accentFor(theme, density) }}
+                    />
+                    {/* A tick under the bar where the original colour sits (the middle: the same room to go lighter or darker). */}
+                    <div className="relative h-2">
+                      <span
+                        aria-hidden
+                        className="absolute top-0 h-2 w-0.5 -translate-x-1/2 rounded-full bg-black/35"
+                        // 8px = half the slider thumb, so the tick lines up with the thumb's centre at 0.
+                        style={{ left: `calc(8px + (100% - 16px) * ${-ACCENT_TONE_MIN / (ACCENT_TONE_MAX - ACCENT_TONE_MIN)})` }}
+                      />
+                    </div>
+                    <div className="flex justify-between text-[11px] text-black/50">
+                      <span>Lighter</span>
+                      <span>Darker</span>
+                    </div>
+                    {/* Past the theme's safe point the accent no longer stands out on the teal panels (under 3:1). */}
+                    {clampTone(theme, density) > accentDarkSafe(theme) && (
+                      <p className="mt-1.5 rounded-md bg-amber-50 px-2 py-1 text-[11px] leading-snug text-amber-900">
+                        Low contrast: past {accentDarkSafe(theme)}% darker, ticks and bars get hard to see on the teal panels.
+                      </p>
+                    )}
+                  </div>
+                )}
                 {/* Hero darkness: the dark layer over the hero film (desktop and phone). Remembered on this device. */}
                 {SHOW_HERO_DIM && (
                 <div className="mt-3 border-t border-black/10 px-1 pt-3">
@@ -134,6 +192,10 @@ export function SingleDevTools() {
                   </div>
                 </div>
                 )}
+                {/* The six style switches (Packs, Financing, Booking, Header, Gradients, Hero text): final choices locked 2026-12-17,
+                    so they are hidden; SHOW_STYLE_SWITCHES = true (and unlocking the stores) brings them back. */}
+                {SHOW_STYLE_SWITCHES && (
+                <>
                 {/* Starter Packs style: Current (photos) or Minimal. Remembered on this device, switches live. */}
                 <div className="mt-3 border-t border-black/10 px-1 pt-3">
                   <p id="fd-packs-style" className="text-[13px] font-semibold">Starter Packs style</p>
@@ -241,6 +303,8 @@ export function SingleDevTools() {
                     ))}
                   </div>
                 </div>
+                </>
+                )}
                 {SHOW_HOLD_ORIGINAL && (
                 <button
                   onPointerDown={(e) => {

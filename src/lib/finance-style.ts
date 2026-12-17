@@ -16,8 +16,16 @@ const isStyle = (v: unknown): v is FinanceStyle => v === "current" || v === "com
 const listeners = new Set<() => void>();
 let value: FinanceStyle | null = null;
 
+/** Final choice (2026-12-17): locked to FINANCE_STYLE_DEFAULT for everyone; links and saved picks are ignored (and cleared).
+ *  The other style stays in the code. false = the Theme panel switch works again. */
+export const FINANCE_STYLE_LOCKED = true;
+
 function read(): FinanceStyle {
   try {
+    if (FINANCE_STYLE_LOCKED) {
+      localStorage.removeItem(FINANCE_STYLE_KEY);
+      return FINANCE_STYLE_DEFAULT;
+    }
     const q = new URLSearchParams(window.location.search).get("finance");
     if (isStyle(q)) return q;
     const s = localStorage.getItem(FINANCE_STYLE_KEY);
