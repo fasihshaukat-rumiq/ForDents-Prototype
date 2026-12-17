@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { HeroTagline } from "../shared/hero-tagline";
-import { HERO_SUB_GLOW } from "@/components/motion/fx";
+import { HERO_SUB_GLOW, FX_GRADIENTS } from "@/components/motion/fx";
 import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -72,7 +72,8 @@ export function PhoneHero() {
           className="absolute inset-0"
           // Even light layer at --fd-hero-dim (10%) so the photo stays bright, plus a fade that is dark only where the text
           // sits ("magazine cover": bright photo on top, text and button on a dark base at the bottom).
-          style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 80%, transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 62%, transparent) 38%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 28%, transparent) 60%, transparent 80%), color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 15) * 1%), transparent)" }}
+          // FX_GRADIENTS off (no gradients on the page): one even shade, dark enough for the white copy over the photo.
+          style={{ background: FX_GRADIENTS ? "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 80%, transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 62%, transparent) 38%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 28%, transparent) 60%, transparent 80%), color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 15) * 1%), transparent)" : "color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 45%, transparent)" }}
         />
         <div className="relative">
           <HeroTagline small />

@@ -1,6 +1,6 @@
 "use client";
 
-import { FX_SMOOTH_OPEN } from "@/components/motion/fx";
+import { FX_GRADIENTS, FX_SMOOTH_OPEN } from "@/components/motion/fx";
 import { HeadingReveal } from "@/components/motion/heading-reveal";
 import * as React from "react";
 import { motion, useInView, useMotionTemplate, useScroll, useTransform } from "motion/react";
@@ -240,14 +240,16 @@ export function HighlightCard({ s, i, n, className, onFocus }: { s: (typeof SERV
       className={cn("relative flex w-[86vw] max-w-[1040px] shrink-0 flex-col overflow-hidden rounded-panel bg-night text-white sm:w-[80vw] sm:flex-row", className)}
       onFocus={onFocus}
     >
+      {FX_GRADIENTS && (
       <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(60% 70% at 78% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
-        }}
-      />
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 70% at 78% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
+          }}
+        />
+      )}
 
       {/* Text column */}
       <div className="relative flex flex-1 flex-col p-6 sm:w-[44%] sm:flex-none sm:p-8 md:p-10 lg:p-12">

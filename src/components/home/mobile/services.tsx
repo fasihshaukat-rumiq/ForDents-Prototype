@@ -1,5 +1,7 @@
 "use client";
 
+import { FX_GRADIENTS } from "@/components/motion/fx";
+
 import { IconBadge } from "@/components/site/icons";
 import { PHASE_ICONS } from "@/lib/phase-icons";
 import { cn } from "@/lib/utils";
@@ -36,14 +38,16 @@ export function PhoneServices() {
             aria-label={`${i + 1} of ${n}: ${s.phase}`}
             className="relative flex w-[86vw] shrink-0 snap-center flex-col overflow-hidden rounded-panel bg-night text-white"
           >
+            {FX_GRADIENTS && (
             <div
-              aria-hidden
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(60% 70% at 78% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
-              }}
-            />
+                aria-hidden
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(60% 70% at 78% 100%, var(--fd-night-wash, color-mix(in oklab, var(--fd-brand) 55%, transparent)), transparent 70%), radial-gradient(35% 45% at 95% 0%, color-mix(in oklab, var(--fd-glow) 14%, transparent), transparent 70%)",
+                }}
+              />
+            )}
             <div className="relative flex flex-1 flex-col p-5">
               <p className="flex items-center gap-3 text-[length:calc(12px*var(--fd-body-scale))] font-semibold uppercase tracking-[0.14em] text-glow">
                 <IconBadge icon={PHASE_ICONS[s.group]} size="sm" tone="dark" />

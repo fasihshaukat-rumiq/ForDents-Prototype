@@ -793,3 +793,14 @@ html[data-fd-header="glass"] .fd-deep.sticky:not(.h-0) { height: 0; overflow: hi
 html[data-fd-header="glass"] footer.fd-deep { border-radius: 24px 24px 0 0; overflow: clip; }
 @media (min-width: 768px) { html[data-fd-header="glass"] footer.fd-deep { border-radius: 32px 32px 0 0; } }
 html[data-fd-header="glass"] footer.fd-deep > [aria-hidden].bottom-full { display: none; }
+
+/*
+  No gradients anywhere on the page (2026-12-17, Gradients: Off, locked). Each rule below swaps a gradient for a flat colour
+  or removes it; the gradient rules above stay for if Gradients come back.
+*/
+/* Glass header: no gloss sheen. */
+html[data-fd-grad="off"] .fd-glass::before { display: none; }
+/* Hero (white text): one even shade instead of the radial one, so the copy still reads on the bright film. */
+html[data-fd-grad="off"][data-fd-herotext="white"] .fd-hero-video::before { background: color-mix(in oklab, var(--fd-night) 38%, transparent); }
+/* "How we work" strip: no fade at the edges (the cards stop at the container edge instead). */
+html[data-fd-grad="off"] .fd-hww-view { -webkit-mask-image: none; mask-image: none; }

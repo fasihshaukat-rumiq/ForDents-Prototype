@@ -18,7 +18,9 @@ export const FX_JOURNEY_LINE = true; // the Journey V4 timeline line draws itsel
 export const FX_PRICE_COUNT = true; // Starter Packs price ranges count up from 0 when the card first shows
 export const FX_SMOOTH_OPEN = true; // FAQ / accordion answers ease open (0.3s); phone "See all services" tiles glide in
 export const FX_PLUS_CHECK = true; // "Add to plan": the plus morphs into a check
-export const FX_BUTTON_SHINE = true; // hover light sweep on the main buttons (hover-capable devices only)
+export const FX_BUTTON_SHINE = false; // hover light sweep on the main buttons (a gradient; off 2026-12-17 with all gradients)
+/** Decorative gradients baked into components (highlight-card glows, hero radial shade). Off 2026-12-17: no gradients on the page. */
+export const FX_GRADIENTS = false;
 
 /** Class that gives a button the hover sweep (see .fd-shine in globals.css). "dark" = for white buttons. */
 export const shine = (dark?: boolean) => (FX_BUTTON_SHINE ? (dark ? "fd-shine fd-shine-dark" : "fd-shine") : "");
