@@ -59,8 +59,9 @@ export function useBooking() {
   const firstOpen = DAY_LEFT.findIndex((n) => n > 0);
   const next = days[firstOpen] ? { index: firstOpen, label: `${fmtDate(days[firstOpen], { weekday: "short" })} ${days[firstOpen].getDate()}, ${SLOTS[0]}` } : null;
   const pickNext = () => next && patch({ day: next.index, slot: SLOTS[0] });
-  const summary = date && slot ? `${visit.t} · ${fmtDate(date, { weekday: "short", month: "short", day: "numeric" })} · ${slot} ET` : null;
-  const ctaLabel = ready ? `Book ${fmtDate(date!, { weekday: "short" })} ${date!.getDate()}, ${slot}` : date ? "Pick a time to continue" : "Pick a day to continue";
+  // Non-breaking spaces keep "9:00 AM ET" together, so "ET" never sits alone on a second line.
+  const summary = date && slot ? `${visit.t} · ${fmtDate(date, { weekday: "short", month: "short", day: "numeric" })} · ${slot.replace(" ", "\u00A0")}\u00A0ET` : null;
+  const ctaLabel = ready ? `Book ${fmtDate(date!, { weekday: "short" })} ${date!.getDate()}, ${slot}` : "Pick a time to continue";
   return { type, visit, days, day, slot, sent, date, ready, next, pickNext, summary, ctaLabel, patch, planCount: plan.items.length };
 }
 
@@ -119,7 +120,7 @@ export function TrustRow({ className }: { className?: string }) {
 /** Soft grey box with three check bullets that change with the visit type. */
 export function WhatYouGet({ type, className }: { type: string; className?: string }) {
   return (
-    <div className={cn("rounded-2xl bg-mist p-5", className)}>
+    <div className={cn("rounded-2xl bg-mist p-4", className)}>
       <p className="font-mono text-[length:calc(11px*var(--fd-body-scale))] font-medium uppercase tracking-[0.14em] text-ink-2">What you’ll get</p>
       <AnimatePresence mode="wait" initial={false}>
         <motion.ul
@@ -128,10 +129,10 @@ export function WhatYouGet({ type, className }: { type: string; className?: stri
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: DUR.fast, ease: EASE.ui }}
-          className="mt-4 space-y-3"
+          className="mt-3 space-y-2"
         >
           {GET[type].map((g) => (
-            <li key={g} className="flex gap-3 text-[length:calc(16px*var(--fd-body-scale))]">
+            <li key={g} className="flex gap-3 text-[length:calc(15px*var(--fd-body-scale))] leading-snug">
               <Check aria-hidden className="mt-1 size-4 shrink-0 text-brand" strokeWidth={1.5} />
               {g}
             </li>
@@ -156,18 +157,34 @@ export function NextChip({ label, onClick }: { label: string | null; onClick: ()
   );
 }
 
-/** Live summary with fixed height, so choosing never moves anything. */
-export function SummaryBox({ summary }: { summary: string | null }) {
+/** Live summary, shown only once a time is picked. */
+export function SummaryBox({ summary, reserve, compact, pending }: { summary: string | null; reserve?: boolean; compact?: boolean; pending?: { visit: string; day: string | null } }) {
   const fx = useFx();
+  // Only shown once a time is picked (no empty placeholder); the live region stays so the first summary is announced.
   return (
-    <div aria-live="polite" className="flex min-h-[88px] flex-col justify-center rounded-2xl bg-mist px-5 py-4">
-      {summary ? (
-        <motion.div key={summary} initial={fx ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: DUR.ui, ease: EASE.ui }}>
+    // reserve: keep the box's height when empty (desktop), so picking a time never moves the card.
+    <div aria-live="polite" className={reserve ? "min-h-16" : undefined}>
+      {/* pending (desktop): before a time is picked, show the booking taking shape instead of a blank gap:
+          the visit in ink, the missing day/time muted. Same box, so nothing moves when the summary arrives. */}
+      {!summary && pending && (
+        <div aria-hidden className={cn("flex flex-col justify-center rounded-2xl bg-mist py-2", compact ? "min-h-14 px-4" : "min-h-16 px-5")}>
+          <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold leading-snug">
+            {pending.visit} · <span className={pending.day ? undefined : "font-normal text-ink-2"}>{pending.day ?? "Pick a day"}</span> · <span className="font-normal text-ink-2">Pick a time</span>
+          </p>
+          <p className="text-[length:calc(14px*var(--fd-body-scale))] leading-snug text-ink-2">Confirmation and calendar invite by email</p>
+        </div>
+      )}
+      {summary && (
+        <motion.div
+          key={summary}
+          initial={fx ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: DUR.ui, ease: EASE.ui }}
+          className={cn("flex flex-col justify-center rounded-2xl bg-mist py-2", compact ? "min-h-14 px-4" : "min-h-16 px-5")}
+        >
           <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold leading-snug">{summary}</p>
-          <p className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Confirmation and calendar invite by email</p>
+          <p className="text-[length:calc(14px*var(--fd-body-scale))] leading-snug text-ink-2">Confirmation and calendar invite by email</p>
         </motion.div>
-      ) : (
-        <p className="text-[length:calc(15px*var(--fd-body-scale))] text-ink-2">Pick a day and a time to see your booking here.</p>
       )}
     </div>
   );

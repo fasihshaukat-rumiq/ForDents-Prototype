@@ -34,7 +34,7 @@ function usePremiumBooking() {
   const date = b.days[day];
   if (!date) return b;
   const ready = Boolean(b.slot);
-  const summary = b.slot ? `${b.visit.t} · ${fmtDate(date, { weekday: "short", month: "short", day: "numeric" })} · ${b.slot} ET` : null;
+  const summary = b.slot ? `${b.visit.t} · ${fmtDate(date, { weekday: "short", month: "short", day: "numeric" })} · ${b.slot.replace(" ", "\u00A0")}\u00A0ET` : null;
   return { ...b, day, date, ready, summary };
 }
 
@@ -352,7 +352,7 @@ function SummaryBar({ b, onBook, phone, className }: { b: Booking; onBook: () =>
 }
 
 /* ---------------- contact step ---------------- */
-function Field({ id, label, type = "text", autoComplete, required }: { id: string; label: string; type?: string; autoComplete?: string; required?: boolean }) {
+export function Field({ id, label, type = "text", autoComplete, required }: { id: string; label: string; type?: string; autoComplete?: string; required?: boolean }) {
   return (
     <div>
       <label htmlFor={id} className={cn(LABEL, "mb-1.5 block")}>
@@ -385,7 +385,7 @@ const DIAL_CODES = [
   { v: "+91", l: "IN +91" },
   { v: "+92", l: "PK +92" },
 ] as const;
-function PhoneField({ id }: { id: string }) {
+export function PhoneField({ id }: { id: string }) {
   return (
     <div>
       <label htmlFor={id} className={cn(LABEL, "mb-1.5 block")}>
@@ -431,7 +431,8 @@ function DrawnCheck() {
   );
 }
 
-function ContactStep({ b, onBack, onDone, headingRef }: { b: Booking; onBack: () => void; onDone: () => void; headingRef?: React.Ref<HTMLHeadingElement> }) {
+/** The contact step ("Your details"). Used by Premium and, with the same pieces, by the Current booking. */
+export function ContactStep({ b, onBack, onDone, headingRef }: { b: Booking; onBack: () => void; onDone: () => void; headingRef?: React.Ref<HTMLHeadingElement> }) {
   const reduced = useFxReduced();
   const uid = React.useId();
   const [busy, setBusy] = React.useState(false);
@@ -480,7 +481,7 @@ function ContactStep({ b, onBack, onDone, headingRef }: { b: Booking; onBack: ()
       <p className="flex flex-col items-center gap-0.5 text-center text-[length:calc(13px*var(--fd-body-scale))] text-ink-2 md:block">
         <span>Free, no obligation</span>
         <span aria-hidden className="hidden md:inline"> · </span>
-        <span>Powered by <a href="https://rumiq.ai/" target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-2 hover:no-underline">Rumiq Technologies</a></span>
+        <span className="max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:gap-1">Powered by <a href="https://rumiq.ai/" target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-2 hover:no-underline max-md:inline-flex max-md:min-h-11 max-md:items-center">Rumiq Technologies</a></span>
       </p>
     </form>
   );

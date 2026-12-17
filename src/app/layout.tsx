@@ -55,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           // Single-site mode: paint the chosen theme before React loads, so there is no flash of the old colours.
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","");localStorage.removeItem("fordents-hero-dim")}catch(e){}})()`,
+              __html: `(function(){try{var m=${THEME_COLORS_JSON};var q=new URLSearchParams(location.search);var k=q.get("theme");if(!m[k])k=localStorage.getItem("${THEME_STORAGE_KEY}");if(!m[k])k="${DEFAULT_THEME}";var c=m[k],r=document.documentElement,s=r.style;for(var n in c)s.setProperty("--fd-"+n,c[n]);if(k==="mix")r.setAttribute("data-fd-mix","");localStorage.removeItem("fordents-hero-dim");var o=function(p,key,vals,def,a){var v=q.get(p);if(vals.indexOf(v)<0)v=localStorage.getItem(key);if(vals.indexOf(v)>=0&&v!==def)r.setAttribute(a,v)};o("header","fordents-header-style",["current","glass"],"current","data-fd-header");o("grad","fordents-grad-look",["off","soft"],"soft","data-fd-grad");o("hero","fordents-herotext-look",["current","white"],"white","data-fd-herotext")}catch(e){}})()`,
             }}
           />
         )}

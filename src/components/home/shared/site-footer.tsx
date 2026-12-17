@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 */
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+// Small "BY DENTS, FOR DENTS" label above the legal links: hidden (boss feedback 2026-12-17). Kept in code.
+const SHOW_FOOTER_LABEL = false;
 
 const SOCIALS: { name: string; path: React.ReactNode }[] = [
   {
@@ -87,7 +89,7 @@ function ChecklistBand() {
       <div className="lg:text-right">
         <h2 className="text-[length:calc(20px*var(--fd-heading-scale))] font-semibold leading-tight tracking-[-0.015em] text-ink">Get the free opening checklist</h2>
         <p className="mt-1.5 text-[length:calc(15px*var(--fd-body-scale))] text-ink-2">
-          Month by month, from dream to first patient.
+          From first dream to first patient.
           <Sample />
         </p>
       </div>
@@ -122,7 +124,7 @@ function ChecklistBand() {
             />
             <button
               type="submit"
-              className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-white px-7 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-night transition-colors hover:bg-white/90"
+              className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-white px-7 text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-night transition-colors hover:bg-white/90"
             >
               Send it
             </button>
@@ -409,7 +411,7 @@ export function SingleFooter() {
   return (
     <footer
       ref={ref}
-      className="relative overflow-x-clip bg-night text-[length:calc(13px*var(--fd-body-scale))] text-ink-2"
+      className="fd-deep relative overflow-x-clip bg-night text-[length:calc(13px*var(--fd-body-scale))] text-ink-2"
       // Dark theme footer: re-point the text/line/brand tokens to light values inside the footer only.
       style={{
         ["--fd-ink" as string]: "#ffffff",
@@ -449,10 +451,10 @@ export function SingleFooter() {
             {FX_FOOTER_SIGNATURE ? (
               <FooterSignature />
             ) : (
-              <p className="text-[length:calc(14px*var(--fd-body-scale))] font-semibold uppercase leading-none tracking-[0.08em] text-ink">By Dents, For Dents</p>
+              SHOW_FOOTER_LABEL && <p className="text-[length:calc(14px*var(--fd-body-scale))] font-semibold uppercase leading-none tracking-[0.08em] text-ink">By Dents, For Dents</p>
             )}
             {/* Legal links and copyright face each other on one row (stacked on phones). */}
-            <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className={cn((FX_FOOTER_SIGNATURE || SHOW_FOOTER_LABEL) && "mt-4", "flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between")}>
               <ul className="flex flex-wrap gap-x-6 text-[length:calc(15px*var(--fd-body-scale))] text-ink">
                 {["Privacy policy", "Terms of use", "Accessibility statement", "Cookie choices"].map((l) => (
                   <li key={l}>

@@ -12,6 +12,9 @@ import { Eyebrow, PlusMinus, Reveal, Sample } from "./shared";
 import { ToothMark, useFx } from "@/components/motion/dental-motion";
 
 /** FAQ accordion with the opening-checklist lead magnet. Shared by all variants. */
+/** FAQ on the light tint (mist) instead of white, so it does not run into the white booking section above (QA 2026-12-17). */
+const FAQ_TINT = true;
+
 export function Faq({
   dark,
   id = "faq",
@@ -29,7 +32,7 @@ export function Faq({
   const fx = useFx();
 
   return (
-    <section id={id ?? undefined} className={cn("py-section", dark ? "bg-night text-white" : "bg-surface text-ink")}>
+    <section id={id ?? undefined} className={cn("py-section", dark ? "bg-night text-white" : FAQ_TINT ? "bg-mist text-ink" : "bg-surface text-ink")}>
       <div className={single ? "mx-auto grid max-w-[820px] gap-12 px-6" : "mx-auto grid max-w-page gap-12 px-6 lg:grid-cols-[1fr_1.6fr]"}>
         {/* Stays in view while the questions scroll past, and lets go at the end of the list. */}
         <div className={single ? "text-center" : "lg:sticky lg:top-24 lg:self-start"}>
@@ -48,7 +51,7 @@ export function Faq({
               className={cn(
                 "fd-card shadow-card relative overflow-hidden rounded-card border p-6",
                 single && "mx-auto max-w-[520px] text-left",
-                dark ? "border-night-line bg-night-2" : "border-line bg-mist",
+                dark ? "border-night-line bg-night-2" : FAQ_TINT ? "border-line bg-surface" : "border-line bg-mist",
               )}
             >
               <span className={cn("grid size-11 place-items-center rounded-full", dark ? "bg-glow text-ink" : "bg-brand text-white")}>

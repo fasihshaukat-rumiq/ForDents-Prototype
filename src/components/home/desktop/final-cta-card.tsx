@@ -15,8 +15,9 @@ import { MediaPlaceholder, Reveal, Sample } from "@/components/site/shared";
 export function FinalCtaCard() {
   const plan = usePlan();
   const n = plan.items.length;
+  // White (was mist) since the FAQ above moved to mist (QA 2026-12-17): tinted sections never touch; the dark card carries it.
   return (
-    <section className="bg-mist py-14 md:py-section">
+    <section className="bg-surface py-14 md:py-section">
       <div className="mx-auto max-w-[1024px] px-5">
         <Reveal>
           <div className="rounded-[32px] bg-night p-6 text-white md:p-16">
@@ -39,7 +40,7 @@ export function FinalCtaCard() {
                   </a>
                   <a
                     href="#visit"
-                    className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-white/15 px-6 text-[length:calc(16px*var(--fd-body-scale))] font-medium text-white transition-colors hover:bg-white/10"
+                    className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-white/60 px-6 text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white transition-colors hover:bg-white/10"
                   >
                     Visit the showroom
                   </a>

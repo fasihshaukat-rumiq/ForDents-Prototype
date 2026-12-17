@@ -32,16 +32,16 @@ function PackCard({ p, i, className }: { p: Pack; i: number; className?: string 
       )}
     >
       <div className="relative">
-        <MediaPlaceholder label={`${p.name} photo`} media={PACK_MEDIA[p.id]} className="aspect-[16/10] rounded-none" sizes="(min-width: 768px) 33vw, 100vw" />
+        <MediaPlaceholder label={`${p.name} photo`} media={PACK_MEDIA[p.id]} className="aspect-[16/7] rounded-none" sizes="(min-width: 768px) 33vw, 100vw" />
         {featured && <span data-fd-tone="rose" className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">Most chosen</span>}
       </div>
-      <div className="px-7 pt-6">
-        <h3 className="text-[length:calc(24px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">{p.name}</h3>
+      <div className="px-7 pt-5">
+        <h3 className="text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.01em]">{p.name}</h3>
         <p className="mt-1 text-[length:calc(14px*var(--fd-body-scale))] text-ink-2">Best for: {p.bestFor}</p>
       </div>
-      <div className="px-7 pt-5">
+      <div className="px-7 pt-3">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="whitespace-nowrap text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] lg:text-[length:calc(28px*var(--fd-heading-scale))]">
+          <span className="whitespace-nowrap text-[length:calc(22px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em] lg:text-[length:calc(26px*var(--fd-heading-scale))]">
             <PriceRange min={p.min} max={p.max} />
           </span>
           <Sample className="ml-0" />
@@ -50,15 +50,15 @@ function PackCard({ p, i, className }: { p: Pack; i: number; className?: string 
           or from about <span className="font-semibold text-ink">{usd(from)}/mo</span> over {FINANCE_SAMPLE.years} years
         </p>
       </div>
-      <ul className="mt-6 space-y-2.5 border-t border-line px-7 pt-5">
+      <ul className="mt-4 space-y-1.5 border-t border-line px-7 pt-4">
         {p.items.map((it) => (
-          <li key={it} className="flex gap-2.5 text-[length:calc(15px*var(--fd-body-scale))]">
+          <li key={it} className="flex gap-2.5 text-[length:calc(14px*var(--fd-body-scale))]">
             <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.5} />
             {it}
           </li>
         ))}
       </ul>
-      <div className="mt-6 flex flex-wrap gap-x-4 gap-y-1 px-7 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 px-7 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
         <span className="inline-flex items-center gap-1.5">
           <Truck className="size-3.5" /> Installed in {p.lead}
           <Sample className="ml-0" />
@@ -67,7 +67,7 @@ function PackCard({ p, i, className }: { p: Pack; i: number; className?: string 
           <ShieldCheck className="size-3.5" /> Warranty included
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-7 pb-7 pt-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-7 pb-6 pt-4">
         <AddToPlanButton id={p.id} tone="brand" pill label="Add to plan" shortLabel="In your plan" />
         <a href="#finance" className="inline-flex min-h-11 items-center gap-1 text-[length:calc(15px*var(--fd-body-scale))] text-brand">
           See payments <ChevronRight className="size-4" />
@@ -245,7 +245,7 @@ export function PricedPacks() {
             </div>
             <a
               href="#visit"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-brand px-5 text-[length:calc(15px*var(--fd-body-scale))] font-medium text-brand hover:bg-brand hover:text-white"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-brand px-5 text-[length:calc(14px*var(--fd-body-scale))] font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
             >
               Ask what’s in stock
             </a>
@@ -351,7 +351,7 @@ function PreOwnedMinimal() {
             Chairs, units and imaging inspected and refurbished by our technicians, with a 1-year warranty. Usually 30–50% below new.
           </p>
         </div>
-        <a href="#visit" className="inline-flex h-11 items-center justify-center rounded-full border border-brand px-5 text-[length:calc(15px*var(--fd-body-scale))] font-medium text-brand hover:bg-brand hover:text-white">
+        <a href="#visit" className="inline-flex h-11 items-center justify-center rounded-full border border-brand px-5 text-[length:calc(14px*var(--fd-body-scale))] font-semibold text-brand transition-colors hover:bg-brand hover:text-white">
           Ask what’s in stock
         </a>
       </div>

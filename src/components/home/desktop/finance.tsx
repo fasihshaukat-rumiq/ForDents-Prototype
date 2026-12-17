@@ -35,15 +35,16 @@ export function PaymentCalculator() {
           eyebrow="Financing"
           title="What will it cost each month?"
           sub="See what monthly payments could look like. Financing guidance only, not a loan offer."
+          subClass="md:max-w-[900px]"
         />
 
-        <Reveal className="mt-12">
+        <Reveal className="mt-6">
           <div className="fd-card shadow-card grid overflow-hidden rounded-panel bg-surface md:grid-cols-[1.1fr_1fr]">
             {/* Inputs */}
-            <div className="space-y-8 p-7 md:p-10">
+            <div className="space-y-4 p-7 md:px-9 md:py-7">
               <div>
                 <p className="text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">Start from a pack</p>
-                <div className="mt-3">
+                <div className="mt-2">
                   <PackCards packs={PACKS} amount={amount} onPick={(min) => patch({ amountPick: min })} />
                 </div>
               </div>
@@ -52,7 +53,7 @@ export function PaymentCalculator() {
 
               <div>
                 <p className="text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2">Term</p>
-                <div role="radiogroup" aria-label="Loan term" className="mt-3 grid grid-cols-4 gap-1 rounded-full bg-mist p-1">
+                <div role="radiogroup" aria-label="Loan term" className="mt-2 grid grid-cols-4 gap-1 rounded-full bg-mist p-1">
                   {TERMS.map((t) => (
                     <button
                       key={t}
@@ -60,7 +61,7 @@ export function PaymentCalculator() {
                       aria-checked={years === t}
                       onClick={() => patch({ yearsPick: t })}
                       className={cn(
-                        "min-h-12 rounded-full text-[length:calc(14px*var(--fd-body-scale))] font-medium transition-colors",
+                        "min-h-11 rounded-full text-[length:calc(14px*var(--fd-body-scale))] font-medium transition-colors",
                         years === t ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink",
                       )}
                     >
@@ -78,11 +79,11 @@ export function PaymentCalculator() {
             </div>
 
             {/* Result */}
-            <div className="flex flex-col gap-8 bg-night p-7 text-white md:p-10">
+            <div className="flex flex-col gap-4 bg-night p-7 text-white md:px-9 md:py-7">
               <div>
                 <p className="text-[length:calc(14px*var(--fd-body-scale))] text-white/70">Estimated monthly payment</p>
                 <p className="mt-2 font-semibold tracking-[-0.03em] tabular-nums">
-                  <span className="text-[length:calc(56px*var(--fd-heading-scale))] leading-none">
+                  <span className="text-[length:calc(48px*var(--fd-heading-scale))] leading-none">
                     <Tween value={r.monthly} />
                   </span>
                   <span className="text-[length:calc(19px*var(--fd-body-scale))] text-white/70">/mo</span>
@@ -94,14 +95,14 @@ export function PaymentCalculator() {
               <TermTotal r={r} years={years} deferMonths={FIN.deferMonths} />
               <a
                 href="#visit"
-                className={cn("mt-auto inline-flex h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25 hover:bg-brand-hover", shine(true))}
+                className={cn("mt-auto inline-flex h-11 w-full items-center justify-center rounded-full bg-brand px-6 text-[length:calc(14px*var(--fd-body-scale))] font-semibold text-white ring-1 ring-white/25 hover:bg-brand-hover", shine(true))}
               >
                 Talk to a financing advisor
               </a>
             </div>
           </div>
         </Reveal>
-        <p className="mt-4 text-center text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
+        <p className="mt-3 text-center text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
           Estimate for planning only, not a loan offer. Real rates and terms come from our lending partners.
           <Sample />
         </p>

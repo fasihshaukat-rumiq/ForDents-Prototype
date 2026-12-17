@@ -9,6 +9,18 @@ export const PALETTE_GROUPS: { group: string; presets: { name: string; theme: Co
       { name: "Clinical teal", theme: { brand: "#0F5E63", glow: "#2DD4BF", ink: "#0B1114", mist: "#F5F6F7", night: "#0B1114" } },
       { name: "Clinical blue", theme: { brand: "#0B5CAD", glow: "#5EC8F2", ink: "#0A1726", mist: "#F3F7FB", night: "#0A1726" } },
       { name: "Hospital navy", theme: { brand: "#1E3A8A", glow: "#60A5FA", ink: "#0B1220", mist: "#F4F6FA", night: "#0B1220" } },
+      // Navy & gold (2026-12-17): navy anchor, soft gold accent, warm ivory sections. Premium and calm, unlike the usual dental teal.
+      { name: "Navy & gold", theme: { brand: "#1F3A5F", glow: "#E3C27E", ink: "#0F1B2D", mist: "#F7F4EE", night: "#0F1B2D" } },
+      // Coastal calm (2026-12-17): sampled from the Kiona Rose "Dental Clinic, Modern Coastal" paint palette (9 swatches).
+      // brand/night = the deepest swatch (#859EA5) darkened in the same hue so white text passes; glow = pale aqua #D3E1E1;
+      // mist = ivory #EEEEE6. Card white #F5F7F2 and sage #C2D1CA come in through THEME_EXTRAS (lib/site-mode.ts).
+      { name: "Coastal calm", theme: { brand: "#435E65", glow: "#D3E1E1", ink: "#1F2C30", mist: "#EEEEE6", night: "#1F2C30" } },
+      // Coastal gold (2026-12-17): Coastal calm with a sharp gold accent instead of the pale aqua (3.5:1 on the slate panels, ink 8.9:1 on it).
+      { name: "Coastal gold", theme: { brand: "#435E65", glow: "#F2C744", ink: "#1F2C30", mist: "#EEEEE6", night: "#1F2C30" } },
+      // Navy & teal (2026-12-17): navy buttons, teal dark panels, sky-blue accents, beige sections.
+      { name: "Navy & teal", theme: { brand: "#2C3E57", glow: "#BCD4E3", ink: "#18222F", mist: "#F1EBE5", night: "#18222F" } },
+      // Aqua & gold (2026-12-17): Aqua clinic with a soft gold accent instead of the bright aqua (4.3:1 on the teal panels).
+      { name: "Aqua & gold", theme: { brand: "#0E7490", glow: "#F0CF87", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
       { name: "Aqua clinic", theme: { brand: "#0E7490", glow: "#67E8F9", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
       { name: "Sky dental", theme: { brand: "#0369A1", glow: "#7DD3FC", ink: "#0C1A27", mist: "#F2F8FC", night: "#0C1A27" } },
       { name: "Steel blue", theme: { brand: "#335C81", glow: "#9EC5E8", ink: "#101820", mist: "#F4F6F8", night: "#111A22" } },

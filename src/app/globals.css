@@ -417,6 +417,14 @@ html[data-fd-single] .text-glow:not(svg) {
 html[data-fd-single] .text-glow:not(svg, .uppercase) {
   letter-spacing: 0.04em;
 }
+/* Exception: the hero keeps glow TEXT (tagline words, sub-line) in the glow colour, like its play button and ticks
+   (boss request 2026-12-17), with normal letter-spacing. */
+html[data-fd-single] .fd-hero-video .text-glow:not(svg) {
+  color: var(--color-glow);
+}
+html[data-fd-single] .fd-hero-video .text-glow:not(svg, .uppercase) {
+  letter-spacing: normal;
+}
 html[data-fd-single] :is(.bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\], .bg-white\/\[0\.06\], .bg-white\/\[0\.07\], .bg-white\/\[0\.08\]) {
   background-color: rgb(255 255 255 / 0.1);
 }
@@ -608,3 +616,172 @@ html[data-fd-reduced] .fd-shine::after { display: none; }
 /* Booking fields: keep browser autofill on our surface colour instead of its pale blue, focus ring included. */
 .fd-field:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px var(--color-surface) inset; -webkit-text-fill-color: var(--fd-ink); caret-color: var(--fd-ink); }
 .fd-field:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 40px var(--color-surface) inset, 0 0 0 3px color-mix(in oklab, var(--color-brand) 16%, transparent); }
+
+/* Hero text in the dark header colour (HERO_ACCENT "night"): no dark glow under dark text. */
+.fd-hero-video .fd-noshadow { text-shadow: 0 1px 12px rgb(255 255 255 / 0.55); }
+/* Hero tagline pill: no text shadow (the hero rule .fd-hero-video :is(h1,p,li) would blur the small caps). */
+.fd-hero-video .fd-tagline-flat { text-shadow: none; }
+/* Hero proof ticks: thicker line than the site-wide 1.5 icon stroke (boss request 2026-12-17). */
+.fd-hero-video svg.lucide.fd-tick-bold { stroke-width: 3; }
+
+/*
+  Look (lib/look-preview.ts, Theme panel > Gradients / Hero text). On by default since 2026-12-17: everything below applies
+  unless <html data-fd-grad="off"> or <html data-fd-herotext="current"> brings back the earlier look. Every colour comes from the theme tokens,
+  so Aqua and Sky both work. Text on a gradient keeps at least today's contrast (every stop is as dark or darker).
+*/
+/* Soft: dark panels (header, footer, financing panel, How it works, final CTA). Faint glow top-right, slightly deeper at the bottom, fine grain. */
+html:not([data-fd-grad="off"]) .bg-night:not(.fd-hero-video) {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E"),
+    radial-gradient(60% 80% at 100% 0%, color-mix(in oklab, var(--color-glow) 16%, transparent), transparent 70%),
+    linear-gradient(165deg in oklab, color-mix(in oklab, var(--fd-night) 94%, white), var(--fd-night) 45%, color-mix(in oklab, var(--fd-night) 84%, black));
+}
+/* The header is a thin bar: a horizontal sheen reads better than a corner glow. */
+html:not([data-fd-grad="off"]) .sticky.top-0.z-40:is(.bg-night, .bg-night\/90) {
+  background-image: linear-gradient(90deg in oklab, color-mix(in oklab, var(--fd-night) 88%, black), var(--fd-night) 50%, color-mix(in oklab, var(--fd-night) 90%, var(--color-glow)));
+}
+/* Soft: light (mist) sections get two very faint blurred blobs at opposite corners, and fade into white at both edges (no hard lines). */
+html:not([data-fd-grad="off"]) section.bg-mist {
+  background-image:
+    linear-gradient(180deg in oklab, var(--color-surface) 0, transparent 72px, transparent calc(100% - 72px), var(--color-surface) 100%),
+    radial-gradient(700px 480px at 0% 0%, color-mix(in oklab, var(--color-glow) 22%, transparent), transparent 70%),
+    radial-gradient(700px 480px at 100% 100%, var(--fd-soft-blob, color-mix(in oklab, var(--color-brand) 9%, transparent)), transparent 70%);
+}
+/* Soft: primary buttons on light backgrounds get a light top sheen (buttons on dark panels stay white). */
+html:not([data-fd-grad="off"]) :is(a, button).bg-brand:not(.bg-night .bg-brand, .fd-hero-video .bg-brand) {
+  background-image: linear-gradient(180deg in oklab, color-mix(in oklab, white 16%, transparent), transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 6px 18px -8px color-mix(in oklab, var(--color-brand) 70%, transparent);
+}
+/* Soft: the "Most chosen" pack gets a brand-to-glow border (drawn on top, so nothing moves) and badge. */
+html:not([data-fd-grad="off"]) .fd-card.ring-2.ring-brand {
+  position: relative;
+  --tw-ring-color: transparent;
+}
+html:not([data-fd-grad="off"]) .fd-card.ring-2.ring-brand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  /* Ends in glow mixed with brand, so the border stays visible with pale accents (Coastal calm, Navy & teal). */
+  background: linear-gradient(135deg in oklab, var(--color-brand), color-mix(in oklab, var(--color-glow) 55%, var(--color-brand)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+html:not([data-fd-grad="off"]) .fd-card.ring-2.ring-brand span.bg-brand {
+  background-image: linear-gradient(135deg in oklab, var(--color-brand), color-mix(in oklab, var(--color-brand) 60%, var(--color-glow)));
+}
+/* Soft: the desktop hero fades into the page below instead of ending on a hard edge. */
+html:not([data-fd-grad="off"]) .fd-hero-video:not(.fd-hero-phone)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 96px;
+  pointer-events: none;
+  background: linear-gradient(180deg in oklab, transparent, color-mix(in oklab, var(--fd-night) 40%, transparent));
+}
+
+/* Hero text "white": white words, sub-line and headline; glow ticks; the header colour moves into the tagline pill. */
+html:not([data-fd-herotext="current"]) .fd-hero-video .fd-tagline-flat {
+  background-color: color-mix(in oklab, var(--fd-night) 72%, transparent) !important;
+  border-color: rgb(255 255 255 / 0.22) !important;
+}
+html:not([data-fd-herotext="current"]) .fd-hero-video .fd-tagline-flat :is(span, svg) {
+  color: #fff !important;
+}
+html:not([data-fd-herotext="current"]) .fd-hero-video p.fd-noshadow {
+  color: rgb(255 255 255 / 0.95) !important;
+  font-weight: 400;
+  text-shadow: 0 1px 16px rgb(0 0 0 / 0.35);
+}
+html:not([data-fd-herotext="current"]) .fd-hero-video svg.fd-tick-bold {
+  color: var(--color-glow) !important;
+}
+/* White hero text needs a little more shade behind the copy on the bright film (desktop: centred copy; phone: bottom copy). */
+html:not([data-fd-herotext="current"]) .fd-hero-video::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(56% 50% at 50% 52%, color-mix(in oklab, var(--fd-night) 55%, transparent), color-mix(in oklab, var(--fd-night) 12%, transparent) 85%);
+}
+html:not([data-fd-herotext="current"]) .fd-hero-phone::before {
+  background: linear-gradient(180deg in oklab, transparent 30%, color-mix(in oklab, var(--fd-night) 55%, transparent));
+}
+html:not([data-fd-herotext="current"]) .fd-hero-video > .relative { z-index: 2; }
+/* A theme with a second soft accent (lib/site-mode.ts THEME_EXTRAS, e.g. Coastal calm's sage) uses it for the far blob. */
+html[style*="--fd-soft:"] { --fd-soft-blob: color-mix(in oklab, var(--fd-soft) 70%, transparent); }
+
+/* A light section switched to the dark (night) background (e.g. After-care, brand/aftercare.tsx AFTERCARE_DARK):
+   its light-surface parts recoloured for dark. Accent colour only on lines and dots (graphics, 3:1); small text stays white. */
+.fd-dark-section .border-line { border-color: rgb(255 255 255 / 0.2); }
+.fd-dark-section .bg-line { background-color: rgb(255 255 255 / 0.2); }
+.fd-dark-section .text-ink-2 { color: rgb(255 255 255 / 0.88); }
+.fd-dark-section .text-brand { color: rgb(255 255 255 / 0.95); }
+.fd-dark-section .bg-brand { background-color: var(--color-glow); }
+.fd-dark-section .border-brand { border-color: var(--color-glow); }
+.fd-dark-section .bg-surface { background-color: var(--fd-night); }
+/* Inner dark tiles become a white/10 tile; the selector out-ranks the soft-gradient rule on .bg-night. */
+html:not([data-fd-none]) .fd-dark-section .bg-night:not(.fd-hero-video) { background-color: rgb(255 255 255 / 0.1); background-image: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); }
+
+/*
+  Glass header (lib/header-style.ts, Theme panel > Header: Glass). A dark, glossy card floating over the page:
+  the theme's header colour, see-through with a blur, a light sheen on the top half, a bright hairline and a soft shadow.
+  More solid once the page scrolls, so the links stay readable over white sections. White text: 9:1+ on every theme.
+*/
+.fd-glass {
+  /* The theme's deep colour (same as the hero overlay and footer), see-through at 84%. */
+  --fd-glass-ink: var(--fd-night); /* = the deep colour: the header wrapper is .fd-deep */
+  background-color: color-mix(in oklab, var(--fd-glass-ink) 84%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 12px 32px -14px rgb(0 0 0 / 0.45);
+  transition: background-color 200ms ease;
+}
+.fd-glass[data-scrolled] { background-color: color-mix(in oklab, var(--fd-glass-ink) 94%, transparent); }
+.fd-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 48%, transparent 52%);
+}
+.fd-glass > * { position: relative; }
+.fd-glass > [aria-hidden].absolute { position: absolute; }
+/* The arrow circle in "Book a call": the same dark glass colour. */
+.fd-arrow-dot { background-color: var(--fd-night); }
+/* The hero runs under the floating card: it takes the header's old 65px back and keeps its copy centred below the card. */
+@media (min-width: 768px) {
+  html[data-fd-header="glass"] .fd-hero-video:not(.fd-hero-phone) { padding-top: calc(4rem + 76px); }
+}
+@media (min-width: 1024px) {
+  html[data-fd-header="glass"] .fd-hero-video:not(.fd-hero-phone) { height: clamp(745px, 100svh, 945px); }
+}
+/* Section jumps land just below the card (card bottom: 64px + 8px gap on phone, 76px on desktop). */
+html[data-fd-header="glass"] .scroll-mt-14 { scroll-margin-top: 4.5rem; }
+@media (min-width: 768px) {
+  html[data-fd-header="glass"] .md\:scroll-mt-16 { scroll-margin-top: 5rem; }
+}
+
+/*
+  Deep colour (colour QA 2026-12-17): the header, the hero overlay and the footer share each theme's deep shade (--fd-scrim:
+  Aqua #173F4A, Navy #14233A, Coastal #22343A, Navy & teal #1F2E42), so the page opens and closes in one colour. Inside .fd-deep
+  every night token points at it; the sections between keep the mid shade (--fd-night). White text: 10:1+ on every deep shade.
+*/
+.fd-deep {
+  --fd-night: var(--fd-scrim, #173F4A);
+  --color-night: var(--fd-night);
+  --fd-night-2: color-mix(in oklab, var(--fd-night) 90%, white);
+  --fd-night-line: color-mix(in oklab, var(--fd-night) 85%, white);
+  --color-night-2: var(--fd-night-2);
+  --color-night-line: var(--fd-night-line);
+}
+/* Before React loads, the server-drawn header is the Current bar; when Glass is saved (data-fd-header set by the inline script
+   in layout.tsx) it is collapsed and hidden, so the page lays out like Glass from the first paint and the glass card simply appears. */
+html[data-fd-header="glass"] .fd-deep.sticky:not(.h-0) { height: 0; overflow: hidden; visibility: hidden; border: 0; }

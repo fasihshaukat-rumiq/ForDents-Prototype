@@ -3,23 +3,27 @@
 import { LogoHorizontalWhite } from "@/components/site/brand-logo";
 import * as React from "react";
 import { motion, useScroll } from "motion/react";
-import { ChevronDown, ClipboardList, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ClipboardList, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useBrand, useTweaks, useUi } from "@/components/devtools/tweaks-provider";
-import { THEMES, themeColors } from "@/lib/site-mode";
+import { OFFERED_THEMES, THEMES, themeColors } from "@/lib/site-mode";
 import { usePlan } from "@/components/plan/plan-provider";
 import { Sample } from "@/components/site/shared";
 import { telHref } from "../mobile/ui";
 import { useServiceDesk } from "../mobile/header";
 import { navClick } from "./scroll-nav";
 import { shine } from "@/components/motion/fx";
+import { useHeaderStyle } from "@/lib/header-style";
 
 /*
   Single-mode header (desktop + phone; LocalNav / PhoneHeader stay for full mode). Links in page order. Below 1280px
   "Locations" and "FAQ" move into a "More" menu so nothing wraps or overflows at 1024. The link of the section in view
   gets white and a 2px white underline. The bar uses the footer colour (bg-night) with the white logo. After 8px of scroll it turns translucent with a blur and hairline.
   Its height never changes.
+  Header style "glass" (Theme panel, lib/header-style.ts): the same content in a dark glossy card that floats inset from the
+  edges over the page (the hero sits under it, globals.css). Logo left, menu truly centred (3-column grid), the active link
+  in a frosted pill, "Book a call" as a white pill with an arrow circle.
 */
 
 // Page order, top to bottom. Below 1280px the last two live under "More", so the visible order never skips.
@@ -75,14 +79,17 @@ function useScrolled() {
 
 const LINK = "relative inline-flex min-h-11 items-center whitespace-nowrap text-[length:calc(13px*var(--fd-body-scale))] transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-white after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] hover:text-white";
 
+/** Glass header links: a frosted pill marks the section in view (no underline). */
+const GLASS_LINK = "rounded-full px-2.5 after:hidden hover:bg-white/10 xl:px-3";
+
 /** 2px page-progress line on the header's bottom edge (white 70%). Absolute, so the header height never changes. */
-function ScrollProgress() {
+function ScrollProgress({ className }: { className?: string }) {
   const { scrollYProgress } = useScroll();
   return (
     <motion.div
       aria-hidden
       style={{ scaleX: scrollYProgress }}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-0.5 origin-left bg-white/70 motion-reduce:hidden [html[data-fd-reduced]_&]:hidden"
+      className={cn("pointer-events-none absolute inset-x-0 bottom-0 z-10 h-0.5 origin-left bg-white/70 motion-reduce:hidden [html[data-fd-reduced]_&]:hidden", className)}
     />
   );
 }
@@ -95,6 +102,7 @@ export function SingleHeader() {
   const { theme, setTheme } = useTweaks();
   const active = useActiveSection();
   const scrolled = useScrolled();
+  const glass = useHeaderStyle() === "glass";
   const [open, setOpen] = React.useState(false);
   const [more, setMore] = React.useState(false);
   const moreRef = React.useRef<HTMLDivElement>(null);
@@ -118,13 +126,24 @@ export function SingleHeader() {
   return (
     <div
       className={cn(
-        "sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200",
-        scrolled ? "border-white/10 bg-night/90 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-night",
+        // fd-deep: header, hero overlay and footer share the theme's deep colour (globals.css); the sections between use the mid one.
+        "fd-deep sticky top-0 z-40",
+        glass
+          ? "h-0" // takes no space: the card floats over the page
+          : cn("border-b transition-[background-color,border-color,backdrop-filter] duration-200", scrolled ? "border-white/10 bg-night/90 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-night"),
       )}
     >
-      <ScrollProgress />
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-5 md:h-16 md:px-6 xl:gap-6">
-        <a href="#top" aria-label={`${brand.name} home`} className="flex shrink-0 text-white items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
+      {!glass && <ScrollProgress />}
+      <div className={glass ? "px-2 pt-2 md:px-4 md:pt-3 xl:px-6" : "contents"}>
+      <div
+        data-scrolled={glass && scrolled ? "" : undefined}
+        className={
+          glass
+            ? "fd-glass relative mx-auto grid h-14 grid-cols-[1fr_auto] items-center gap-3 rounded-2xl px-3 md:h-16 md:px-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+            : "mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-5 md:h-16 md:px-6 xl:gap-6"
+        }
+      >
+        <a href="#top" aria-label={`${brand.name} home`} className="flex min-h-11 shrink-0 justify-self-start text-white items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
           {brand.logo === "image" && brand.logoData ? (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded in Dev Tools as a data URL
             <img src={brand.logoData} alt={brand.name} style={{ height: brand.logoHeight }} className="w-auto max-w-[200px] object-contain" />
@@ -137,7 +156,7 @@ export function SingleHeader() {
           )}
         </a>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-3 lg:flex xl:gap-5">
+        <nav aria-label="Main" className={cn("hidden items-center lg:flex", glass ? "justify-self-center gap-0.5 xl:gap-1" : "ml-auto gap-3 xl:gap-5")}>
           {LINKS.map((l) => {
             const on = active === l.id;
             return (
@@ -146,7 +165,7 @@ export function SingleHeader() {
                 href={`#${l.id}`}
                 onClick={(e) => navClick(e, l.id)}
                 aria-current={on ? "location" : undefined}
-                className={cn(LINK, "more" in l && l.more && "hidden xl:inline-flex", on ? "text-white after:scale-x-100" : "text-white/75")}
+                className={cn(LINK, "more" in l && l.more && "hidden xl:inline-flex", glass && GLASS_LINK, glass ? (on ? "bg-white/15 text-white" : "text-white/80") : on ? "text-white after:scale-x-100" : "text-white/75")}
               >
                 {l.label}
               </a>
@@ -158,7 +177,7 @@ export function SingleHeader() {
               aria-expanded={more}
               aria-haspopup="true"
               onClick={() => setMore((v) => !v)}
-              className={cn(LINK, "gap-1", moreActive ? "text-white after:scale-x-100" : "text-white/75")}
+              className={cn(LINK, "gap-1", glass && GLASS_LINK, glass ? (moreActive ? "bg-white/15 text-white" : "text-white/80") : moreActive ? "text-white after:scale-x-100" : "text-white/75")}
             >
               More
               <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-200", more && "rotate-180")} />
@@ -177,18 +196,19 @@ export function SingleHeader() {
           </div>
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+        <div className={cn("flex items-center gap-1.5", glass ? "justify-self-end" : "ml-auto lg:ml-0")}>
           {desk && (
             <a
               href={telHref(desk.cta)}
               aria-label={`Call the service desk, ${desk.cta}`}
-              className="relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:text-white"
+              // Glass, 1024-1279px: hidden so the centred menu has room (the service-desk number is still in the footer and the booking section).
+              className={cn(glass && "lg:max-xl:hidden", "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:text-white")}
             >
-              <span className="grid size-11 place-items-center 2xl:size-auto">
-                <Phone aria-hidden className="size-[18px] text-white 2xl:size-4" />
+              <span className={cn("grid size-11 place-items-center", glass ? "min-[1680px]:size-auto" : "2xl:size-auto")}>
+                <Phone aria-hidden className={cn("size-[18px] text-white", glass ? "min-[1680px]:size-4" : "2xl:size-4")} />
               </span>
-              <span className="hidden 2xl:inline">{desk.cta}</span>
-              <Sample className="max-2xl:absolute max-2xl:-bottom-0.5 max-2xl:left-1/2 max-2xl:ml-0 max-2xl:-translate-x-1/2 max-2xl:px-1 max-2xl:py-px max-2xl:text-[8px]" />
+              <span className={cn("hidden", glass ? "min-[1680px]:inline" : "2xl:inline")}>{desk.cta}</span>
+              <Sample className={glass ? "max-[1679px]:absolute max-[1679px]:-bottom-0.5 max-[1679px]:left-1/2 max-[1679px]:ml-0 max-[1679px]:-translate-x-1/2 max-[1679px]:px-1 max-[1679px]:py-px max-[1679px]:text-[8px]" : "max-2xl:absolute max-2xl:-bottom-0.5 max-2xl:left-1/2 max-2xl:ml-0 max-2xl:-translate-x-1/2 max-2xl:px-1 max-2xl:py-px max-2xl:text-[8px]"} />
             </a>
           )}
           <button
@@ -196,7 +216,7 @@ export function SingleHeader() {
             onClick={() => plan.setOpen(true)}
             title="My Practice Plan"
             aria-label={`My Practice Plan, ${count} ${count === 1 ? "item" : "items"}`}
-            className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:bg-white/10 hover:text-white"
+            className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2.5 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:bg-white/10 hover:text-white"
           >
             <span className="relative grid size-6 place-items-center">
               <ClipboardList aria-hidden className="size-[18px]" />
@@ -206,19 +226,34 @@ export function SingleHeader() {
                 </span>
               )}
             </span>
-            <span className="hidden xl:inline">My plan</span>
+            {/* Glass: the label from 1440px (full-width card); below that icon only, so it does not crowd the centred menu. */}
+            <span className={cn("hidden", glass ? "min-[1440px]:inline" : "xl:inline")}>My plan</span>
           </button>
-          <a
-            href="#visit"
-            onClick={(e) => navClick(e, "visit")}
-            className={cn("hidden h-9 items-center whitespace-nowrap rounded-full bg-white px-4 text-[length:calc(13px*var(--fd-body-scale))] font-semibold text-brand hover:bg-white/90 sm:inline-flex", shine(true))}
-          >
-            Book a call
-          </a>
+          {glass ? (
+            <a
+              href="#visit"
+              onClick={(e) => navClick(e, "visit")}
+              className="group ml-1 hidden h-10 items-center gap-2.5 whitespace-nowrap rounded-full bg-white pl-4 pr-1 text-[length:calc(13px*var(--fd-body-scale))] font-semibold text-night transition-colors hover:bg-white/90 sm:inline-flex"
+            >
+              Book a call
+              <span aria-hidden className="fd-arrow-dot grid size-8 place-items-center rounded-full text-white transition-transform duration-200 group-hover:rotate-45">
+                <ArrowUpRight className="size-4" />
+              </span>
+            </a>
+          ) : (
+            <a
+              href="#visit"
+              onClick={(e) => navClick(e, "visit")}
+              className={cn("hidden h-9 items-center whitespace-nowrap rounded-full bg-white px-4 text-[length:calc(13px*var(--fd-body-scale))] font-semibold text-night hover:bg-white/90 sm:inline-flex", shine(true))}
+            >
+              Book a call
+            </a>
+          )}
           <button onClick={() => setOpen(true)} aria-label="Open menu" className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10 lg:hidden">
             <Menu className="size-5" />
           </button>
         </div>
+      </div>
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
@@ -251,11 +286,11 @@ export function SingleHeader() {
             </ul>
           </nav>
           <div className="space-y-2 border-t border-line p-5 pb-[max(20px,env(safe-area-inset-bottom))]">
-            {/* Colour: two swatches, live switching, the menu stays open. */}
-            <div role="radiogroup" aria-label="Colour" className="flex items-center gap-3 pb-2">
+            {/* Colour: one swatch per offered theme in a 2-column grid (fits 375px), live switching, the menu stays open. */}
+            <div role="radiogroup" aria-label="Colour" className="pb-2">
               <span className="text-[length:calc(15px*var(--fd-body-scale))] font-medium text-ink">Colour</span>
-              <div className="ml-auto flex gap-2">
-                {THEMES.filter((t) => t.key === "aqua" || t.key === "sky").map((th) => {
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {THEMES.filter((t) => OFFERED_THEMES.includes(t.key)).map((th) => {
                   const c = themeColors(th.key);
                   const on = theme === th.key;
                   return (
@@ -265,7 +300,7 @@ export function SingleHeader() {
                       role="radio"
                       aria-checked={on}
                       onClick={() => setTheme(th.key)}
-                      className={cn("inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium", on ? "border-ink ring-2 ring-ink" : "border-line")}
+                      className={cn("inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-[length:calc(14px*var(--fd-body-scale))] font-medium", on ? "border-ink ring-2 ring-ink" : "border-line")}
                     >
                       <span aria-hidden className="size-6 rounded-full ring-1 ring-black/10" style={{ background: `linear-gradient(135deg, ${c.brand} 0 50%, ${c.glow} 50% 100%)` }} />
                       {th.name}

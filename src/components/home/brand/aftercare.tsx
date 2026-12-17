@@ -8,6 +8,11 @@ import { useResponse } from "@/components/devtools/tweaks-provider";
 import { TimelineProgress, useFx } from "@/components/motion/dental-motion";
 import { BrandHead, TechLabel } from "./parts";
 
+/** After-care on a dark (night) background, to break the long light run from here to the FAQ (QA 2026-12-17). false = the earlier mist.
+ *  Lines, dots, labels and the tech tile are recoloured for dark by .fd-dark-section in globals.css; the content is unchanged. */
+const AFTERCARE_DARK = true;
+const SECTION_BG = AFTERCARE_DARK ? "fd-dark-section bg-night text-white" : "bg-mist";
+
 /** The four beats of a service call. Triage hours come from Dev Tools > Content. */
 function useSteps() {
   const { triageHours } = useResponse();
@@ -49,7 +54,7 @@ export function BrandAftercareDesktop() {
   const full = useMotionValue(1);
   const progress = fx ? smooth : full;
   return (
-    <section className="bg-mist py-section">
+    <section className={`${SECTION_BG} py-section`}>
       <div className="mx-auto max-w-[1100px] px-6">
         <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[7fr_4fr]">
           <BrandHead
@@ -88,7 +93,7 @@ export function BrandAftercareMobile() {
   const steps = useSteps();
   const list = React.useRef<HTMLOListElement>(null);
   return (
-    <section className="bg-mist px-5 py-14">
+    <section className={`${SECTION_BG} px-5 py-14`}>
       <BrandHead small index="02" eyebrow="After-care" title="When a chair goes down, here is what happens." sub={<>Our response times, in writing.<Sample /></>} />
       <ol ref={list} className="relative mt-8">
         <TimelineProgress target={list} className="bottom-3 left-[11px] top-3" />

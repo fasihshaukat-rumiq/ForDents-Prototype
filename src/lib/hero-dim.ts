@@ -4,7 +4,7 @@
   Desktop overlay = dim %; phone gradient scales from it (bottom dim+17 %, middle dim %, top dim×0.22 %).
 */
 export const HERO_DIM_KEY = "fordents-hero-dim";
-export const HERO_DIM_DEFAULT = 10; // boss decision 2026-12-16 (was 45); the slider is hidden, see single-panel SHOW_HERO_DIM
+export const HERO_DIM_DEFAULT = 15; // boss decision 2026-12-17 (was 10, before that 45); the slider is hidden, see single-panel SHOW_HERO_DIM
 export const HERO_DIM_MIN = 0;
 export const HERO_DIM_MAX = 80;
 

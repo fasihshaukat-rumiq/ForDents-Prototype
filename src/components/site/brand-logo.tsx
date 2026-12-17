@@ -13,6 +13,8 @@ export const LOGO_DARK_BLUE = "#0F639B";
 /** Logo colours per theme: Sky dental = the original blues, Aqua clinic = the aqua version supplied by the brand. */
 const THEME_FILLS: Record<string, [string, string]> = {
   sky: [LOGO_LIGHT_BLUE, LOGO_DARK_BLUE],
+  navy: [LOGO_LIGHT_BLUE, LOGO_DARK_BLUE], // Navy & gold uses the original blue logo
+  navyteal: [LOGO_LIGHT_BLUE, LOGO_DARK_BLUE],
   aqua: ["#67E8FA", "#0D7491"],
 };
 
@@ -56,7 +58,8 @@ export function LogoStackedVector({ tone = "white", className, height = 72 }: { 
 
 /** Header lockup: bold tooth beside the bold wordmark, in the current theme's colours. */
 export function LogoHorizontal({ className, height = 32 }: { tone?: "color"; className?: string; height?: number }) {
-  const theme = useThemeKey() === "sky" ? "sky" : "aqua";
+  const key = useThemeKey();
+  const theme = key === "sky" || key === "navy" || key === "navyteal" ? "sky" : "aqua";
   const wordH = Math.round(height * 0.42);
   return (
     <span className={cn("inline-flex items-center", className)} style={{ gap: Math.round(height * 0.3) }}>

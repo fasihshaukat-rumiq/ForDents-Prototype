@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { HeadingReveal } from "@/components/motion/heading-reveal";
 import { Reveal } from "@/components/site/shared";
 
-export function SectionHead({ eyebrow, title, sub, center = true }: { eyebrow?: string; title: string; sub?: React.ReactNode; center?: boolean }) {
+export function SectionHead({ eyebrow, title, sub, center = true, subClass }: { eyebrow?: string; title: string; sub?: React.ReactNode; center?: boolean; subClass?: string }) {
   return (
     <Reveal className={center ? "text-center" : ""}>
       {eyebrow && <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold text-brand">{eyebrow}</p>}
@@ -13,7 +13,7 @@ export function SectionHead({ eyebrow, title, sub, center = true }: { eyebrow?: 
         {title}
       </HeadingReveal>
       {sub && (
-        <p className={cn("mt-4 max-w-[680px] text-[length:calc(19px*var(--fd-body-scale))] leading-relaxed text-ink-2 md:text-[length:calc(21px*var(--fd-body-scale))]", center && "mx-auto")}>
+        <p className={cn("mt-4 max-w-[680px] text-[length:calc(19px*var(--fd-body-scale))] leading-relaxed text-ink-2 md:text-[length:calc(21px*var(--fd-body-scale))]", center && "mx-auto", subClass)}>
           {sub}
         </p>
       )}

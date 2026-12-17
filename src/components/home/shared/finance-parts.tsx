@@ -12,8 +12,9 @@ import { usd } from "./format";
 /* Shared by the desktop and phone payment calculators. All the maths is the same as before; this only adds the extra results. */
 
 // Teal tints that read on the dark result panel (bars need 3:1 against it; text on them passes AA).
-const TEAL = "bg-[color-mix(in_oklab,var(--fd-brand)_70%,white)]";
-const TEAL_LIGHT = "bg-[color-mix(in_oklab,var(--fd-brand)_28%,white)]";
+// One accent family on the dark panel: the glow colour (same as the tooth circle) and a soft tint of it. Dark text on both.
+const TEAL = "bg-glow";
+const TEAL_LIGHT = "bg-[color-mix(in_oklab,var(--fd-glow)_30%,white)]";
 
 export type CalcInput = { amount: number; rate: number; years: number; defer: boolean; deferMonths: number; crownFee: number };
 
@@ -56,7 +57,7 @@ export function PackCards({ packs, amount, onPick }: { packs: { id: string; name
             onClick={() => onPick(p.min)}
             aria-pressed={on}
             className={cn(
-              "flex min-h-16 w-full flex-col items-start justify-center whitespace-nowrap rounded-xl border-2 px-1.5 py-2 text-left transition-colors md:min-h-[76px] md:px-4",
+              "flex min-h-16 w-full flex-col items-start justify-center whitespace-nowrap rounded-xl border-2 px-1.5 py-2 text-left transition-colors md:min-h-[60px] md:px-4",
               on ? "border-brand bg-brand-tint/50" : "border-line hover:border-ink/30",
             )}
           >
@@ -129,7 +130,7 @@ export function SwitchRow({ checked, onChange, children }: { checked: boolean; o
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex min-h-16 w-full items-center justify-between gap-4 rounded-xl bg-mist md:min-h-[81px] px-4 py-3 text-left text-[length:calc(15px*var(--fd-body-scale))]"
+      className="flex min-h-16 w-full items-center justify-between gap-4 rounded-xl bg-mist md:min-h-[60px] px-4 py-3 text-left text-[length:calc(15px*var(--fd-body-scale))]"
     >
       <span>{children}</span>
       <span aria-hidden className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", checked ? "bg-brand" : "bg-ink/30")}>
@@ -190,8 +191,8 @@ export function RepayBar({ amount, r }: { amount: number; r: Results }) {
 /** Dentist lens: the monthly payment in crowns. */
 export function CrownsCard({ monthly, crownFee }: { monthly: number; crownFee: number }) {
   return (
-    <div className="flex min-h-[88px] items-center gap-4 rounded-xl bg-night-2 p-5 ring-1 ring-white/10">
-      <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-ink", TEAL)}>
+    <div className="flex min-h-16 items-center gap-4 rounded-xl bg-night-2 px-5 py-3 ring-1 ring-white/10">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-night">
         <ToothMark className="size-6" />
       </span>
       <div className="min-w-0">
@@ -210,7 +211,7 @@ export function CrownsCard({ monthly, crownFee }: { monthly: number; crownFee: n
 /** Term and total repaid, compact. */
 export function TermTotal({ r, years, deferMonths }: { r: Results; years: number; deferMonths: number }) {
   return (
-    <dl className="space-y-2 border-t border-white/10 pt-4 text-[length:calc(15px*var(--fd-body-scale))]">
+    <dl className="space-y-1.5 border-t border-white/10 pt-4 text-[length:calc(15px*var(--fd-body-scale))]">
       <div className="flex justify-between gap-4">
         <dt className="text-white/70">Term</dt>
         <dd className="text-right tabular-nums">{r.deferred ? `${years} years + ${deferMonths} months interest-only` : `${years} years`}</dd>

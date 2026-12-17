@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { HeroTagline } from "../shared/hero-tagline";
+import { HERO_SUB_GLOW } from "@/components/motion/fx";
 import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -71,7 +72,7 @@ export function PhoneHero() {
           className="absolute inset-0"
           // Even light layer at --fd-hero-dim (10%) so the photo stays bright, plus a fade that is dark only where the text
           // sits ("magazine cover": bright photo on top, text and button on a dark base at the bottom).
-          style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 80%, transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 62%, transparent) 38%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 28%, transparent) 60%, transparent 80%), color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 1%), transparent)" }}
+          style={{ background: "linear-gradient(0deg, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 80%, transparent) 0%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 62%, transparent) 38%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) 28%, transparent) 60%, transparent 80%), color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 15) * 1%), transparent)" }}
         />
         <div className="relative">
           <HeroTagline small />
@@ -79,7 +80,7 @@ export function PhoneHero() {
             <span style={{ "--i": 1 } as React.CSSProperties} className="fd-rise block">Open your practice</span>
             <span style={{ "--i": 2 } as React.CSSProperties} className="fd-rise block">with a dentist-led team</span>
           </h1>
-          <p style={{ "--i": 3 } as React.CSSProperties} className="fd-rise mt-6 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-white/90">{SUB_TEXT}</p>
+          <p style={{ "--i": 3 } as React.CSSProperties} className={cn("fd-rise mt-6 text-[length:calc(17px*var(--fd-body-scale))] leading-snug", HERO_SUB_GLOW ? "text-glow" : "text-white/90")}>{SUB_TEXT}</p>
           <div style={{ "--i": 4 } as React.CSSProperties} className="fd-rise">
             <ProofStrip dark className="mt-6 !justify-start text-white" />
           </div>

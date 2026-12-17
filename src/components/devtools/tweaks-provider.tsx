@@ -12,7 +12,7 @@ import { setIconChoice } from "@/lib/icon-set";
 import { DEFAULT_UI } from "@/lib/ui-settings";
 import { DEFAULT_LAYOUT } from "@/lib/layout-settings";
 import { DEFAULT_INTERACT, type FxKey } from "@/lib/interact-settings";
-import { DEFAULT_THEME, IS_SINGLE, THEME_STORAGE_KEY, applySiteMode, parseTheme, themeScrim, type ThemeKey } from "@/lib/site-mode";
+import { DEFAULT_THEME, IS_SINGLE, THEME_STORAGE_KEY, applySiteMode, extraVars, parseTheme, themeScrim, type ThemeKey } from "@/lib/site-mode";
 
 type Ctx = {
   /** What the site shows right now: the saved settings, or the defaults while "Hold to see original" is pressed. */
@@ -62,6 +62,10 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
     // Single-site mode: the hero scrim keeps its deep colour while the other dark surfaces use the lighter night.
     if (IS_SINGLE && th && !orig) document.documentElement.style.setProperty("--fd-scrim", themeScrim(th));
     else document.documentElement.style.removeProperty("--fd-scrim");
+    // Longer palettes: extra colours (card white, second soft accent). applyTweaks above has just reset --fd-surface.
+    const ex = IS_SINGLE && th && !orig ? extraVars(th) : {};
+    document.documentElement.style.removeProperty("--fd-soft");
+    for (const [k, v] of Object.entries(ex)) document.documentElement.style.setProperty(`--fd-${k}`, v);
     // "For Dents mix": Aqua base plus section tones (Sky, Rose). Only while that theme is showing.
     document.documentElement.toggleAttribute("data-fd-mix", IS_SINGLE && th === "mix" && !orig);
   }, []);

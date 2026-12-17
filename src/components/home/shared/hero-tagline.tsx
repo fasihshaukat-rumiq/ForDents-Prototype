@@ -3,7 +3,7 @@
 import * as React from "react";
 import { motion } from "motion/react";
 import { ToothMark } from "@/components/motion/dental-motion";
-import { FX_HERO_TAGLINE, useFxReduced } from "@/components/motion/fx";
+import { FX_HERO_TAGLINE, HERO_ACCENT, useFxReduced } from "@/components/motion/fx";
 import { cn } from "@/lib/utils";
 
 /*
@@ -17,6 +17,11 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function HeroTagline({ className, small }: { className?: string; small?: boolean }) {
   const reduced = useFxReduced();
   const on = FX_HERO_TAGLINE && !reduced;
+  // Phone (small): the pill sits on the dark fade, so dark header-coloured words would not read; keep them white there.
+  const night = HERO_ACCENT === "night" && !small;
+  // night: a light frosted pill so the dark header colour reads; words and tooth in that colour.
+  const wordCls = night ? undefined : HERO_ACCENT === "glow" ? "text-glow" : undefined;
+  const ink: React.CSSProperties | undefined = night ? { color: "var(--fd-night)" } : undefined;
   const word = (from: number, delay: number) =>
     on
       ? { initial: { opacity: 0, x: from }, animate: { opacity: 1, x: 0 }, transition: { duration: 0.6, delay, ease: EASE } }
@@ -28,20 +33,22 @@ export function HeroTagline({ className, small }: { className?: string; small?: 
         "inline-flex items-center rounded-full font-semibold uppercase leading-none text-white backdrop-blur-md",
         // Phone: light glass (its text sits on a dark base). Desktop: bigger, darker glass so it reads over the bright film.
         small
-          ? "gap-2.5 border border-white/30 bg-white/15 px-3.5 py-2 text-[length:calc(11px*var(--fd-body-scale))] tracking-[0.16em]"
-          : "gap-3 border border-white/25 bg-black/30 px-5 py-3 text-[length:calc(14px*var(--fd-body-scale))] tracking-[0.2em]",
+          ? cn("gap-2.5 border px-3.5 py-2 text-[length:calc(11px*var(--fd-body-scale))] tracking-[0.16em]", night ? "border-white/30 bg-white/12" : "border-white/30 bg-white/15")
+          : cn("gap-3 border px-5 py-3 text-[length:calc(14px*var(--fd-body-scale))] tracking-[0.2em]", night ? "border-white/30 bg-white/12" : "border-white/25 bg-black/30"),
+        // Same glass as the "Message from Dr. Sheryar Khan" button; fd-tagline-flat drops the hero text shadow (globals.css).
+        "fd-tagline-flat",
         className,
       )}
     >
-      <motion.span aria-hidden {...word(-18, 0.15)}>By Dents</motion.span>
+      <motion.span aria-hidden className={wordCls} style={ink} {...word(-18, 0.15)}>By Dents</motion.span>
       <motion.span
         aria-hidden
         className="grid place-items-center"
         {...(on ? { initial: { opacity: 0, scale: 0.6 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0.45, delay: 0.55, ease: EASE } } : {})}
       >
-        <ToothMark className={small ? "size-3.5" : "size-[18px]"} />
+        <ToothMark className={cn(night ? "text-[var(--fd-night)]" : "text-white", small ? "size-3.5" : "size-[18px]")} />
       </motion.span>
-      <motion.span aria-hidden {...word(18, 0.15)}>For Dents</motion.span>
+      <motion.span aria-hidden className={wordCls} style={ink} {...word(18, 0.15)}>For Dents</motion.span>
     </p>
   );
 }

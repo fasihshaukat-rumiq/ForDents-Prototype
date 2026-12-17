@@ -414,6 +414,8 @@ type Tile = {
   title: string;
   sub: string;
   tone: "light" | "mist" | "dark";
+  /** Always the white (surface) background, on desktop and phone (2026-12-17: the showroom tile). */
+  white?: boolean;
   wide?: boolean;
   href: string;
   media: string;
@@ -430,13 +432,13 @@ const TILES: Tile[] = [
   { id: "software", title: "Practice software", sub: "Patient management systems, billing, in-house membership plans.", tone: "dark", href: "#faq", media: "Software screen", img: "tileSoftware" },
   { id: "marketing", title: "Get found. Get booked.", sub: "Digital marketing and tech solutions that respect patient privacy.", tone: "dark", href: "#faq", media: "Campaign preview", img: "tileBooking" },
   { id: "warranty", title: "After-care", sub: "Installed, trained and serviced in the US.", tone: "mist", href: "#aftercare", media: "Technician at work", img: "tileAftercare" },
-  { title: "Orlando showroom", sub: "See it. Sit in it. Then decide.", tone: "dark", wide: true, href: "#resources", media: "Showroom photo", img: "tileShowroom", icon: Armchair },
+  { title: "Orlando showroom", sub: "See it. Sit in it. Then decide.", tone: "light", white: true, wide: true, href: "#resources", media: "Showroom photo", img: "tileShowroom", icon: Armchair },
 ];
 
 /** Phone: the four headline tiles first (20px side margins like the other sections), the rest behind "See all services". */
 const PHONE_TILES = ["Starter Packs", "After-care", "Financing, explained", "Orlando showroom"];
 /** Desktop uses each tile's `tone` (set 2026-12-16: Packs light | Space dark, Design light | Financing light, Software
-    dark | Marketing dark, After-care light | Showroom dark). Phone (one column) alternates by position instead:
+    dark | Marketing dark, After-care light | Showroom white, on phone too). Phone (one column) alternates by position instead:
     light, dark, light, dark. */
 const TILES_ALTERNATE_PHONE = true;
 
@@ -446,7 +448,7 @@ export function Tiles({ id = "services", phone }: { id?: string | null; phone?: 
   return (
     <section id={id ?? undefined} className={cn("scroll-mt-14 grid gap-x-3 pt-3 md:grid-cols-2", phone ? "px-5" : "px-3")}>
       {list.map((t, i) => {
-        const dark = phone && TILES_ALTERNATE_PHONE ? i % 2 === 1 : t.tone === "dark";
+        const dark = !t.white && (phone && TILES_ALTERNATE_PHONE ? i % 2 === 1 : t.tone === "dark");
         // FX_SMOOTH_OPEN: on phones the tiles added by "See all services" glide in (fade + 16px rise, 60ms apart).
         const glide = !!phone && FX_SMOOTH_OPEN && !PHONE_TILES.includes(t.title);
         return (
@@ -459,7 +461,7 @@ export function Tiles({ id = "services", phone }: { id?: string | null; phone?: 
             className={cn(
               "row-span-4 mb-3 grid grid-rows-subgrid justify-items-center overflow-hidden pt-12 text-center md:pt-14",
               t.wide && "md:col-span-2",
-              dark ? "bg-night text-white" : (phone && TILES_ALTERNATE_PHONE) || t.tone === "mist" ? "bg-mist" : "bg-surface",
+              dark ? "bg-night text-white" : t.white ? "bg-surface" : (phone && TILES_ALTERNATE_PHONE) || t.tone === "mist" ? "bg-mist" : "bg-surface",
             )}
           >
               <h3

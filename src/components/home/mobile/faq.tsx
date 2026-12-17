@@ -9,10 +9,10 @@ import { Accordion, PhoneHead } from "./ui";
 /** FAQ on phones: the checklist card first (it is the one thing to do here), then the questions, all closed. */
 export function PhoneFaq() {
   return (
-    <section className="px-5 py-14">
+    <section className="bg-mist px-5 py-14">
       <PhoneHead eyebrow="Frequently asked questions" title="You shouldn’t have to juggle vendors." sub="Straight answers on timing, costs, leases and equipment." />
 
-      <div data-fd-reveal className="fd-card shadow-card mt-6 rounded-card border border-line bg-mist p-5">
+      <div data-fd-reveal className="fd-card shadow-card mt-6 rounded-card border border-line bg-surface p-5">
         <span className="grid size-11 place-items-center rounded-full bg-brand text-white">
           <ToothMark className="size-5" />
         </span>

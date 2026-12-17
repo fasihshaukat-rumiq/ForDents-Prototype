@@ -3,11 +3,13 @@
 import * as React from "react";
 import { Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { OFFERED_THEMES, THEMES } from "@/lib/site-mode";
+import { OFFERED_THEMES, THEMES, extraVars } from "@/lib/site-mode";
 import { themeColors } from "@/lib/site-mode";
 import { usePanelPrefs } from "@/lib/panel-prefs";
 import { useTweaks } from "./tweaks-provider";
 import { ThemeStyle } from "./theme-style";
+import { setGradLook, setHeroTextLook, useGradLook, useHeroTextLook, type GradLook, type HeroTextLook } from "@/lib/look-preview";
+import { HEADER_STYLE_DEFAULT, setHeaderStyle, useHeaderStyle, type HeaderStyle } from "@/lib/header-style";
 import { BOOKING_STYLE_DEFAULT, setBookingStyle, useBookingStyle, type BookingStyle } from "@/lib/booking-style";
 import { FINANCE_STYLE_DEFAULT, setFinanceStyle, useFinanceStyle, type FinanceStyle } from "@/lib/finance-style";
 import { PACKS_STYLE_DEFAULT, setPacksStyle, usePacksStyle, type PacksStyle } from "@/lib/packs-style";
@@ -36,6 +38,9 @@ export function SingleDevTools() {
   const packsStyle = usePacksStyle();
   const financeStyle = useFinanceStyle();
   const bookingStyle = useBookingStyle();
+  const headerStyle = useHeaderStyle();
+  const gradLook = useGradLook();
+  const heroText = useHeroTextLook();
 
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration
@@ -77,7 +82,7 @@ export function SingleDevTools() {
         {(open || !demo) && (
           <div className={cn("fd-theme-fab max-md:hidden fixed bottom-20 z-[60] flex flex-col items-end gap-2 max-md:bottom-[calc(81px+env(safe-area-inset-bottom))] max-md:left-5 max-md:right-auto max-md:items-start", pos, side === "left" && "items-start")}>
             {open && (
-              <div role="dialog" aria-label="Theme" className="w-[280px] rounded-2xl border border-black/10 bg-white p-3 text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)]">
+              <div role="dialog" aria-label="Theme" data-lenis-prevent className="max-h-[calc(100svh-180px)] w-[280px] overflow-y-auto overscroll-contain rounded-2xl border border-black/10 bg-white p-3 text-[#0B1114] shadow-[0_24px_60px_rgba(0,0,0,0.2)]">
                 <p id="fd-theme-label" className="px-1 text-[13px] font-semibold">Theme</p>
                 <div role="radiogroup" aria-labelledby="fd-theme-label" className="mt-2 grid grid-cols-2 gap-2">
                   {THEMES.filter((t) => OFFERED_THEMES.includes(t.key)).map((th) => {
@@ -93,8 +98,9 @@ export function SingleDevTools() {
                         className={cn("flex min-h-11 flex-col items-center gap-1.5 rounded-xl border p-2 text-[11px] font-medium", on ? "border-black ring-2 ring-black" : "border-black/15 hover:bg-black/5")}
                       >
                         <span className="flex -space-x-1" aria-hidden>
-                          {(["brand", "glow", "mist"] as const).map((k) => (
-                            <span key={k} className="size-5 rounded-full ring-2 ring-white" style={{ background: c[k], boxShadow: k === "mist" ? "inset 0 0 0 1px rgb(0 0 0 / .15)" : undefined }} />
+                          {/* The whole palette: buttons, dark panels, accent, sections, plus any extra colours of a longer palette. */}
+                          {[c.brand, c.night, c.glow, c.mist, ...Object.values(extraVars(th.key))].map((hex, i) => (
+                            <span key={i} className="size-5 rounded-full ring-2 ring-white" style={{ background: hex, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / .12)" }} />
                           ))}
                         </span>
                         {th.name}
@@ -178,6 +184,59 @@ export function SingleDevTools() {
                         className={`h-8 rounded-md text-[12px] font-medium transition-colors ${bookingStyle === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
                       >
                         {v === BOOKING_STYLE_DEFAULT ? "Current" : "Premium"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {/* Header style: Current (full-width dark bar) or Glass (dark glossy floating card). Remembered on this device, switches live. */}
+                <div className="mt-3 border-t border-black/10 px-1 pt-3">
+                  <p id="fd-header-style" className="text-[13px] font-semibold">Header</p>
+                  <div role="radiogroup" aria-labelledby="fd-header-style" className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-black/5 p-1">
+                    {(["current", "glass"] as HeaderStyle[]).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={headerStyle === v}
+                        onClick={() => setHeaderStyle(v)}
+                        className={`h-8 rounded-md text-[12px] font-medium transition-colors ${headerStyle === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
+                      >
+                        {v === HEADER_STYLE_DEFAULT ? "Current" : "Glass"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {/* Look preview: compare soft gradients and white hero text against today. Remembered on this device, switches live. */}
+                <div className="mt-3 border-t border-black/10 px-1 pt-3">
+                  <p id="fd-grad-look" className="text-[13px] font-semibold">Gradients</p>
+                  <div role="radiogroup" aria-labelledby="fd-grad-look" className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-black/5 p-1">
+                    {(["off", "soft"] as GradLook[]).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={gradLook === v}
+                        onClick={() => setGradLook(v)}
+                        className={`h-8 rounded-md text-[12px] font-medium transition-colors ${gradLook === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
+                      >
+                        {v === "off" ? "Off" : "Soft"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-3 border-t border-black/10 px-1 pt-3">
+                  <p id="fd-hero-text" className="text-[13px] font-semibold">Hero text</p>
+                  <div role="radiogroup" aria-labelledby="fd-hero-text" className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-black/5 p-1">
+                    {(["current", "white"] as HeroTextLook[]).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={heroText === v}
+                        onClick={() => setHeroTextLook(v)}
+                        className={`h-8 rounded-md text-[12px] font-medium transition-colors ${heroText === v ? "bg-white text-black shadow-sm" : "text-black/60 hover:text-black"}`}
+                      >
+                        {v === "current" ? "Current" : "White"}
                       </button>
                     ))}
                   </div>

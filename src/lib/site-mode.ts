@@ -24,26 +24,47 @@ export const THEMES = [
   { key: "mix", name: "For Dents mix", palette: "Aqua clinic" },
   { key: "rose", name: "Rose gold", palette: "Rose gold" },
   { key: "aqua", name: "Aqua clinic", palette: "Aqua clinic" },
+  { key: "aquagold", name: "Aqua & gold", palette: "Aqua & gold" },
   { key: "sky", name: "Sky dental", palette: "Sky dental" },
+  { key: "navy", name: "Navy & gold", palette: "Navy & gold" },
+  { key: "coastal", name: "Coastal calm", palette: "Coastal calm" },
+  { key: "coastalgold", name: "Coastal gold", palette: "Coastal gold" },
+  { key: "navyteal", name: "Navy & teal", palette: "Navy & teal" },
 ] as const;
 export type ThemeKey = (typeof THEMES)[number]["key"];
 /** The default is Aqua clinic. ("mix" below is unused: Aqua clinic as the base, with section-scoped Sky (information) and Rose (warmth) tones (see globals.css, data-fd-tone); not offered in the picker and not accepted from ?theme= or a saved pick.) */
 export const DEFAULT_THEME: ThemeKey = "aqua";
 export const THEME_STORAGE_KEY = "fordents-theme-v2";
 
-/** Themes the boss can pick. Rose gold is hidden (kept in code); a saved or linked "rose" falls back to the default. */
-export const OFFERED_THEMES: readonly ThemeKey[] = ["aqua", "sky"];
+/** Themes the boss can pick. Rose gold and (since 2026-12-17) Sky dental are hidden, kept in code; a saved or linked hidden theme falls back to the default.
+ *  Sky back: add "sky" here. */
+export const OFFERED_THEMES: readonly ThemeKey[] = ["aqua", "aquagold", "navy", "coastal", "coastalgold", "navyteal"];
 
 export function parseTheme(v: unknown): ThemeKey | null {
   return OFFERED_THEMES.includes(v as ThemeKey) ? (v as ThemeKey) : null;
 }
 
 /** Mid-tone "deep brand colour" for every dark surface (cards, finance panel, Journey, Highlights, final CTA, footer, dark buttons). `ink` (body text) stays dark.
- *  White on each: Aqua 6.4, Rose 6.5, Sky 6.1 : 1 (5.6+ on a white/10 tile). Text on these is white; glow is for icons and fills only. */
-const NIGHT: Record<ThemeKey, string> = { mix: "#306673", aqua: "#306673", rose: "#7F515A", sky: "#386591" };
+ *  White on each: Aqua 6.4, Rose 6.5, Sky 6.1, Navy 9.8, Coastal 5.7, Navy & teal 6.2 : 1 (5.6+ on a white/10 tile). Text on these is white; glow is for icons and fills only. */
+const NIGHT: Record<ThemeKey, string> = { mix: "#306673", aqua: "#306673", aquagold: "#306673", rose: "#7F515A", sky: "#386591", navy: "#2A4569", coastal: "#4F6B72", coastalgold: "#4F6B72", navyteal: "#3B6676" };
 /** The hero keeps its earlier deep scrim colour (the hero is not part of the lighter-dark change). */
-const SCRIM: Record<ThemeKey, string> = { mix: "#173F4A", aqua: "#173F4A", rose: "#3B2329", sky: "#1B3552" };
+const SCRIM: Record<ThemeKey, string> = { mix: "#173F4A", aqua: "#173F4A", aquagold: "#173F4A", rose: "#3B2329", sky: "#1B3552", navy: "#14233A", coastal: "#22343A", coastalgold: "#22343A", navyteal: "#1F2E42" };
 export const themeScrim = (key: ThemeKey) => SCRIM[key];
+
+/** Extra palette colours beyond the five base ones, for themes built from a longer palette.
+ *  surface = cards and white sections; soft = a second soft accent (the far background blob). */
+export type ThemeExtras = { surface?: string; soft?: string };
+const THEME_EXTRAS: Partial<Record<ThemeKey, ThemeExtras>> = {
+  coastal: { surface: "#F5F7F2", soft: "#C2D1CA" },
+  coastalgold: { surface: "#F5F7F2", soft: "#C2D1CA" },
+  navyteal: { surface: "#F7F7F5" },
+};
+export const themeExtras = (key: ThemeKey): ThemeExtras => THEME_EXTRAS[key] ?? {};
+/** CSS custom properties for a theme's extras (set on <html>; unset = the defaults in globals.css). */
+export const extraVars = (key: ThemeKey): Record<string, string> => {
+  const e = themeExtras(key);
+  return { ...(e.surface ? { surface: e.surface } : {}), ...(e.soft ? { soft: e.soft } : {}) };
+};
 
 export function themeColors(key: ThemeKey): Colors {
   const name = THEMES.find((t) => t.key === key)!.palette;
@@ -51,7 +72,7 @@ export function themeColors(key: ThemeKey): Colors {
 }
 
 /** Colors only, for the inline script that paints the theme before React loads (no flash of the old colours). */
-export const THEME_COLORS_JSON = JSON.stringify(Object.fromEntries(THEMES.filter((t) => OFFERED_THEMES.includes(t.key)).map((t) => [t.key, { ...themeColors(t.key), scrim: SCRIM[t.key] }])));
+export const THEME_COLORS_JSON = JSON.stringify(Object.fromEntries(THEMES.filter((t) => OFFERED_THEMES.includes(t.key)).map((t) => [t.key, { ...themeColors(t.key), scrim: SCRIM[t.key], ...extraVars(t.key) }])));
 
 /** Mix two #RRGGBB colours: `amount` of `a`, the rest of `b`. */
 function mix(a: string, b: string, amount: number) {

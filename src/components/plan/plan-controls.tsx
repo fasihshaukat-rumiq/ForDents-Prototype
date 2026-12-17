@@ -17,7 +17,8 @@ const toneOff: Record<Tone, string> = {
   light: "bg-surface text-ink hover:bg-white/90",
   glass: "bg-white/10 text-white border border-white/15 hover:bg-white/20",
   apple: "border border-brand text-brand hover:bg-brand hover:text-white",
-  appleDark: "border border-glow text-glow hover:bg-glow hover:text-ink",
+  // Hover fills white with dark text, like every main button on a dark panel (accent fill + white text failed contrast in every theme).
+  appleDark: "border border-white/60 text-white hover:border-white hover:bg-white hover:text-night", // white outline, like "Visit the showroom", in every theme
 };
 
 const toneOn: Record<Tone, string> = {

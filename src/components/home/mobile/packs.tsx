@@ -161,7 +161,7 @@ function PreOwned({ minimal = false }: { minimal?: boolean }) {
           <a
             href="#visit"
             onClick={() => setOpen(false)}
-            className="mt-5 inline-flex h-12 items-center justify-center rounded-full border border-brand text-[length:calc(16px*var(--fd-body-scale))] font-medium text-brand"
+            className="mt-5 inline-flex h-12 items-center justify-center rounded-full border border-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-brand"
           >
             Ask what’s in stock
           </a>

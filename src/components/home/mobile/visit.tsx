@@ -8,7 +8,7 @@ import { useFx } from "@/components/motion/dental-motion";
 import { DAY_LEFT, NextChip, SLOTS, SummaryBox, Success, TrustRow, VISIT_TYPES, WhatYouGet, fmtDate, focusStep, useBooking, useRadioNav } from "../shared/booking-parts";
 import { useIsBrand } from "../shared/section-style";
 import { PhoneHead } from "./ui";
-import { PhoneVisitPremium } from "../shared/booking-premium";
+import { ContactStep, PhoneVisitPremium } from "../shared/booking-premium";
 import { useBookingStyle } from "@/lib/booking-style";
 
 const LABEL = "text-[length:calc(14px*var(--fd-body-scale))] font-medium text-ink-2";
@@ -32,23 +32,38 @@ export function PhoneVisit() {
   React.useEffect(() => {
     if (b.sent) successRef.current?.scrollIntoView({ block: "center", behavior: fx ? "smooth" : "auto" });
   }, [b.sent, fx]);
+  // After "Book <day>, <time>": the contact step ("Your details") in its own card, then the booked state.
+  const [stage, setStage] = React.useState<"pick" | "contact">("pick");
+  const booked = b.sent && Boolean(b.date && b.slot);
+  const contact = stage === "contact" && !booked && b.ready;
+  const contactRef = React.useRef<HTMLDivElement>(null);
+  const contactHead = React.useRef<HTMLHeadingElement>(null);
+  React.useEffect(() => {
+    if (!contact) return;
+    contactRef.current?.scrollIntoView({ block: "center", behavior: fx ? "smooth" : "auto" });
+    contactHead.current?.focus({ preventScroll: true });
+  }, [contact, fx]);
   const onCta = () => {
     if (!b.date) focusStep(dayRef.current, fx);
     else if (!b.slot) focusStep(timeRef.current, fx);
-    else b.patch({ sent: true });
+    else setStage("contact");
   };
 
   return (
-    <section className="px-5 pb-6 pt-14">
-      <PhoneHead eyebrow="Book online" title={brand ? "Visit the Orlando showroom." : "See it. Sit in it. Then decide."} sub="Pick a time that works. No forms, no waiting for a rep to call back." />
-      <TrustRow className="mt-5 flex-col gap-y-2" />
+    <section className="px-5 pb-6 pt-10">
+      <PhoneHead eyebrow="Book online" title={brand ? "Visit the Orlando showroom." : "See it. Sit in it. Then decide."} sub="Pick a time that works. No waiting for a rep to call back." />
+      <TrustRow className="mt-4 gap-x-5 gap-y-1" />
 
       {b.sent && b.date && b.slot && b.summary ? (
         <div ref={successRef} className="mt-8 rounded-panel bg-surface px-5 py-10 ring-1 ring-line">
-          <Success summary={b.summary} date={b.date} slot={b.slot} title={b.visit.t} planCount={b.planCount} onChange={() => b.patch({ sent: false })} />
+          <Success summary={b.summary} date={b.date} slot={b.slot} title={b.visit.t} planCount={b.planCount} onChange={() => { setStage("pick"); b.patch({ sent: false }); }} />
+        </div>
+      ) : contact ? (
+        <div ref={contactRef} className="mt-8 rounded-panel bg-surface p-5 ring-1 ring-line">
+          <ContactStep b={b} onBack={() => setStage("pick")} onDone={() => b.patch({ sent: true })} headingRef={contactHead} />
         </div>
       ) : (
-        <div data-fd-reveal className="mt-8 flex flex-col gap-6">
+        <div data-fd-reveal className="mt-6 flex flex-col gap-4">
           <div>
             <p className={LABEL}>
               <span className={STEP_NO}>1 ·</span>What would you like?
@@ -62,7 +77,7 @@ export function PhoneVisit() {
                     type="button"
                     {...typeNav(i)}
                     onClick={() => b.patch({ typePick: v.id })}
-                    className={cn("flex min-h-[68px] w-full items-center gap-4 rounded-2xl border-2 p-3.5 text-left", on ? "border-brand bg-brand-tint" : "border-line")}
+                    className={cn("flex min-h-[60px] w-full items-center gap-4 rounded-2xl border-2 px-3.5 py-2 text-left", on ? "border-brand bg-brand-tint" : "border-line")}
                   >
                     <IconBadge icon={v.icon} size="md" tone={on ? "dark" : "light"} className={on ? "bg-brand ring-0" : undefined} />
                     <span>
@@ -101,7 +116,7 @@ export function PhoneVisit() {
                     onClick={() => b.patch({ day: i })}
                     aria-label={d ? `${fmtDate(d, { weekday: "long", month: "long", day: "numeric" })}, ${full ? "full" : `${left} left`}` : undefined}
                     className={cn(
-                      "flex min-h-[92px] w-[68px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl border-2 text-center",
+                      "flex min-h-[72px] w-[68px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl border-2 text-center",
                       on ? "border-brand bg-brand text-white" : full ? "border-line bg-mist text-ink-2" : "border-line",
                     )}
                   >
@@ -127,7 +142,7 @@ export function PhoneVisit() {
                     type="button"
                     {...slotNav(i)}
                     onClick={() => b.patch({ slot: s })}
-                    className={cn("min-h-12 w-full rounded-xl border-2 text-[length:calc(14px*var(--fd-body-scale))] font-medium tabular-nums", on ? "border-brand bg-brand text-white" : "border-line")}
+                    className={cn("min-h-11 w-full rounded-xl border-2 text-[length:calc(14px*var(--fd-body-scale))] font-medium tabular-nums", on ? "border-brand bg-brand text-white" : "border-line")}
                   >
                     {s}
                   </button>
@@ -136,14 +151,14 @@ export function PhoneVisit() {
             </div>
           </div>
 
-          <SummaryBox summary={b.summary} />
+          <SummaryBox summary={b.summary} compact />
 
           {/* Inline at the end of the flow (never floats over the site's bottom bar). */}
           <div>
             <button
               type="button"
               onClick={onCta}
-              className="h-14 w-full rounded-full bg-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white shadow-[0_10px_30px_-10px_rgba(11,17,20,0.5)]"
+              className="h-12 w-full rounded-full bg-brand text-[length:calc(16px*var(--fd-body-scale))] font-semibold text-white shadow-[0_10px_30px_-10px_rgba(11,17,20,0.5)]"
             >
               {b.ctaLabel}
             </button>

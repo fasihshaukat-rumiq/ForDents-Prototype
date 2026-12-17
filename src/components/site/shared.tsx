@@ -134,6 +134,7 @@ export function MediaPlaceholder({
   hero,
   sizes = "(min-width: 1024px) 50vw, 100vw",
   drift,
+  poster: usePoster = true,
 }: {
   label: string;
   kind?: "image" | "video";
@@ -148,6 +149,9 @@ export function MediaPlaceholder({
   hero?: boolean;
   /** How wide the image shows, for picking a file size. */
   sizes?: string;
+  /** false: no still frame under a clip (use it when the poster photo is not a frame of the clip, so the room does not swap on
+   *  load); the box colour shows until the clip has its first frame, then the clip fades in. */
+  poster?: boolean;
   /** Services tiles: the photo drifts inside its frame as it crosses the screen (see motion/drift-image). */
   drift?: boolean;
 }) {
@@ -164,6 +168,7 @@ export function MediaPlaceholder({
   // hides), so a phone never downloads the desktop copy's film. Photos are unaffected (lazy images in hidden boxes don't load).
   const box = React.useRef<HTMLDivElement>(null);
   const [shown, setShown] = React.useState(false);
+  const [ready, setReady] = React.useState(false); // the clip has its first frame (fade-in when there is no poster)
   React.useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -178,7 +183,7 @@ export function MediaPlaceholder({
       <div ref={box} data-fd-media={heroTag} className={cn("relative overflow-hidden rounded-panel bg-night-2", className)}>
         {m.kind === "video" ? (
           <>
-            {m.poster && (
+            {m.poster && usePoster && (
               // Still frame under the clip: shows from first paint until the clip plays. Lazy, so a hidden copy never fetches it.
               // eslint-disable-next-line @next/next/no-img-element -- remote stock photo for the prototype
               <img src={m.poster} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full object-cover" />
@@ -186,14 +191,15 @@ export function MediaPlaceholder({
             {shown && (
           <video
             key={`${m.src}-${motionOn}`}
-            className="absolute inset-0 size-full object-cover"
+            className={cn("absolute inset-0 size-full object-cover", !usePoster && "transition-opacity duration-700", !usePoster && !ready && "opacity-0")}
+            onLoadedData={() => setReady(true)}
             src={m.src}
             autoPlay={motionOn}
             muted
             loop
             playsInline
             preload="metadata"
-            poster={m.poster}
+            poster={usePoster ? m.poster : undefined}
             aria-label={m.alt}
           />
             )}
@@ -363,7 +369,7 @@ export function ZipLookup({ dark, id }: { dark?: boolean; id: string }) {
           aria-invalid={invalid || undefined}
           aria-describedby={msgId}
           className={cn(
-            "h-13 flex-1 rounded-control border px-4 text-base outline-none transition focus:ring-3",
+            "h-12 flex-1 rounded-full border px-5 text-base outline-none transition focus:ring-3",
             dark
               ? "border-white/15 bg-white/5 text-white placeholder:text-white/40 focus:border-glow focus:ring-glow/25"
               : "border-line bg-surface text-ink focus:border-brand focus:ring-glow/30",
@@ -372,8 +378,8 @@ export function ZipLookup({ dark, id }: { dark?: boolean; id: string }) {
         <button
           type="submit"
           className={cn(
-            "h-13 rounded-control px-6 text-[length:calc(15px*var(--fd-body-scale))] font-semibold transition-colors",
-            dark ? "bg-glow text-ink hover:bg-glow/90" : "bg-night text-white hover:bg-night/85",
+            "h-12 rounded-full px-6 text-[length:calc(16px*var(--fd-body-scale))] font-semibold transition-colors",
+            dark ? "bg-glow text-ink hover:bg-glow/90" : "bg-brand text-white hover:bg-brand-hover",
           )}
         >
           Check coverage

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { HeroTagline } from "../shared/hero-tagline";
+import { HERO_ACCENT, HERO_SUB_GLOW } from "@/components/motion/fx";
 import { motion, useMotionTemplate, useScroll, useTransform } from "motion/react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -146,12 +147,14 @@ function VideoHero() {
         label="Founder film"
         media="filmOperatory"
         priority
-        className="absolute inset-0 !rounded-none [&_img]:scale-[1.3] [&_img]:object-[55%_45%] [&_video]:scale-[1.3] [&_video]:object-[55%_45%]"
+        // The clip's poster is a photo of a different room, which swapped on every load: show the deep colour, then fade the film in.
+        poster={false}
+        className="absolute inset-0 !rounded-none !bg-[var(--fd-scrim,var(--fd-night))] [&_img]:scale-[1.3] [&_img]:object-[55%_45%] [&_video]:scale-[1.3] [&_video]:object-[55%_45%]"
       />
       {/* Even overlay at --fd-hero-dim % (default 10; the Theme panel slider is hidden) so the film shows through; a soft centre
           shade (0.85× that) keeps the white copy readable. The film is zoomed 30% so its own dark edges are cropped off. */}
-      <div aria-hidden className="absolute inset-0" style={{ background: "color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 1%), transparent)" }} />
-      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 42% at 50% 50%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 10) * 0.85%), transparent), transparent)" }} />
+      <div aria-hidden className="absolute inset-0" style={{ background: "color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 15) * 1%), transparent)" }} />
+      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 42% at 50% 50%, color-mix(in srgb, var(--fd-scrim, var(--fd-night)) calc(var(--fd-hero-dim, 15) * 0.85%), transparent), transparent)" }} />
       {/* Same container as the header (LocalNav); the copy is centred (Apple-style) over the even overlay. */}
       <div className="relative mx-auto w-full max-w-[1280px] px-6">
         <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
@@ -160,9 +163,9 @@ function VideoHero() {
             <span style={{ "--i": 1 } as React.CSSProperties} className="fd-rise block">Open your practice</span>
             <span style={{ "--i": 2 } as React.CSSProperties} className="fd-rise block">with a dentist-led team</span>
           </h1>
-          <p style={{ "--i": 3 } as React.CSSProperties} className="fd-rise mt-6 max-w-[680px] text-balance text-[length:calc(20px*var(--fd-body-scale))] leading-[1.45] text-white/90 lg:text-[length:calc(22px*var(--fd-body-scale))]">{SUB_TEXT}</p>
+          <p style={{ "--i": 3, ...(HERO_ACCENT === "night" ? { color: "var(--fd-night)" } : {}) } as React.CSSProperties} className={cn("fd-rise mt-6 max-w-[680px] text-balance text-[length:calc(20px*var(--fd-body-scale))] leading-[1.45] lg:text-[length:calc(22px*var(--fd-body-scale))]", HERO_ACCENT === "night" ? "fd-noshadow font-medium" : HERO_SUB_GLOW || HERO_ACCENT === "glow" ? "text-glow" : "text-white/90")}>{SUB_TEXT}</p>
           <div style={{ "--i": 4 } as React.CSSProperties} className="fd-rise">
-            <ProofStrip dark short center sampleAtEnd tickClass="text-glow" className="mt-8 text-[length:calc(15px*var(--fd-body-scale))] text-white/90" />
+            <ProofStrip dark short center sampleAtEnd tickClass={cn("fd-tick-bold", HERO_ACCENT === "night" ? "text-[var(--fd-night)]" : "text-glow")} className="mt-8 text-[length:calc(15px*var(--fd-body-scale))] text-white/90" />
           </div>
           <button
             style={{ "--i": 5 } as React.CSSProperties}

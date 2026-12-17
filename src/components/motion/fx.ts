@@ -22,6 +22,12 @@ export const FX_BUTTON_SHINE = true; // hover light sweep on the main buttons (h
 
 /** Class that gives a button the hover sweep (see .fd-shine in globals.css). "dark" = for white buttons. */
 export const shine = (dark?: boolean) => (FX_BUTTON_SHINE ? (dark ? "fd-shine fd-shine-dark" : "fd-shine") : "");
+// Hero sub-line ("Lease, design ...") in the glow colour, like the hero buttons. Trial (2026-12-17); false = white again.
+// Superseded by HERO_ACCENT below (Muhammad: "try blue or green, same colour as header/footer").
+export const HERO_SUB_GLOW = false;
+// Hero accent for the tagline words and the desktop sub-line: "night" = the header/footer colour (on a light pill),
+// "glow" = the bright aqua of the play button, "white" = plain. Phone sub-line stays white (it sits on a dark fade).
+export const HERO_ACCENT: "night" | "glow" | "white" = "night";
 export const FX_HERO_TAGLINE = true; // Hero "BY DENTS · tooth · FOR DENTS" pill: words slide in from both sides and meet at the tooth
 export const FX_PHONE_REVEAL = true; // Phone: blocks marked data-fd-reveal fade up like desktop <Reveal> (motion/phone-reveal.tsx)
 
