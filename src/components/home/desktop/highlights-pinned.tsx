@@ -21,6 +21,9 @@ import { navClick, scrollToY } from "../shared/scroll-nav";
 const HEADER = 64; // desktop header height (md and up)
 // The dots pill under the cards looked like a scroll bar and fell off short screens: hidden (kept in code).
 const SHOW_DOTS = false;
+/** Settle on the nearest card once scrolling stops (a card never rests half off the screen). */
+const SNAP = true;
+const SNAP_IDLE_MS = 160;
 
 export function PinnedHighlights() {
   const fx = useFx();
@@ -87,6 +90,34 @@ function Pinned() {
     const top = el.getBoundingClientRect().top + window.scrollY - HEADER;
     return top + (n > 1 ? (i / (n - 1)) * travel : 0);
   };
+
+  // Settle card by card: when scrolling stops inside the sideways part, glide to the nearest card's place, so a card
+  // never rests half off the screen (cards 1-6 line up with the heading, the last one centred). Only while the cards
+  // move (not before the pin, not in the hold on the last card, not after), and only once the page is still.
+  React.useEffect(() => {
+    if (!SNAP || travel <= 0) return;
+    let timer = 0;
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const el = outer.current;
+        if (!el) return;
+        const start = el.getBoundingClientRect().top + window.scrollY - HEADER;
+        const into = window.scrollY - start; // px scrolled into the pinned part
+        if (into <= 2 || into >= travel - 2) return;
+        const i = Math.round((into / travel) * (n - 1));
+        const target = yFor(i);
+        if (Math.abs(target - window.scrollY) > 2) scrollToY(target);
+      }, SNAP_IDLE_MS);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+    // yFor reads the live layout; it only depends on travel and n.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [travel, n]);
 
   return (
     <section
