@@ -17,8 +17,9 @@ export const PALETTE_GROUPS: { group: string; presets: { name: string; theme: Co
       { name: "Coastal calm", theme: { brand: "#435E65", glow: "#D3E1E1", ink: "#1F2C30", mist: "#EEEEE6", night: "#1F2C30" } },
       // Coastal gold (2026-12-17): Coastal calm with a sharp gold accent instead of the pale aqua (3.5:1 on the slate panels, ink 8.9:1 on it).
       { name: "Coastal gold", theme: { brand: "#435E65", glow: "#F2C744", ink: "#1F2C30", mist: "#EEEEE6", night: "#1F2C30" } },
-      // Navy & teal (2026-12-17): navy buttons, teal dark panels, sky-blue accents, beige sections.
-      { name: "Navy & teal", theme: { brand: "#2C3E57", glow: "#BCD4E3", ink: "#18222F", mist: "#F1EBE5", night: "#18222F" } },
+      // Navy & teal (2026-12-17): navy for every dark surface (header, footer, cards), teal for buttons and links, sky-blue
+      // accents, beige sections. (Was navy buttons + teal cards, which mixed two dark families under a navy header.)
+      { name: "Navy & teal", theme: { brand: "#3B6676", glow: "#BCD4E3", ink: "#18222F", mist: "#F1EBE5", night: "#18222F" } },
       // Aqua & gold (2026-12-17): Aqua clinic with a soft gold accent instead of the bright aqua (4.3:1 on the teal panels).
       { name: "Aqua & gold", theme: { brand: "#0E7490", glow: "#F0CF87", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },
       { name: "Aqua clinic", theme: { brand: "#0E7490", glow: "#67E8F9", ink: "#082029", mist: "#F0F9FB", night: "#082029" } },

@@ -45,8 +45,8 @@ export function parseTheme(v: unknown): ThemeKey | null {
 }
 
 /** Mid-tone "deep brand colour" for every dark surface (cards, finance panel, Journey, Highlights, final CTA, footer, dark buttons). `ink` (body text) stays dark.
- *  White on each: Aqua 6.4, Rose 6.5, Sky 6.1, Navy 9.8, Coastal 5.7, Navy & teal 6.2 : 1 (5.6+ on a white/10 tile). Text on these is white; glow is for icons and fills only. */
-const NIGHT: Record<ThemeKey, string> = { mix: "#306673", aqua: "#306673", aquagold: "#306673", rose: "#7F515A", sky: "#386591", navy: "#2A4569", coastal: "#4F6B72", coastalgold: "#4F6B72", navyteal: "#3B6676" };
+ *  White on each: Aqua 6.4, Rose 6.5, Sky 6.1, Navy 9.8, Coastal 5.7, Navy & teal 9.4 : 1 (5.6+ on a white/10 tile). Text on these is white; glow is for icons and fills only. */
+const NIGHT: Record<ThemeKey, string> = { mix: "#306673", aqua: "#306673", aquagold: "#306673", rose: "#7F515A", sky: "#386591", navy: "#2A4569", coastal: "#4F6B72", coastalgold: "#4F6B72", navyteal: "#34485F" };
 /** The hero keeps its earlier deep scrim colour (the hero is not part of the lighter-dark change). */
 const SCRIM: Record<ThemeKey, string> = { mix: "#173F4A", aqua: "#173F4A", aquagold: "#173F4A", rose: "#3B2329", sky: "#1B3552", navy: "#14233A", coastal: "#22343A", coastalgold: "#22343A", navyteal: "#1F2E42" };
 export const themeScrim = (key: ThemeKey) => SCRIM[key];

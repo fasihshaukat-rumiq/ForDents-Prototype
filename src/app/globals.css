@@ -739,8 +739,10 @@ html:not([data-fd-none]) .fd-dark-section .bg-night:not(.fd-hero-video) { backgr
   background-color: color-mix(in oklab, var(--fd-glass-ink) 84%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
+  /* Flush with the top of the screen, 20px in from the sides: a hairline on the sides and bottom, and a soft shadow. */
   border: 1px solid rgb(255 255 255 / 0.16);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 12px 32px -14px rgb(0 0 0 / 0.45);
+  border-top: 0;
+  box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.45);
   transition: background-color 200ms ease;
 }
 .fd-glass[data-scrolled] { background-color: color-mix(in oklab, var(--fd-glass-ink) 94%, transparent); }
@@ -758,15 +760,15 @@ html:not([data-fd-none]) .fd-dark-section .bg-night:not(.fd-hero-video) { backgr
 .fd-arrow-dot { background-color: var(--fd-night); }
 /* The hero runs under the floating card: it takes the header's old 65px back and keeps its copy centred below the card. */
 @media (min-width: 768px) {
-  html[data-fd-header="glass"] .fd-hero-video:not(.fd-hero-phone) { padding-top: calc(4rem + 76px); }
+  html[data-fd-header="glass"] .fd-hero-video:not(.fd-hero-phone) { padding-top: calc(4rem + 64px); }
 }
 @media (min-width: 1024px) {
   html[data-fd-header="glass"] .fd-hero-video:not(.fd-hero-phone) { height: clamp(745px, 100svh, 945px); }
 }
-/* Section jumps land just below the card (card bottom: 64px + 8px gap on phone, 76px on desktop). */
-html[data-fd-header="glass"] .scroll-mt-14 { scroll-margin-top: 4.5rem; }
+/* Section jumps land just below the bar (56px on phone, 64px on desktop) plus 8px of air. */
+html[data-fd-header="glass"] .scroll-mt-14 { scroll-margin-top: 4rem; }
 @media (min-width: 768px) {
-  html[data-fd-header="glass"] .md\:scroll-mt-16 { scroll-margin-top: 5rem; }
+  html[data-fd-header="glass"] .md\:scroll-mt-16 { scroll-margin-top: 4.5rem; }
 }
 
 /*
@@ -785,3 +787,9 @@ html[data-fd-header="glass"] .scroll-mt-14 { scroll-margin-top: 4.5rem; }
 /* Before React loads, the server-drawn header is the Current bar; when Glass is saved (data-fd-header set by the inline script
    in layout.tsx) it is collapsed and hidden, so the page lays out like Glass from the first paint and the glass card simply appears. */
 html[data-fd-header="glass"] .fd-deep.sticky:not(.h-0) { height: 0; overflow: hidden; visibility: hidden; border: 0; }
+
+/* Glass look, footer: edge to edge with rounded top corners (24px phone, 32px desktop), like a card sliding up over the page.
+   The soft fade above the footer is off here (it would fill the corners), and the footer clips its content to the curve. */
+html[data-fd-header="glass"] footer.fd-deep { border-radius: 24px 24px 0 0; overflow: clip; }
+@media (min-width: 768px) { html[data-fd-header="glass"] footer.fd-deep { border-radius: 32px 32px 0 0; } }
+html[data-fd-header="glass"] footer.fd-deep > [aria-hidden].bottom-full { display: none; }

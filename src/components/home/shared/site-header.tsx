@@ -134,13 +134,15 @@ export function SingleHeader() {
       )}
     >
       {!glass && <ScrollProgress />}
-      <div className={glass ? "px-2 pt-2 md:px-4 md:pt-3 xl:px-6" : "contents"}>
+      <div className={glass ? "px-5" : "contents"}>
       <div
         data-scrolled={glass && scrolled ? "" : undefined}
         className={
           glass
-            ? "fd-glass relative mx-auto grid h-14 grid-cols-[1fr_auto] items-center gap-3 rounded-2xl px-3 md:h-16 md:px-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
-            : "mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-5 md:h-16 md:px-6 xl:gap-6"
+            ? "fd-glass relative grid h-14 grid-cols-[1fr_auto] items-center gap-3 rounded-b-[24px] px-3 md:h-16 md:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+            : // Full width, with the logo and "Book a call" at the same spots as in the Glass header (20px gap + 1px border + 12px pad = 33px
+            // on phone; 20 + 1 + 24 = 45px on desktop).
+            "grid h-14 grid-cols-[1fr_auto] items-center gap-3 px-[33px] md:h-16 md:px-[45px] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
         }
       >
         <a href="#top" aria-label={`${brand.name} home`} className="flex min-h-11 shrink-0 justify-self-start text-white items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
@@ -156,7 +158,7 @@ export function SingleHeader() {
           )}
         </a>
 
-        <nav aria-label="Main" className={cn("hidden items-center lg:flex", glass ? "justify-self-center gap-0.5 xl:gap-1" : "ml-auto gap-3 xl:gap-5")}>
+        <nav aria-label="Main" className={cn("hidden items-center justify-self-center lg:flex", glass ? "gap-0.5 xl:gap-1" : "gap-3 xl:gap-5")}>
           {LINKS.map((l) => {
             const on = active === l.id;
             return (
@@ -196,19 +198,19 @@ export function SingleHeader() {
           </div>
         </nav>
 
-        <div className={cn("flex items-center gap-1.5", glass ? "justify-self-end" : "ml-auto lg:ml-0")}>
+        <div className="flex items-center justify-self-end gap-0 lg:gap-1.5">
           {desk && (
             <a
               href={telHref(desk.cta)}
               aria-label={`Call the service desk, ${desk.cta}`}
-              // Glass, 1024-1279px: hidden so the centred menu has room (the service-desk number is still in the footer and the booking section).
-              className={cn(glass && "lg:max-xl:hidden", "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:text-white")}
+              // 1024-1279px: hidden so the centred menu has room (the service-desk number is still in the footer and the booking section).
+              className={cn("lg:max-xl:hidden max-lg:px-0 relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:text-white")}
             >
-              <span className={cn("grid size-11 place-items-center", glass ? "min-[1680px]:size-auto" : "2xl:size-auto")}>
-                <Phone aria-hidden className={cn("size-[18px] text-white", glass ? "min-[1680px]:size-4" : "2xl:size-4")} />
+              <span className="grid size-11 place-items-center min-[1680px]:size-auto">
+                <Phone aria-hidden className="size-[18px] text-white min-[1680px]:size-4" />
               </span>
-              <span className={cn("hidden", glass ? "min-[1680px]:inline" : "2xl:inline")}>{desk.cta}</span>
-              <Sample className={glass ? "max-[1679px]:absolute max-[1679px]:-bottom-0.5 max-[1679px]:left-1/2 max-[1679px]:ml-0 max-[1679px]:-translate-x-1/2 max-[1679px]:px-1 max-[1679px]:py-px max-[1679px]:text-[8px]" : "max-2xl:absolute max-2xl:-bottom-0.5 max-2xl:left-1/2 max-2xl:ml-0 max-2xl:-translate-x-1/2 max-2xl:px-1 max-2xl:py-px max-2xl:text-[8px]"} />
+              <span className="hidden min-[1680px]:inline">{desk.cta}</span>
+              <Sample className="max-[1679px]:absolute max-[1679px]:-bottom-0.5 max-[1679px]:left-1/2 max-[1679px]:ml-0 max-[1679px]:-translate-x-1/2 max-[1679px]:px-1 max-[1679px]:py-px max-[1679px]:text-[8px]" />
             </a>
           )}
           <button
@@ -226,8 +228,8 @@ export function SingleHeader() {
                 </span>
               )}
             </span>
-            {/* Glass: the label from 1440px (full-width card); below that icon only, so it does not crowd the centred menu. */}
-            <span className={cn("hidden", glass ? "min-[1440px]:inline" : "xl:inline")}>My plan</span>
+            {/* The label from 1440px; below that icon only, so it does not crowd the centred menu (both header styles). */}
+            <span className="hidden min-[1440px]:inline">My plan</span>
           </button>
           {glass ? (
             <a
