@@ -69,7 +69,7 @@ export function TweaksProvider({ children }: { children: React.ReactNode }) {
     for (const [k, v] of Object.entries(ex)) document.documentElement.style.setProperty(`--fd-${k}`, v);
     // Accent tone (lighter to darker) for the Aqua accent themes; applyTweaks above has just set the palette accent.
     if (IS_SINGLE && th && !orig && ACCENT_DENSITY_THEMES.includes(th)) {
-      document.documentElement.style.setProperty("--fd-glow", accentFor(th, readAccentDensity()));
+      document.documentElement.style.setProperty("--fd-glow", accentFor(th, readAccentDensity(th)));
     }
     // "For Dents mix": Aqua base plus section tones (Sky, Rose). Only while that theme is showing.
     document.documentElement.toggleAttribute("data-fd-mix", IS_SINGLE && th === "mix" && !orig);

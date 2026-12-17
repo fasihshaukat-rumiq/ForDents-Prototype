@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ACCENT_DENSITY_THEMES, ACCENT_TONE_MAX, ACCENT_TONE_MIN, OFFERED_THEMES, THEMES, accentDarkSafe, accentFor, clampTone, extraVars } from "@/lib/site-mode";
+import { ACCENT_DENSITY_THEMES, ACCENT_TONE_MAX, ACCENT_TONE_MIN, OFFERED_THEMES, THEMES, accentDarkSafe, accentFor, accentToneStart, clampTone, extraVars } from "@/lib/site-mode";
 import { setAccentDensity, useAccentDensity } from "@/lib/accent-density";
 import { themeColors } from "@/lib/site-mode";
 import { usePanelPrefs } from "@/lib/panel-prefs";
@@ -42,7 +42,8 @@ export function SingleDevTools() {
   const financeStyle = useFinanceStyle();
   const bookingStyle = useBookingStyle();
   const headerStyle = useHeaderStyle();
-  const density = useAccentDensity();
+  const tones = useAccentDensity();
+  const density = theme ? (tones[theme] ?? accentToneStart(theme)) : 0;
   const gradLook = useGradLook();
   const heroText = useHeroTextLook();
 
@@ -127,8 +128,8 @@ export function SingleDevTools() {
                           return t < 0 ? `${-t}% lighter` : t > 0 ? `${t}% darker` : "Original";
                         })()}
                         {clampTone(theme, density) !== 0 && (
-                          <button type="button" onClick={() => setAccentDensity(0)} className="rounded px-1 font-medium text-black/70 underline-offset-2 hover:underline">
-                            Reset
+                          <button type="button" onClick={() => setAccentDensity(theme, 0)} className="rounded px-1 font-medium text-black/70 underline-offset-2 hover:underline">
+                            Original
                           </button>
                         )}
                       </span>
@@ -140,7 +141,7 @@ export function SingleDevTools() {
                       max={ACCENT_TONE_MAX}
                       step={5}
                       value={clampTone(theme, density)}
-                      onChange={(e) => setAccentDensity(Number(e.target.value))}
+                      onChange={(e) => theme && setAccentDensity(theme, Number(e.target.value))}
                       aria-valuetext={clampTone(theme, density) < 0 ? `${-clampTone(theme, density)}% lighter` : clampTone(theme, density) > 0 ? `${clampTone(theme, density)}% darker` : "Original colour"}
                       className="mt-2 h-6 w-full cursor-pointer"
                       style={{ accentColor: accentFor(theme, density) }}

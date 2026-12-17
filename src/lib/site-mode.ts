@@ -51,7 +51,8 @@ export const THEME_STORAGE_KEY = "fordents-theme-v2";
 // 2026-12-17: Coastal calm, Coastal gold and Navy & teal hidden too (kept in code; add the key back to offer one again).
 // Aqua & coral hidden 2026-12-17 (kept in code). The four colour-theory Aqua variants (mint, periwinkle, rose, lime) added.
 // Mint, periwinkle, rose, tangerine and orchid hidden (kept in code). Sand and clay: muted earth tones from colour research.
-export const OFFERED_THEMES: readonly ThemeKey[] = ["aqua", "aquagold", "aqualime", "aquasun", "aquasand", "aquaclay", "navy"];
+// Muhammad (2026-12-17) likes three: Aqua clinic, Aqua & clay, Navy & gold. The others are hidden (kept in code).
+export const OFFERED_THEMES: readonly ThemeKey[] = ["aqua", "aquaclay", "navy"];
 
 export function parseTheme(v: unknown): ThemeKey | null {
   return OFFERED_THEMES.includes(v as ThemeKey) ? (v as ThemeKey) : null;
@@ -61,7 +62,7 @@ export function parseTheme(v: unknown): ThemeKey | null {
  *  White on each: Aqua 6.4, Rose 6.5, Sky 6.1, Navy 9.8, Coastal 5.7, Navy & teal 9.4 : 1 (5.6+ on a white/10 tile). Text on these is white; glow is for icons and fills only. */
 const NIGHT: Record<ThemeKey, string> = { mix: "#306673", aqua: "#306673", aquagold: "#306673", aquacoral: "#306673", aquamint: "#306673", aquaperi: "#306673", aquarose: "#306673", aqualime: "#306673", aquatangerine: "#306673", aquasun: "#306673", aquaorchid: "#306673", aquasand: "#306673", aquaclay: "#306673", rose: "#7F515A", sky: "#386591", navy: "#2A4569", coastal: "#4F6B72", coastalgold: "#4F6B72", navyteal: "#34485F" };
 /** The hero keeps its earlier deep scrim colour (the hero is not part of the lighter-dark change). */
-const SCRIM: Record<ThemeKey, string> = { mix: "#173F4A", aqua: "#173F4A", aquagold: "#173F4A", aquacoral: "#173F4A", aquamint: "#173F4A", aquaperi: "#173F4A", aquarose: "#173F4A", aqualime: "#173F4A", aquatangerine: "#173F4A", aquasun: "#173F4A", aquaorchid: "#173F4A", aquasand: "#173F4A", aquaclay: "#173F4A", rose: "#3B2329", sky: "#1B3552", navy: "#14233A", coastal: "#22343A", coastalgold: "#22343A", navyteal: "#1F2E42" };
+const SCRIM: Record<ThemeKey, string> = { mix: "#173F4A", aqua: "#173F4A", aquagold: "#173F4A", aquacoral: "#173F4A", aquamint: "#173F4A", aquaperi: "#173F4A", aquarose: "#173F4A", aqualime: "#173F4A", aquatangerine: "#173F4A", aquasun: "#173F4A", aquaorchid: "#173F4A", aquasand: "#173F4A", aquaclay: "#173F4A", rose: "#3B2329", sky: "#1B3552", navy: "#2A4569", coastal: "#22343A", coastalgold: "#22343A", navyteal: "#1F2E42" };
 export const themeScrim = (key: ThemeKey) => SCRIM[key];
 
 /** Extra palette colours beyond the five base ones, for themes built from a longer palette.
@@ -80,16 +81,20 @@ export const extraVars = (key: ThemeKey): Record<string, string> => {
 };
 
 /*
-  Accent tone (Theme panel slider, for the Aqua accent themes): 0 = the palette accent, in the middle of the bar.
+  Accent tone (Theme panel slider, for every palette in the picker): 0 = the palette accent, in the middle of the bar.
   Negative = lighter (mixed with white, to -60). Positive = darker (mixed with black, to +60). Past each theme's safe
   point (ACCENT_DARK_SAFE) the accent drops under 3:1 on the teal panels; the panel shows a "low contrast" note there.
 */
 export const ACCENT_TONE_MIN = -60;
 export const ACCENT_TONE_MAX = 60;
 export const ACCENT_TONE_DEFAULT = 0;
-export const ACCENT_DENSITY_KEY = "fordents-accent-tone";
+/** Per-palette settings, saved as { [theme]: tone } (one setting per palette). */
+export const ACCENT_DENSITY_KEY = "fordents-accent-tones";
+/** Starting tone per palette (Muhammad, 2026-12-17): Aqua & clay and Navy & gold 25% lighter; the rest original. */
+export const ACCENT_TONE_START: Partial<Record<ThemeKey, number>> = { aquaclay: -25, navy: -25 };
+export const accentToneStart = (key: ThemeKey) => ACCENT_TONE_START[key] ?? ACCENT_TONE_DEFAULT;
 /** % darker each accent can go and still read on the teal panels (3:1+). Beyond it the slider still works, with a warning. */
-export const ACCENT_DARK_SAFE: Partial<Record<ThemeKey, number>> = { aqualime: 15, aquasun: 15, aquasand: 10, aquaclay: 5, aquatangerine: 0, aquaorchid: 0 };
+export const ACCENT_DARK_SAFE: Partial<Record<ThemeKey, number>> = { aqua: 15, aquagold: 15, navy: 25, aqualime: 15, aquasun: 15, aquasand: 10, aquaclay: 5, aquatangerine: 0, aquaorchid: 0 };
 export const ACCENT_DENSITY_THEMES = Object.keys(ACCENT_DARK_SAFE) as ThemeKey[];
 export const accentDarkSafe = (key: ThemeKey) => ACCENT_DARK_SAFE[key] ?? 0;
 export const clampTone = (key: ThemeKey, n: number) => Math.min(ACCENT_TONE_MAX, Math.max(ACCENT_TONE_MIN, Math.round(n)));
@@ -99,7 +104,7 @@ export function accentFor(key: ThemeKey, tone: number) {
   return t < 0 ? mix(glow, "#FFFFFF", 1 + t / 100) : mix(glow, "#000000", 1 - t / 100);
 }
 /** Themes that take the accent tone, for the inline script in layout.tsx. */
-export const ACCENT_DENSITY_JSON = JSON.stringify({ themes: ACCENT_DENSITY_THEMES, key: ACCENT_DENSITY_KEY, min: ACCENT_TONE_MIN, max: ACCENT_TONE_MAX });
+export const ACCENT_DENSITY_JSON = JSON.stringify({ themes: ACCENT_DENSITY_THEMES, key: ACCENT_DENSITY_KEY, min: ACCENT_TONE_MIN, max: ACCENT_TONE_MAX, start: ACCENT_TONE_START });
 
 export function themeColors(key: ThemeKey): Colors {
   const name = THEMES.find((t) => t.key === key)!.palette;

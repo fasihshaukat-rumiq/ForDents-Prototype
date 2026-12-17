@@ -745,7 +745,8 @@ html:not([data-fd-none]) .fd-dark-section .bg-night:not(.fd-hero-video) { backgr
   box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.45);
   transition: background-color 200ms ease;
 }
-.fd-glass[data-scrolled] { background-color: color-mix(in oklab, var(--fd-glass-ink) 94%, transparent); }
+/* Scrolled: fully solid, so the bar is exactly the same colour as the dark cards and footer (no white showing through). */
+.fd-glass[data-scrolled] { background-color: var(--fd-glass-ink); }
 .fd-glass::before {
   content: "";
   position: absolute;
