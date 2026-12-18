@@ -1069,7 +1069,7 @@ export function JourneyV5() {
   );
 }
 
-/* ---------- "Journey options" panel (localhost only) ---------- */
+/* ---------- "Journey options" panel (localhost, plus the live site while SHOW_JOURNEY_PICKER_LIVE) ---------- */
 
 function Segmented<V extends string>({ label, value, options, onChange, hint }: { label: string; value: V | null; options: { v: V; label: string }[]; onChange: (v: V) => void; hint?: string }) {
   return (
@@ -1125,9 +1125,23 @@ function setJourneyParam(n: number) {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-/** Floating "Journey options", bottom-left, collapsed to a pill by default. Shown only on localhost / 127.0.0.1. */
+/**
+  true = the "Journey options" picker also shows on the live site (Vercel), so the team can compare V4 and V5 there.
+  false = localhost / 127.0.0.1 only, as before. The default section stays V4 either way (DEFAULT_JOURNEY in slot.tsx).
+*/
+const SHOW_JOURNEY_PICKER_LIVE = true;
+
+/** False on the server and the first client render (the panel is a portal into document.body), true after hydration. */
+const noopSubscribe = () => () => {};
+function useIsClient(): boolean {
+  return React.useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
+/** Floating "Journey options", bottom-left, collapsed to a pill by default. Shown on localhost, and live while SHOW_JOURNEY_PICKER_LIVE. */
 export function JourneyOptionsPanel({ variant }: { variant: number }) {
-  const local = useIsLocalHost();
+  const isLocal = useIsLocalHost();
+  const isClient = useIsClient();
+  const local = isClient && (SHOW_JOURNEY_PICKER_LIVE || isLocal);
   const opts = useJourneyOptions();
   const timeline = useJourneyTimeline();
   const tlStyle = useJourneyTimelineStyle();

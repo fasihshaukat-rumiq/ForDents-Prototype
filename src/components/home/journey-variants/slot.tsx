@@ -34,7 +34,7 @@ const VARIANTS = [null, JourneyV1, JourneyV2, JourneyV3, JourneyV4, JourneyV5, J
 export function JourneyVariantSlot({ fallback, ...rest }: { fallback: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   const v = useJourneyVariant();
   const V = VARIANTS[v];
-  // "Journey options" (V4 / V5 and the V5 switches) floats bottom-left on localhost only; it renders nothing elsewhere.
+  // "Journey options" (V4 / V5 and the V5 switches) floats bottom-left on localhost, and on the live site while SHOW_JOURNEY_PICKER_LIVE (v5-options.tsx) is true.
   const panel = <JourneyOptionsPanel variant={v} />;
   if (!V)
     return (
