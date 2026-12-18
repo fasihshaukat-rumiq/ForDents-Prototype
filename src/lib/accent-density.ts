@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ACCENT_DENSITY_KEY, ACCENT_TONE_MAX, ACCENT_TONE_MIN, accentToneStart, type ThemeKey } from "./site-mode";
+import { ACCENT_DENSITY_KEY, ACCENT_TONE_LOCKED, ACCENT_TONE_MAX, ACCENT_TONE_MIN, accentToneStart, type ThemeKey } from "./site-mode";
 
 /*
   Accent tone (Theme panel slider): -60 (lighter) to +60 (darker) per palette, remembered on this device as
@@ -23,6 +23,7 @@ function readAll(): Tones {
 
 /** The tone for one palette: its saved value, else its starting tone. */
 export function readAccentDensity(theme: ThemeKey): number {
+  if (ACCENT_TONE_LOCKED) return accentToneStart(theme);
   const v = readAll()[theme];
   return typeof v === "number" && Number.isFinite(v) ? tidy(v) : accentToneStart(theme);
 }

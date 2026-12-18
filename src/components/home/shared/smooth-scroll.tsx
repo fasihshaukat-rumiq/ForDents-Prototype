@@ -26,17 +26,24 @@ function Bridge() {
 }
 
 /**
- * Single-site smooth wheel scroll (Lenis). Phones keep native touch scroll (syncTouch false). Not mounted at all when
- * the visitor prefers reduced motion (or the Dev Tools "reduced" switch is on). Mounts after hydration.
+ * Single-site smooth wheel scroll (Lenis), for mouse and trackpad only. Not mounted on touch phones and tablets
+ * (QA 2026-12-18: on phones it kept animating towards old targets and pulled the page back mid-swipe, so the page felt
+ * stuck at Starter Packs; phones scroll smoothly natively). Not mounted either when the visitor prefers reduced motion
+ * (or the Dev Tools "reduced" switch is on). Mounts after hydration.
  */
 export function SmoothScroll() {
   const [on, setOn] = React.useState(false);
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const check = () => setOn(!mq.matches && !document.documentElement.hasAttribute("data-fd-reduced"));
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const check = () => setOn(fine.matches && !mq.matches && !document.documentElement.hasAttribute("data-fd-reduced"));
     check();
     mq.addEventListener("change", check);
-    return () => mq.removeEventListener("change", check);
+    fine.addEventListener("change", check);
+    return () => {
+      mq.removeEventListener("change", check);
+      fine.removeEventListener("change", check);
+    };
   }, []);
   if (!on) return null;
   return (

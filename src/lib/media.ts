@@ -63,6 +63,18 @@ export const MEDIA = {
 
   // Clips (muted loops)
   filmOperatory: pexels(6763242, "25fps", "video-of-a-dental-clinic", "Slow pan across a modern dental operatory", "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=70"),
+  // Phone hero copy of filmOperatory, served from /public/media/hero: a 720×720 crop around the chair (the part a phone
+  // shows), first 5.6s played forward then back for a seamless 11s loop, H.264, no audio, fast-start, ~1.4MB. The poster
+  // is its first frame (~96KB), so the first paint is the same room as the film.
+  // BRAND FILM SWAP: when the brand film lands, re-cut both files from it (same names, or change these two paths).
+  filmOperatoryPhone: {
+    kind: "video",
+    src: "/media/hero/operatory-phone.mp4",
+    poster: "/media/hero/operatory-phone-poster.jpg",
+    alt: "Slow pan across a modern dental operatory",
+    credit: "Pexels",
+    page: "https://www.pexels.com/video/video-of-a-dental-clinic-6763242/",
+  },
   filmOperatory2: pexels(6755020, "25fps", "close-up-shot-of-dental-equipments", "Dental chair and delivery unit in a bright room"),
   filmClinic: pexels(6070803, "24fps", "video-of-a-dental-clinic-room", "Sunlit dental clinic room"),
   filmHandpieces: pexels(5099642, "30fps", "dentist-setting-up-the-machine-to-start-working", "Clinician setting up handpieces on the delivery unit"),

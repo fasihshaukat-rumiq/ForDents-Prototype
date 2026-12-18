@@ -202,14 +202,14 @@ function LinkColumns() {
       <div className="md:hidden">
         {FOOTER_COLS.map((c) => (
           <details key={c.t} className="group border-t border-line last:border-b">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-ink [&::-webkit-details-marker]:hidden">
               {c.t}
               <span aria-hidden className="text-lg leading-none transition-transform duration-200 group-open:rotate-45">+</span>
             </summary>
             <ul className="pb-2">
               {c.l.map((x) => (
                 <li key={x.label}>
-                  <a href={x.href} className="flex min-h-11 items-center">
+                  <a href={x.href} className="flex min-h-11 items-center text-[length:calc(15px*var(--fd-body-scale))]">
                     {x.label}
                   </a>
                 </li>
@@ -300,7 +300,8 @@ function FooterWords({ target }: { target: React.RefObject<HTMLElement | null> }
 
   const line = "w-max select-none whitespace-nowrap font-semibold uppercase leading-[0.88] tracking-[-0.04em] text-white/[0.06]";
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[19.5rem] z-0 md:bottom-[11rem]">
+    // Phone: bottom-12, behind the legal links and copyright (ends level with the copyright). Desktop: anchored to the footer bottom.
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-12 z-0 md:bottom-0">
       <div ref={box} className="mx-auto max-w-[1280px] px-5 md:px-6" style={{ opacity: size ? 1 : 0 }}>
         <motion.p className={line} style={{ x: reduced ? 0 : right, fontSize: size ?? 100 }}>
           By Dents
@@ -447,7 +448,7 @@ export function SingleFooter() {
 
           <Socials className="flex md:hidden" />
 
-          <div className="border-t border-line pb-12 pt-12">
+          <div className="border-t border-line pb-12 pt-9">
             {FX_FOOTER_SIGNATURE ? (
               <FooterSignature />
             ) : (
@@ -455,7 +456,7 @@ export function SingleFooter() {
             )}
             {/* Legal links and copyright face each other on one row (stacked on phones). */}
             <div className={cn((FX_FOOTER_SIGNATURE || SHOW_FOOTER_LABEL) && "mt-4", "flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between")}>
-              <ul className="flex flex-wrap gap-x-6 text-[length:calc(15px*var(--fd-body-scale))] text-ink">
+              <ul className="flex flex-wrap gap-x-6 gap-y-0.5 text-[length:calc(15px*var(--fd-body-scale))] text-ink">
                 {["Privacy policy", "Terms of use", "Accessibility statement", "Cookie choices"].map((l) => (
                   <li key={l}>
                     <a href="#" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:no-underline">
@@ -465,10 +466,14 @@ export function SingleFooter() {
                 ))}
               </ul>
               <p className="text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
-                Copyright © 2027 For Dents. All rights reserved. Powered by{" "}
-                <a href="https://rumiq.ai/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:no-underline">
-                  Rumiq Technologies
-                </a>
+                {/* Phones: two lines (block span); desktop: one line as before. */}
+                <span className="max-md:block">Copyright © 2027 For Dents. All rights reserved.</span>{" "}
+                <span className="whitespace-nowrap max-md:block">
+                  Powered by{" "}
+                  <a href="https://rumiq.ai/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:no-underline">
+                    Rumiq Technologies
+                  </a>
+                </span>
               </p>
             </div>
           </div>

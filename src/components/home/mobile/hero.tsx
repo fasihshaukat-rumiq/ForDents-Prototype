@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { MEDIA } from "@/lib/media";
 import { MediaPlaceholder, Reveal, Sample } from "@/components/site/shared";
 import { useFx } from "@/components/motion/dental-motion";
-import { useLayout } from "@/components/devtools/tweaks-provider";
+import { useLayout, useUi } from "@/components/devtools/tweaks-provider";
 import { IS_SINGLE } from "@/lib/site-mode";
 import {
   EstimatorCard,
@@ -62,11 +62,11 @@ export function PhoneHero() {
   const sub = "mt-3 text-[length:calc(17px*var(--fd-body-scale))] leading-snug text-ink-2";
 
   if (video) {
-    // Calm video hero on phones: same order as desktop, the photo behind, a strong scrim rising from the bottom.
-    // The film stays a tap away (a sheet), so the first screen loads a poster, not a video.
+    // Calm video hero on phones: same order as desktop, the same film behind (a small phone cut, see PhoneHeroFilm), a strong
+    // scrim rising from the bottom. The founder film itself stays a tap away (a sheet).
     return (
       <section className="fd-hero-video fd-hero-phone relative isolate flex min-h-[clamp(540px,70svh,620px)] flex-col justify-end overflow-hidden bg-night px-5 pb-8 pt-24 text-white">
-        <MediaPlaceholder label="Operatory photo" media="operatory" priority sizes="100vw" className="absolute inset-0 !rounded-none [&_img]:object-[40%_58%]" />
+        <PhoneHeroFilm />
         <div
           aria-hidden
           className="absolute inset-0"
@@ -167,6 +167,91 @@ export function PhoneHero() {
       {option !== "d" && <FilmSheet open={open} onOpenChange={setOpen} />}
     </section>
   );
+}
+
+/**
+ * Phone hero background: the desktop film, cut small for phones (MEDIA.filmOperatoryPhone, ~1.4MB). The poster (a frame of the
+ * same film) is the first paint; the clip fades in over 400ms once it plays. No video is requested at all when motion is off
+ * (useFx covers the OS reduced-motion setting and the Dev Tools switch), autoplay is off in Dev Tools, the visitor has Data Saver
+ * on, or the connection is 2g / slow-2g; then the poster stays. The clip pauses off screen and in a hidden tab.
+ */
+function PhoneHeroFilm() {
+  const fx = useFx();
+  const autoplay = useUi().media.autoplay !== "off";
+  const fastNet = React.useSyncExternalStore(subscribeConnection, connectionOk, () => false);
+  const clip = MEDIA.filmOperatoryPhone;
+  const box = React.useRef<HTMLDivElement>(null);
+  const video = React.useRef<HTMLVideoElement>(null);
+  // The desktop and phone heroes are both in the page (CSS hides one), so only mount the clip in the copy that is visible.
+  const [shown, setShown] = React.useState(false);
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const check = () => setShown(el.getClientRects().length > 0);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const play = fx && autoplay && fastNet && shown;
+  // Pause while the hero is off screen or the tab is hidden; resume when both are back.
+  React.useEffect(() => {
+    const v = video.current;
+    const el = box.current;
+    if (!play || !v || !el) return;
+    let inView = true;
+    const sync = () => {
+      if (inView && document.visibilityState === "visible") void v.play().catch(() => {});
+      else v.pause();
+    };
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      sync();
+    });
+    io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [play]);
+  return (
+    <div ref={box} aria-hidden className="absolute inset-0 overflow-hidden bg-night">
+      {/* The first paint. Before hydration the desktop copy shares the page (in a md:hidden box), so from md (768px) up the
+          picture resolves to an empty inline gif and the poster is never fetched on desktop. */}
+      <picture>
+        <source media="(min-width: 768px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+        <img src={clip.poster} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[34%_60%]" />
+      </picture>
+      {play && (
+        <video
+          ref={video}
+          src={clip.src}
+          muted
+          playsInline
+          loop
+          autoPlay
+          preload="auto"
+          onPlaying={() => setReady(true)}
+          className={cn("absolute inset-0 size-full object-cover object-[34%_60%] transition-opacity duration-[400ms]", !ready && "opacity-0")}
+        />
+      )}
+    </div>
+  );
+}
+
+type NetInfo = EventTarget & { saveData?: boolean; effectiveType?: string };
+const netInfo = () => (typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: NetInfo }).connection);
+/** False on Data Saver or a 2g / slow-2g connection (true where the browser doesn't say). */
+function connectionOk() {
+  const c = netInfo();
+  return !c || (!c.saveData && c.effectiveType !== "2g" && c.effectiveType !== "slow-2g");
+}
+function subscribeConnection(cb: () => void) {
+  const c = netInfo();
+  c?.addEventListener("change", cb);
+  return () => c?.removeEventListener("change", cb);
 }
 
 function FilmSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {

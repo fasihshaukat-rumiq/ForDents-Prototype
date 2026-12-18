@@ -127,14 +127,17 @@ export function SingleHeader() {
     <div
       className={cn(
         // fd-deep: header, hero overlay and footer share the theme's deep colour (globals.css); the sections between use the mid one.
-        "fd-deep sticky top-0 z-40",
+        "fd-deep top-0 z-40",
         glass
-          ? "h-0" // takes no space: the card floats over the page
-          : cn("border-b transition-[background-color,border-color,backdrop-filter] duration-200", scrolled ? "border-white/10 bg-night/90 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-night"),
+          ? // Pinned to the screen (fixed), taking no space: the card floats over the page. Fixed, not sticky: on phones a
+            // sticky bar shook while the address bar resized during scrolling (QA 2026-12-18).
+            "fixed inset-x-0 h-0"
+          : cn("sticky border-b transition-[background-color,border-color,backdrop-filter] duration-200", scrolled ? "border-white/10 bg-night/90 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-night"),
       )}
     >
       {!glass && <ScrollProgress />}
-      <div className={glass ? "px-5" : "contents"}>
+      {/* Side gap: 15px on phones, 20px from tablet up. */}
+      <div className={glass ? "px-[15px] md:px-5" : "contents"}>
       <div
         data-scrolled={glass && scrolled ? "" : undefined}
         className={
@@ -288,7 +291,9 @@ export function SingleHeader() {
             </ul>
           </nav>
           <div className="space-y-2 border-t border-line p-5 pb-[max(20px,env(safe-area-inset-bottom))]">
-            {/* Colour: one swatch per offered theme in a 2-column grid (fits 375px), live switching, the menu stays open. */}
+            {/* Colour: one swatch per offered theme in a 2-column grid (fits 375px), live switching, the menu stays open.
+                Hidden 2026-12-18 (final colour locked); shows again when more than one theme is offered. */}
+            {OFFERED_THEMES.length > 1 && (
             <div role="radiogroup" aria-label="Colour" className="pb-2">
               <span className="text-[length:calc(15px*var(--fd-body-scale))] font-medium text-ink">Colour</span>
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -311,6 +316,7 @@ export function SingleHeader() {
                 })}
               </div>
             </div>
+            )}
             {desk && (
               <a href={telHref(desk.cta)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-line text-[length:calc(16px*var(--fd-body-scale))] font-medium">
                 <Phone className="size-4 text-brand" />

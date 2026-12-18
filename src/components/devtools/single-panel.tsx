@@ -19,6 +19,8 @@ import { HERO_DIM_DEFAULT, HERO_DIM_MAX, HERO_DIM_MIN, applyHeroDim, readHeroDim
 
 // Phone: the floating swatch is hidden (max-md:hidden on .fd-theme-fab); the phone menu carries a Theme row instead.
 // The boss only switches between the three colours, so "Hold to see original" is hidden (kept in code).
+/** The whole Theme button and panel (colour picker, accent slider). Off 2026-12-18: the final look is locked. */
+const SHOW_THEME_PANEL = false;
 /** Theme panel: the style switches (final choices are locked in the stores). Only the colour theme picker shows. */
 const SHOW_STYLE_SWITCHES = false;
 const SHOW_HOLD_ORIGINAL = false;
@@ -75,6 +77,8 @@ export function SingleDevTools() {
   }, []);
 
   const pos = side === "left" ? "left-5" : "right-5";
+  // Final look locked (2026-12-18): the Theme button and panel are hidden. SHOW_THEME_PANEL = true brings them back.
+  if (!SHOW_THEME_PANEL) return null;
   return (
     <>
       <ThemeStyle tweaks={live} />

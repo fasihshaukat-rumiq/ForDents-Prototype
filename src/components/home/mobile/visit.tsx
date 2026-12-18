@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconBadge } from "@/components/site/icons";
 import { cn } from "@/lib/utils";
 import { Sample } from "@/components/site/shared";
@@ -23,6 +24,32 @@ export function PhoneVisit() {
   const fx = useFx();
   const b = useBooking();
   const dayRef = React.useRef<HTMLDivElement>(null);
+  // Day strip: which days are in view (for the range label and the week arrows). QA 2026-12-18: nothing showed that
+  // more dates exist past the edge; now the range, ‹ › week arrows and a peeking next day do.
+  const [view, setView] = React.useState({ first: 0, last: 4, start: true, end: false });
+  const measureDays = React.useCallback(() => {
+    const el = dayRef.current;
+    if (!el || el.children.length < 2) return;
+    const step = (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
+    const first = Math.round(el.scrollLeft / step);
+    const fit = Math.max(1, Math.floor((el.clientWidth - 20) / step));
+    setView({ first, last: Math.min(el.children.length - 1, first + fit - 1), start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+  }, []);
+  React.useEffect(() => {
+    measureDays();
+    const el = dayRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measureDays);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measureDays, b.days.length]);
+  const fxOn = useFx();
+  const weekStep = (dir: 1 | -1) => {
+    const el = dayRef.current;
+    if (!el || el.children.length < 2) return;
+    const step = (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
+    el.scrollBy({ left: dir * step * 5, behavior: fxOn ? "smooth" : "auto" });
+  };
   const timeRef = React.useRef<HTMLDivElement>(null);
   const typeNav = useRadioNav(VISIT_TYPES.length, VISIT_TYPES.findIndex((v) => v.id === b.type), (i) => b.patch({ typePick: VISIT_TYPES[i].id }));
   const dayNav = useRadioNav(10, b.day, (i) => b.patch({ day: i }), (i) => !b.days.length || DAY_LEFT[i] === 0);
@@ -94,15 +121,32 @@ export function PhoneVisit() {
 
           <div className="-mx-5">
             <div className="px-5">
-              <p className={LABEL}>
-                <span className={STEP_NO}>2 ·</span>Pick a day
-                <Sample />
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className={LABEL}>
+                  <span className={STEP_NO}>2 ·</span>Pick a day
+                  <Sample />
+                </p>
+                {/* Week arrows: one week back / forward. Greyed out at either end. */}
+                <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" onClick={() => weekStep(-1)} disabled={view.start} aria-label="Earlier dates" className="grid size-11 place-items-center rounded-full border border-line text-ink disabled:opacity-35">
+                    <ChevronLeft aria-hidden className="size-5" />
+                  </button>
+                  <button type="button" onClick={() => weekStep(1)} disabled={view.end} aria-label="Later dates" className="grid size-11 place-items-center rounded-full border border-line text-ink disabled:opacity-35">
+                    <ChevronRight aria-hidden className="size-5" />
+                  </button>
+                </div>
+              </div>
+              {b.days.length > 0 && (
+                <p aria-live="polite" className="mt-1 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
+                  {fmtDate(b.days[view.first], { weekday: "short", month: "short", day: "numeric" })} – {fmtDate(b.days[view.last], { weekday: "short", month: "short", day: "numeric" })}
+                  {!view.end && <span className="text-ink-2/80"> · swipe for more dates</span>}
+                </p>
+              )}
               <div className="mt-2">
                 <NextChip label={b.next?.label ?? null} onClick={b.pickNext} />
               </div>
             </div>
-            <div ref={dayRef} data-lenis-prevent-horizontal role="radiogroup" aria-label="Pick a day" className="mt-3 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div ref={dayRef} onScroll={measureDays} data-lenis-prevent-horizontal role="radiogroup" aria-label="Pick a day" className="mt-3 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {(b.days.length ? b.days : Array.from({ length: 10 }, () => null)).map((d, i) => {
                 const left = DAY_LEFT[i];
                 const full = !d || left === 0;
@@ -116,7 +160,8 @@ export function PhoneVisit() {
                     onClick={() => b.patch({ day: i })}
                     aria-label={d ? `${fmtDate(d, { weekday: "long", month: "long", day: "numeric" })}, ${full ? "full" : `${left} left`}` : undefined}
                     className={cn(
-                      "flex min-h-[72px] w-[68px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl border-2 text-center",
+                      // 60px wide: five days fit and the sixth visibly peeks in at the edge (a hint that there are more).
+                      "flex min-h-[72px] w-[60px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl border-2 text-center",
                       on ? "border-brand bg-brand text-white" : full ? "border-line bg-mist text-ink-2" : "border-line",
                     )}
                   >

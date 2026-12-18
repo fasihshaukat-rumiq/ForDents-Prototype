@@ -9,6 +9,8 @@ import { navClick } from "../shared/scroll-nav";
 
 const TEXT_FIELD = 'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"]';
 
+const PILL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
 const onScreen = (el: Element | null) => {
   if (!el) return false;
   const r = el.getBoundingClientRect();
@@ -17,7 +19,8 @@ const onScreen = (el: Element | null) => {
 
 /**
  * Phone "Book a visit": one compact floating pill, bottom-right (replaces the full-width bar in single mode; the old
- * PhoneBottomBar stays in bottom-bar.tsx). Hidden over the hero, the booking section and the footer, while typing,
+ * PhoneBottomBar stays in bottom-bar.tsx). Hidden over the hero, the booking section, the footer and any [data-fd-hide-pill]
+ * block (the financing calculator), while typing,
  * and while the plan drawer or menu is open. Fades in with an 8px rise (200ms; reduced motion: fade only).
  */
 export function PhoneBookPill() {
@@ -32,7 +35,10 @@ export function PhoneBookPill() {
     const update = () => {
       const hero = document.getElementById("about");
       const heroGone = !!hero && hero.getBoundingClientRect().bottom < 0;
-      const blocked = onScreen(document.getElementById("visit")) || onScreen(document.querySelector("footer"));
+      const blocked =
+        onScreen(document.getElementById("visit")) ||
+        onScreen(document.querySelector("footer")) ||
+        [...document.querySelectorAll("[data-fd-hide-pill]")].some(onScreen); // e.g. the financing calculator
       setShow(heroGone && !blocked);
       setSheet(!!document.querySelector('[role="dialog"]:not([data-fd-devtools] [role="dialog"])'));
     };
@@ -78,9 +84,11 @@ export function PhoneBookPill() {
       tabIndex={visible ? 0 : -1}
       className={cn(
         "fixed right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-brand px-5 text-[length:calc(15px*var(--fd-body-scale))] font-semibold text-white shadow-[0_10px_28px_-8px_rgba(11,17,20,0.45)] hover:bg-brand-hover md:hidden",
-        "bottom-[calc(16px+env(safe-area-inset-bottom))] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
-        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0 motion-reduce:translate-y-0",
+        "bottom-[calc(16px+env(safe-area-inset-bottom))]",
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0 motion-reduce:translate-y-0 [html[data-fd-reduced]_&]:translate-y-0",
       )}
+      // Inline, so the fade wins over the global brand-button transition in globals.css (which leaves opacity out).
+      style={{ transition: `opacity 200ms ${PILL_EASE}, transform 200ms ${PILL_EASE}, background-color 200ms` }}
     >
       <Cal aria-hidden className="size-[18px]" strokeWidth={ICON_STROKE} />
       Book a visit

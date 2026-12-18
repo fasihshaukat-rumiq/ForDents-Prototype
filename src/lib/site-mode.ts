@@ -43,7 +43,8 @@ export const THEMES = [
 ] as const;
 export type ThemeKey = (typeof THEMES)[number]["key"];
 /** The default is Aqua clinic. ("mix" below is unused: Aqua clinic as the base, with section-scoped Sky (information) and Rose (warmth) tones (see globals.css, data-fd-tone); not offered in the picker and not accepted from ?theme= or a saved pick.) */
-export const DEFAULT_THEME: ThemeKey = "aqua";
+/** Final (2026-12-18): Navy & gold for everyone. */
+export const DEFAULT_THEME: ThemeKey = "navy";
 export const THEME_STORAGE_KEY = "fordents-theme-v2";
 
 /** Themes the boss can pick. Rose gold and (since 2026-12-17) Sky dental are hidden, kept in code; a saved or linked hidden theme falls back to the default.
@@ -52,7 +53,8 @@ export const THEME_STORAGE_KEY = "fordents-theme-v2";
 // Aqua & coral hidden 2026-12-17 (kept in code). The four colour-theory Aqua variants (mint, periwinkle, rose, lime) added.
 // Mint, periwinkle, rose, tangerine and orchid hidden (kept in code). Sand and clay: muted earth tones from colour research.
 // Muhammad (2026-12-17) likes three: Aqua clinic, Aqua & clay, Navy & gold. The others are hidden (kept in code).
-export const OFFERED_THEMES: readonly ThemeKey[] = ["aqua", "aquaclay", "navy"];
+// Final decision (2026-12-18): Navy & gold only, gold 25% lighter. Aqua clinic and Aqua & clay hidden too (kept in code).
+export const OFFERED_THEMES: readonly ThemeKey[] = ["navy"];
 
 export function parseTheme(v: unknown): ThemeKey | null {
   return OFFERED_THEMES.includes(v as ThemeKey) ? (v as ThemeKey) : null;
@@ -93,6 +95,8 @@ export const ACCENT_DENSITY_KEY = "fordents-accent-tones";
 /** Starting tone per palette (Muhammad, 2026-12-17): Aqua & clay and Navy & gold 25% lighter; the rest original. */
 export const ACCENT_TONE_START: Partial<Record<ThemeKey, number>> = { aquaclay: -25, navy: -25 };
 export const accentToneStart = (key: ThemeKey) => ACCENT_TONE_START[key] ?? ACCENT_TONE_DEFAULT;
+/** Final (2026-12-18): the accent is fixed at each palette's starting tone (Navy & gold: 25% lighter); saved slider values are ignored. */
+export const ACCENT_TONE_LOCKED = true;
 /** % darker each accent can go and still read on the teal panels (3:1+). Beyond it the slider still works, with a warning. */
 export const ACCENT_DARK_SAFE: Partial<Record<ThemeKey, number>> = { aqua: 15, aquagold: 15, navy: 25, aqualime: 15, aquasun: 15, aquasand: 10, aquaclay: 5, aquatangerine: 0, aquaorchid: 0 };
 export const ACCENT_DENSITY_THEMES = Object.keys(ACCENT_DARK_SAFE) as ThemeKey[];
@@ -104,7 +108,7 @@ export function accentFor(key: ThemeKey, tone: number) {
   return t < 0 ? mix(glow, "#FFFFFF", 1 + t / 100) : mix(glow, "#000000", 1 - t / 100);
 }
 /** Themes that take the accent tone, for the inline script in layout.tsx. */
-export const ACCENT_DENSITY_JSON = JSON.stringify({ themes: ACCENT_DENSITY_THEMES, key: ACCENT_DENSITY_KEY, min: ACCENT_TONE_MIN, max: ACCENT_TONE_MAX, start: ACCENT_TONE_START });
+export const ACCENT_DENSITY_JSON = JSON.stringify({ themes: ACCENT_DENSITY_THEMES, key: ACCENT_DENSITY_KEY, min: ACCENT_TONE_MIN, max: ACCENT_TONE_MAX, start: ACCENT_TONE_START, locked: ACCENT_TONE_LOCKED });
 
 export function themeColors(key: ThemeKey): Colors {
   const name = THEMES.find((t) => t.key === key)!.palette;

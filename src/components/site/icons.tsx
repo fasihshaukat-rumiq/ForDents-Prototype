@@ -92,6 +92,19 @@ export function IconBadge({
   variant?: "square" | "hex";
   className?: string;
 }) {
+  if (variant === "hex" && tone === "dark") {
+    // On navy: gold outline and gold icon. A gold fill layer (fd-hex-fill) and the icon (fd-hex-icon) are driven by the parent's
+    // hover in CSS, opacity only (globals.css, "How we work").
+    return (
+      <span aria-hidden className={cn("relative grid size-10 shrink-0 place-items-center text-glow", className)}>
+        <svg viewBox="0 0 40 40" className="absolute inset-0 size-10" fill="none">
+          <polygon className="fd-hex-fill" points="20,1.5 36.5,10.75 36.5,29.25 20,38.5 3.5,29.25 3.5,10.75" fill="var(--color-glow)" stroke="none" />
+          <polygon points="20,1.5 36.5,10.75 36.5,29.25 20,38.5 3.5,29.25 3.5,10.75" stroke="var(--color-glow)" strokeOpacity="0.7" strokeWidth={ICON_STROKE} strokeLinejoin="round" />
+        </svg>
+        <Icon className="fd-hex-icon relative size-5" strokeWidth={ICON_STROKE} />
+      </span>
+    );
+  }
   if (variant === "hex") {
     return (
       <span aria-hidden className={cn("relative grid size-10 shrink-0 place-items-center text-brand", className)}>
