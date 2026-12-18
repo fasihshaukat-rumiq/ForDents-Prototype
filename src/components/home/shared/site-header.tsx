@@ -3,7 +3,13 @@
 import { LogoHorizontalWhite } from "@/components/site/brand-logo";
 import * as React from "react";
 import { motion, useScroll } from "motion/react";
-import { ArrowUpRight, ChevronDown, ClipboardList, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { SERVICE_ICONS, USE_CUSTOM_ICONS } from "@/components/site/icons";
+import { DARK_ICON_VARS } from "@/components/site/brand-icons/brand-icon";
+
+// Concept icons come from the site registry (custom For Dents set, or lucide when USE_CUSTOM_ICONS is off).
+const Phone = SERVICE_ICONS.call;
+const ClipboardList = SERVICE_ICONS.plan;
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useBrand, useTweaks, useUi } from "@/components/devtools/tweaks-provider";
@@ -77,7 +83,8 @@ function useScrolled() {
   return s;
 }
 
-const LINK = "relative inline-flex min-h-11 items-center whitespace-nowrap text-[length:calc(13px*var(--fd-body-scale))] transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-white after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] hover:text-white";
+// Medium (500), like the phone number and "My plan" beside it, so the whole header reads at one weight (user review 2026-12-18).
+const LINK = "relative inline-flex min-h-11 items-center whitespace-nowrap text-[length:calc(13px*var(--fd-body-scale))] font-medium transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-white after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] hover:text-white";
 
 /** Glass header links: a frosted pill marks the section in view (no underline). */
 const GLASS_LINK = "rounded-full px-2.5 after:hidden hover:bg-white/10 xl:px-3";
@@ -136,16 +143,16 @@ export function SingleHeader() {
       )}
     >
       {!glass && <ScrollProgress />}
-      {/* Side gap: 15px on phones, 20px from tablet up. */}
-      <div className={glass ? "px-[15px] md:px-5" : "contents"}>
+      {/* Side gap: 15px on phones, 30px from tablet up. The footer's content edges are built from this gap (site-footer.tsx). */}
+      <div className={glass ? "px-[15px] md:px-[30px]" : "contents"}>
       <div
         data-scrolled={glass && scrolled ? "" : undefined}
         className={
           glass
             ? "fd-glass relative grid h-14 grid-cols-[1fr_auto] items-center gap-3 rounded-b-[24px] px-3 md:h-16 md:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
             : // Full width, with the logo and "Book a call" at the same spots as in the Glass header (20px gap + 1px border + 12px pad = 33px
-            // on phone; 20 + 1 + 24 = 45px on desktop).
-            "grid h-14 grid-cols-[1fr_auto] items-center gap-3 px-[33px] md:h-16 md:px-[45px] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+            // on phone; 30 + 1 + 24 = 55px on desktop).
+            "grid h-14 grid-cols-[1fr_auto] items-center gap-3 px-[33px] md:h-16 md:px-[55px] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
         }
       >
         <a href="#top" aria-label={`${brand.name} home`} className="flex min-h-11 shrink-0 justify-self-start text-white items-center gap-2 whitespace-nowrap text-[length:calc(21px*var(--fd-body-scale))] font-semibold tracking-[-0.01em]">
@@ -207,10 +214,11 @@ export function SingleHeader() {
               href={telHref(desk.cta)}
               aria-label={`Call the service desk, ${desk.cta}`}
               // 1024-1279px: hidden so the centred menu has room (the service-desk number is still in the footer and the booking section).
-              className={cn("lg:max-xl:hidden max-lg:px-0 relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:text-white")}
+              className={cn("lg:max-xl:hidden max-lg:px-0 relative inline-flex min-h-11 items-center whitespace-nowrap", USE_CUSTOM_ICONS ? "gap-2" : "gap-1.5", " rounded-full px-2 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:text-white")}
             >
               <span className="grid size-11 place-items-center min-[1680px]:size-auto">
-                <Phone aria-hidden className="size-[18px] text-white min-[1680px]:size-4" />
+                {/* 24px drawing, 2px line: balances the 13px medium label (header review 2026-12-18). */}
+                <Phone aria-hidden className={USE_CUSTOM_ICONS ? "size-6 text-white" : "size-[18px] text-white min-[1680px]:size-4"} style={DARK_ICON_VARS} />
               </span>
               <span className="hidden min-[1680px]:inline">{desk.cta}</span>
               <Sample className="max-[1679px]:absolute max-[1679px]:-bottom-0.5 max-[1679px]:left-1/2 max-[1679px]:ml-0 max-[1679px]:-translate-x-1/2 max-[1679px]:px-1 max-[1679px]:py-px max-[1679px]:text-[8px]" />
@@ -224,7 +232,7 @@ export function SingleHeader() {
             className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2.5 text-[length:calc(13px*var(--fd-body-scale))] font-medium text-white/80 hover:bg-white/10 hover:text-white"
           >
             <span className="relative grid size-6 place-items-center">
-              <ClipboardList aria-hidden className="size-[18px]" />
+              <ClipboardList aria-hidden className={USE_CUSTOM_ICONS ? "size-6" : "size-[18px]"} style={DARK_ICON_VARS} />
               {count > 0 && (
                 <span key={count} className="absolute -right-2 -top-2 grid size-4.5 place-items-center rounded-full bg-white text-[10px] font-semibold text-brand animate-in zoom-in-50 duration-300">
                   {count}

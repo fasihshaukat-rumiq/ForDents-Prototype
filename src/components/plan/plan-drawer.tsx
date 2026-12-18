@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Check, ClipboardList, Plus, Trash2, X } from "lucide-react";
+import { Check, Plus, Trash2, X } from "lucide-react";
+import { SERVICE_ICONS } from "@/components/site/icons";
+
+// My Practice Plan: the concept icon comes from the site registry (custom set, or lucide when USE_CUSTOM_ICONS is off).
+const ClipboardList = SERVICE_ICONS.plan;
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { DUR, EASE, SPRING } from "@/lib/motion";

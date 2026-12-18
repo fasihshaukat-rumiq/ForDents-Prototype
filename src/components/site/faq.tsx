@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { CHECKLIST, FAQS } from "@/lib/data";
 import { DUR, EASE } from "@/lib/motion";
 import { Eyebrow, PlusMinus, Reveal, Sample } from "./shared";
+import { USE_CUSTOM_ICONS } from "@/components/site/icons";
 import { ToothMark, useFx } from "@/components/motion/dental-motion";
 
 /** FAQ accordion with the opening-checklist lead magnet. Shared by all variants. */
@@ -55,7 +56,7 @@ export function Faq({
               )}
             >
               <span className={cn("grid size-11 place-items-center rounded-full", dark ? "bg-glow text-ink" : "bg-brand text-white")}>
-                <ToothMark className="size-5" />
+                <ToothMark className={USE_CUSTOM_ICONS ? "size-10" : "size-5"} />
               </span>
               <p className="mt-5 text-xl font-semibold tracking-tight">{CHECKLIST.title}</p>
               <p className={cn("mt-2 text-[length:calc(15px*var(--fd-body-scale))] leading-relaxed", dark ? "text-white/65" : "text-ink-2")}>

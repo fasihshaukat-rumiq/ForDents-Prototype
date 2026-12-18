@@ -2,19 +2,20 @@
 
 import * as React from "react";
 import { motion } from "motion/react";
-import {
-  Armchair,
-  Bell,
-  CalendarDays,
-  Check,
-  FileText,
-  Landmark,
-  MapPin,
-  Search,
-  Truck,
-  Video,
-  Wrench,
-} from "lucide-react";
+import { Check, Search } from "lucide-react";
+import { SERVICE_ICONS, USE_CUSTOM_ICONS } from "@/components/site/icons";
+import { DARK_ICON_VARS } from "@/components/site/brand-icons/brand-icon";
+
+// Concept icons come from the site registry (the For Dents set, or the previous lucide icons when USE_CUSTOM_ICONS is off).
+const Armchair = SERVICE_ICONS.equipment;
+const CalendarDays = SERVICE_ICONS.booking;
+const FileText = SERVICE_ICONS.design;
+const Landmark = SERVICE_ICONS.financing;
+const MapPin = SERVICE_ICONS["map-pin"];
+const Truck = SERVICE_ICONS.delivery;
+const Video = SERVICE_ICONS.triage;
+const Bell = SERVICE_ICONS.notify;
+const Wrench = SERVICE_ICONS.aftercare;
 import { cn } from "@/lib/utils";
 import { usePacks } from "@/components/devtools/tweaks-provider";
 import { ToothMark, useFx } from "@/components/motion/dental-motion";
@@ -45,7 +46,7 @@ function Window({ title, icon: Icon, children, className }: { title: string; ico
           <span className="size-2.5 rounded-full bg-white/15" />
           <span className="size-2.5 rounded-full bg-white/15" />
         </span>
-        <Icon className="ml-2 size-3.5 text-glow" />
+        <Icon className={cn("ml-2 text-glow", USE_CUSTOM_ICONS ? "size-4" : "size-3.5")} style={DARK_ICON_VARS} />
         <span className="text-[12px] font-medium text-white/70">{title}</span>
       </div>
       {/* Phone: the body takes the space left under the title bar, so nothing hangs off the bottom. */}
@@ -111,8 +112,8 @@ function LeaseVisual() {
             className="absolute -translate-x-1/2 -translate-y-full"
             style={{ left: p.x, top: p.y }}
           >
-            <span className={cn("relative grid size-8 place-items-center rounded-full", p.on ? "bg-glow text-ink" : "bg-white/15 text-white")}>
-              <MapPin className="size-4" />
+            <span className={cn("relative grid size-8 place-items-center rounded-full", p.on ? (USE_CUSTOM_ICONS ? "bg-glow text-brand" : "bg-glow text-ink") : "bg-white/15 text-white")}>
+              <MapPin className={USE_CUSTOM_ICONS ? "size-7" : "size-4"} style={p.on ? undefined : DARK_ICON_VARS} />
               {p.on && <span className="absolute inset-0 rounded-full bg-glow/40 motion-safe:animate-ping motion-safe:[animation-iteration-count:3]" />}
             </span>
           </motion.span>
@@ -343,7 +344,7 @@ function MarketingVisual() {
         <Item className="mt-3 rounded-2xl bg-white p-3 text-ink">
           <div className="flex items-center gap-2">
             <span className="grid size-8 place-items-center rounded-lg bg-brand text-white">
-              <ToothMark className="size-4" />
+              <ToothMark className={USE_CUSTOM_ICONS ? "size-6" : "size-4"} />
             </span>
             <div>
               <p className="text-[12px] font-semibold leading-tight">Your Practice</p>
@@ -363,7 +364,7 @@ function MarketingVisual() {
       <Stagger delay={0.5} className="absolute right-0 top-[18%] hidden sm:block">
         <Item className="flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-ink shadow-xl">
           <span className="grid size-8 place-items-center rounded-full bg-brand-tint text-brand">
-            <Bell className="size-4" />
+            <Bell className={USE_CUSTOM_ICONS ? "size-6" : "size-4"} />
           </span>
           <div>
             <p className="text-[12px] font-semibold leading-tight">New booking</p>
@@ -398,7 +399,7 @@ function AftercareVisual() {
                   done ? "bg-glow text-ink" : "bg-white/10 text-white/60 ring-1 ring-white/15",
                 )}
               >
-                {done ? <Check className="size-4" /> : <s.icon className="size-4" />}
+                {done ? <Check className="size-4" /> : <s.icon className={USE_CUSTOM_ICONS ? "size-7" : "size-4"} style={DARK_ICON_VARS} />}
               </span>
               <div className="pt-1">
                 <p className={cn("text-[13px] font-semibold", done ? "text-white" : "text-white/60")}>{s.t}</p>

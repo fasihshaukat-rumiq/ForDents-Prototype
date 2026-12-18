@@ -1,0 +1,46 @@
+/* Icons lab only.
+   Draw-on: every drawn element has pathLength=1, so one dash rule draws any shape. 600ms on the site's ease;
+   the navy line first, the fine detail just after, the gold last. B's solid fill fades in under the line.
+
+   End state: the dash pattern lives only inside the keyframes and the fill mode is "backwards", so once the
+   animation ends no dasharray or dashoffset is left on any element. Lines are then drawn as plain strokes:
+   no seam where a circle starts, no overlapping caps at a path's start point. */
+
+@keyframes draw {
+  from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.play [data-layer="frame"],
+.play [data-layer="base"] > *,
+.play [data-layer="detail"] > *,
+.play [data-layer="accent"] > * {
+  animation: draw 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.play [data-layer="frame"] { animation-duration: 700ms; }
+.play [data-layer="frame"] ~ svg [data-layer="base"] > * { animation-delay: 120ms; }
+.play [data-layer="detail"] > * { animation-delay: 220ms; }
+.play [data-layer="accent"] > * { animation-delay: 360ms; animation-duration: 480ms; }
+.play [data-layer="fill"] { animation: fade 420ms ease-out 260ms backwards; }
+
+/* Hover: a 1px lift, nothing else. */
+.lift > svg {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lift:hover > svg {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play [data-layer] > *,
+  .play [data-layer="frame"],
+  .play [data-layer="fill"] {
+    animation: none;
+  }
+  .lift > svg { transition: none; }
+  .lift:hover > svg { transform: none; }
+}

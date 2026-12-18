@@ -3,7 +3,8 @@
 import { PriceRange } from "@/components/motion/price-count";
 import { PacksSubLine } from "@/components/motion/scrub-words";
 import * as React from "react";
-import { Check, ChevronLeft, ChevronRight, CircleCheck, Recycle, ShieldCheck, Truck } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, CircleCheck, Recycle } from "lucide-react";
+import { ConceptIcon, SERVICE_ICONS, USE_CUSTOM_ICONS } from "@/components/site/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { usePacksStyle } from "@/lib/packs-style";
 import { useOsReducedMotion, useReducedPreview } from "@/components/devtools/tweaks-provider";
@@ -59,12 +60,12 @@ function PackCard({ p, i, className }: { p: Pack; i: number; className?: string 
         ))}
       </ul>
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 px-7 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
-        <span className="inline-flex items-center gap-1.5">
-          <Truck className="size-3.5" /> Installed in {p.lead}
+        {/* Icon 16 + gap 4 = the lucide 14 + gap 6, so the row keeps its width and never wraps. */}<span className={USE_CUSTOM_ICONS ? "inline-flex items-center gap-1" : "inline-flex items-center gap-1.5"}>
+          <SERVICE_ICONS.delivery className={USE_CUSTOM_ICONS ? "size-4" : "size-3.5"} /> Installed in {p.lead}
           <Sample className="ml-0" />
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="size-3.5" /> Warranty included
+        {/* Icon 16 + gap 4 = the lucide 14 + gap 6, so the row keeps its width and never wraps. */}<span className={USE_CUSTOM_ICONS ? "inline-flex items-center gap-1" : "inline-flex items-center gap-1.5"}>
+          <SERVICE_ICONS.warranty className={USE_CUSTOM_ICONS ? "size-4" : "size-3.5"} /> Warranty included
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-7 pb-6 pt-4">
@@ -231,9 +232,13 @@ export function PricedPacks() {
         {/* Certified pre-owned */}
         <Reveal className="mt-5">
           <div className="fd-card shadow-card flex flex-col gap-5 rounded-panel bg-mist p-7 md:flex-row md:items-center">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-brand ring-1 ring-line">
-              <Recycle className="size-6" strokeWidth={1.5} />
-            </span>
+            {USE_CUSTOM_ICONS ? (
+              <ConceptIcon name="preowned" look="B" size={48} className="text-brand" />
+            ) : (
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-brand ring-1 ring-line">
+                <Recycle className="size-6" strokeWidth={1.5} />
+              </span>
+            )}
             <div className="flex-1">
               <p className="text-[length:calc(19px*var(--fd-body-scale))] font-semibold">
                 Certified pre-owned
@@ -339,9 +344,13 @@ function PreOwnedMinimal() {
   return (
     <Reveal className="mt-5">
       <div className="flex flex-col gap-5 rounded-[24px] bg-surface p-7 ring-1 ring-line md:flex-row md:items-center">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-mist text-brand">
-          <Recycle className="size-6" strokeWidth={1.5} />
-        </span>
+        {USE_CUSTOM_ICONS ? (
+          <ConceptIcon name="preowned" look="B" size={48} className="text-brand" />
+        ) : (
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-mist text-brand">
+            <Recycle className="size-6" strokeWidth={1.5} />
+          </span>
+        )}
         <div className="flex-1">
           <p className="text-[length:calc(19px*var(--fd-body-scale))] font-semibold">
             Certified pre-owned

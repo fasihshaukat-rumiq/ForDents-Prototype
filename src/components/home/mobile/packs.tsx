@@ -7,7 +7,7 @@ import { Check, ChevronRight, CircleCheck } from "lucide-react";
 import { motion } from "motion/react";
 import { usePacksStyle } from "@/lib/packs-style";
 import { useCardRise } from "../desktop/packs";
-import { IconBadge, SERVICE_ICONS } from "@/components/site/icons";
+import { IconBadge, SERVICE_ICONS, USE_CUSTOM_ICONS } from "@/components/site/icons";
 import { cn } from "@/lib/utils";
 import { monthlyPayment } from "@/lib/data";
 import { PACK_MEDIA } from "@/lib/media";
@@ -97,12 +97,12 @@ export function PhonePacks() {
                 ))}
               </ul>
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 px-5 text-[length:calc(13px*var(--fd-body-scale))] text-ink-2">
-                <span className="inline-flex items-center gap-1.5">
-                  <SERVICE_ICONS.delivery className="size-3.5" /> Installed in {p.lead}
+                {/* Icon 16 + gap 4 = the lucide 14 + gap 6, so the row keeps its width and never wraps. */}<span className={USE_CUSTOM_ICONS ? "inline-flex items-center gap-1" : "inline-flex items-center gap-1.5"}>
+                  <SERVICE_ICONS.delivery className={USE_CUSTOM_ICONS ? "size-4" : "size-3.5"} /> Installed in {p.lead}
                   <Sample className="ml-0" />
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <SERVICE_ICONS.warranty className="size-3.5" /> Warranty included
+                {/* Icon 16 + gap 4 = the lucide 14 + gap 6, so the row keeps its width and never wraps. */}<span className={USE_CUSTOM_ICONS ? "inline-flex items-center gap-1" : "inline-flex items-center gap-1.5"}>
+                  <SERVICE_ICONS.warranty className={USE_CUSTOM_ICONS ? "size-4" : "size-3.5"} /> Warranty included
                 </span>
               </div>
               <div className="mt-auto flex flex-col items-center gap-3 px-5 pb-5 pt-5">
@@ -141,7 +141,7 @@ function PreOwned({ minimal = false }: { minimal?: boolean }) {
         onClick={() => setOpen(true)}
         className={cn("flex min-h-16 w-full items-center gap-4 p-4 text-left", minimal ? "rounded-[24px] bg-surface ring-1 ring-line" : "fd-card rounded-panel bg-mist")}
       >
-        <IconBadge icon={SERVICE_ICONS.preowned} size="md" />
+        <IconBadge icon={SERVICE_ICONS.preowned} size="md" look="B" />
         <span className="min-w-0 flex-1 text-[length:calc(16px*var(--fd-body-scale))] font-semibold">
           Certified pre-owned
           <Sample />

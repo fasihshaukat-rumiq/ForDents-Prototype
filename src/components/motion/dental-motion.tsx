@@ -10,6 +10,8 @@ import {
   useTransform,
 } from "motion/react";
 import { cn } from "@/lib/utils";
+import { sizeFromClass, USE_CUSTOM_ICONS } from "@/components/site/icons";
+import { BrandIcon, MONO_ICON_VARS } from "@/components/site/brand-icons/brand-icon";
 import { PHASES, PHASE_SHORT } from "@/lib/data";
 import { usePhaseIcons } from "@/lib/icon-set";
 import { DUR, EASE, SCROLL_SMOOTH, SPRING, STAGGER } from "@/lib/motion";
@@ -46,6 +48,12 @@ const MOLAR =
 export function ToothMark({ draw = false, className, delay = 0 }: { draw?: boolean; className?: string; delay?: number }) {
   const fx = useFx("draw");
   const speed = useMotionSpeed();
+  if (USE_CUSTOM_ICONS) {
+    // The For Dents tooth (brand-icons), one colour and no fill: white on navy, navy on white (it follows currentColor).
+    // Drawn at its rendered size so the right master and line weight apply. Its parents keep their own pop-in motion.
+    const cls = cn("size-5", className);
+    return <BrandIcon name="tooth" look="A" size={sizeFromClass(cls) ?? 20} detailed={false} className={cn("shrink-0", cls)} style={MONO_ICON_VARS} />;
+  }
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden className={cn("size-5", className)}>
       <motion.path
@@ -282,7 +290,7 @@ export function PhasePath({ active, runKey, dark }: { active: readonly string[];
             transition={{ x: hop, opacity: { duration: DUR.ui }, y: { duration: DUR.ui, ease: EASE.ui } }}
           >
             <span className={cn("grid size-7 place-items-center rounded-full shadow-[0_6px_16px_rgba(11,17,20,0.25)]", dark ? "bg-white text-ink" : "bg-ink text-white")}>
-              {tour.marker === "dot" ? <span aria-hidden className="size-2.5 rounded-full bg-current" /> : <ToothMark className="size-4" />}
+              {tour.marker === "dot" ? <span aria-hidden className="size-2.5 rounded-full bg-current" /> : <ToothMark className={USE_CUSTOM_ICONS ? "size-6" : "size-4"} />}
             </span>
             <span className={cn("h-3 w-px bg-gradient-to-b to-transparent", dark ? "from-white/60" : "from-ink/50")} />
           </motion.span>

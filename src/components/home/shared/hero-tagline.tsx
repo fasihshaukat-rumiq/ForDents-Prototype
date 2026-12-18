@@ -3,6 +3,7 @@
 import * as React from "react";
 import { motion } from "motion/react";
 import { ToothMark } from "@/components/motion/dental-motion";
+import { USE_CUSTOM_ICONS } from "@/components/site/icons";
 import { FX_HERO_TAGLINE, HERO_ACCENT, useFxReduced } from "@/components/motion/fx";
 import { cn } from "@/lib/utils";
 
@@ -43,10 +44,11 @@ export function HeroTagline({ className, small }: { className?: string; small?: 
       <motion.span aria-hidden className={wordCls} style={ink} {...word(-18, 0.15)}>By Dents</motion.span>
       <motion.span
         aria-hidden
-        className="grid place-items-center"
+        // The custom tooth is drawn 2px larger (16 / 20, drawing sizes only); -1px each side keeps the pill exactly as wide.
+        className={cn("grid place-items-center", USE_CUSTOM_ICONS && "-mx-px")}
         {...(on ? { initial: { opacity: 0, scale: 0.6 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0.45, delay: 0.55, ease: EASE } } : {})}
       >
-        <ToothMark className={cn(night ? "text-[var(--fd-night)]" : "text-white", small ? "size-3.5" : "size-[18px]")} />
+        <ToothMark className={cn(night ? "text-[var(--fd-night)]" : "text-white", small ? (USE_CUSTOM_ICONS ? "size-4" : "size-3.5") : USE_CUSTOM_ICONS ? "size-5" : "size-[18px]")} />
       </motion.span>
       <motion.span aria-hidden className={wordCls} style={ink} {...word(18, 0.15)}>For Dents</motion.span>
     </p>

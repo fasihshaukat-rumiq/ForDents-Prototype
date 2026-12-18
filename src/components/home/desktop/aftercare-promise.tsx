@@ -6,9 +6,9 @@ import { useResponse } from "@/components/devtools/tweaks-provider";
 import { Reveal, Sample } from "@/components/site/shared";
 
 const PROMISE = [
-  { icon: SERVICE_ICONS.service, big: "4 hrs", t: "Video triage", d: "A technician on video within 4 business hours." },
+  { icon: SERVICE_ICONS.triage, big: "4 hrs", t: "Video triage", d: "A technician on video within 4 business hours." },
   { icon: SERVICE_ICONS.aftercare, big: "Next day", t: "On-site visit", d: "Next business day across Florida, Georgia, North & South Carolina." },
-  { icon: SERVICE_ICONS.time, big: "Same day", t: "Loaner handpieces", d: "Shipped the day yours goes in for repair." },
+  { icon: SERVICE_ICONS.loaner, big: "Same day", t: "Loaner handpieces", d: "Shipped the day yours goes in for repair." },
   { icon: SERVICE_ICONS.warranty, big: "US", t: "Our own technicians", d: "Factory-trained, based in the states we serve." },
 ];
 
@@ -39,7 +39,7 @@ export function AfterCarePromise() {
           {promise.map((p, i) => (
             <Reveal key={p.t} delay={i * 0.06} className="bg-night">
               <div className="flex h-full flex-col p-7">
-                <IconBadge icon={p.icon} size="lg" tone="dark" />
+                <IconBadge icon={p.icon} size="lg" tone="dark" look="C" />
                 <p className="mt-6 text-[length:calc(36px*var(--fd-heading-scale))] font-semibold tracking-[-0.02em]">{p.big}</p>
                 <p className="mt-1 font-semibold">{p.t}</p>
                 <p className="mt-1.5 text-[length:calc(14px*var(--fd-body-scale))] leading-relaxed text-white/65">{p.d}</p>

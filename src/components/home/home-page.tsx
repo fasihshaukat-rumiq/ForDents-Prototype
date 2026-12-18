@@ -7,6 +7,7 @@ import { IS_SINGLE, SINGLE_HIDDEN_SECTIONS, SINGLE_ONLY_SECTIONS } from "@/lib/s
 import { useSectionPlan } from "@/components/devtools/tweaks-provider";
 import { AppleFooter, LocalNav, Tiles } from "@/components/variants/variant-d";
 import { SkipLink } from "@/components/site/shared";
+import { USE_CUSTOM_ICONS } from "@/components/site/icons";
 import { SectionPair, ViewportOnly } from "./section-pair";
 import { HomeStateProvider } from "./shared/home-state";
 import { JourneySection } from "./desktop/journey";
@@ -102,6 +103,7 @@ export function HomePage() {
     <HomeStateProvider>
     <div
       id="top"
+      data-fd-icons={USE_CUSTOM_ICONS ? "custom" : "lucide"}
       className="bg-surface text-ink antialiased"
       style={{ fontFamily: APP_BODY, ["--fd-font-heading" as string]: APP_HEADING }}
     >

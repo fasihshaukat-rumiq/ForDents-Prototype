@@ -1,0 +1,36 @@
+/* Draw-on for C (feature) emblems only, as approved in the icons lab: every drawn element has pathLength=1, so one dash rule
+   draws any shape. The arch first (700ms), the navy line at +120ms, fine detail at +220ms, the gold detail last (+360ms),
+   on the site's ease. It plays once, when the emblem first scrolls into view.
+
+   End state: the dash pattern lives only inside the keyframes and the fill mode is "backwards", so once the animation ends no
+   dasharray or dashoffset is left on any element (no seam where a circle starts).
+   Before it plays ("wait") the lines are hidden with the same dash offset, so nothing flashes in drawn and then redraws.
+   Reduced motion (the OS setting or the site's own switch): no animation, the emblem is simply there. */
+
+.emblem {
+  display: inline-grid;
+  flex-shrink: 0;
+}
+
+@keyframes draw {
+  from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-fd-reduced])) .wait [data-layer="frame"],
+  :global(html:not([data-fd-reduced])) .wait [data-layer] > * {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  :global(html:not([data-fd-reduced])) .play [data-layer="frame"],
+  :global(html:not([data-fd-reduced])) .play [data-layer="base"] > *,
+  :global(html:not([data-fd-reduced])) .play [data-layer="detail"] > *,
+  :global(html:not([data-fd-reduced])) .play [data-layer="accent"] > * {
+    animation: draw 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  :global(html:not([data-fd-reduced])) .play [data-layer="frame"] { animation-duration: 700ms; }
+  :global(html:not([data-fd-reduced])) .play [data-layer="base"] > * { animation-delay: 120ms; }
+  :global(html:not([data-fd-reduced])) .play [data-layer="detail"] > * { animation-delay: 220ms; }
+  :global(html:not([data-fd-reduced])) .play [data-layer="accent"] > * { animation-delay: 360ms; animation-duration: 480ms; }
+}

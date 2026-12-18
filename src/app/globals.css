@@ -525,6 +525,11 @@ html[data-fd-single] .lucide { stroke-width: 1.5; }
 }
 /* One stroke width for every lucide icon on the site (Dev Tools keeps its own). */
 svg.lucide:not(.fd-devtools svg) { stroke-width: 1.5; }
+/* Custom icon set on (USE_CUSTOM_ICONS, data-fd-icons on the homepage root): lucide stays for UI controls (arrows, chevrons,
+   close, plus, check) with the icon system's size-based stroke, in lucide's 24-unit space: 2 at 16px and below, 1.75 at
+   17-20px, 1.5 from 24px. The drawn line then stays about 1.33-1.5px at every size. The hero's bold tick keeps its own. */
+[data-fd-icons="custom"] svg.lucide:not(.fd-devtools svg):not(.fd-tick-bold):is(.size-3, .size-3\.5, .size-4) { stroke-width: 2; }
+[data-fd-icons="custom"] svg.lucide:not(.fd-devtools svg):not(.fd-tick-bold):is(.size-\[18px\], .size-5) { stroke-width: 1.75; }
 
 /* ---------- How we work marquee ---------- */
 /* Band: warm gold-cream mixed from the theme (gold into the page cream), flat. */

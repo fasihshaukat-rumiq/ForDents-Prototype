@@ -12,11 +12,18 @@ import { cn } from "@/lib/utils";
 
 /*
   Single-mode footer (desktop + phone). The earlier AppleFooter / PhoneFooter stay for full mode.
-  Same container as the final CTA card above (max 1024px, 20px sides) so every edge lines up.
+  Edges: see FOOTER_EDGES (phone 20px sides; md and up the header's content edges).
   Order: checklist band, main grid (brand + showroom | 5 link columns), social row, disclaimers, bottom bar, tagline.
 */
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+/*
+  Side edges. Phone: 20px, max 1280px (unchanged). md and up: full width with the header's content edges, built from the
+  header's own parts (site-header.tsx): outer gap md:px-[30px] + the glass card's 1px border + inner pad md:px-6 = 55px. So the
+  footer logo and "Privacy policy" start under the header logo, and the checklist and copyright end under "Book a call".
+*/
+const FOOTER_EDGES = "mx-auto max-w-[1280px] px-5 md:max-w-none md:px-[calc(30px+1px+--spacing(6))]";
 // Small "BY DENTS, FOR DENTS" label above the legal links: hidden (boss feedback 2026-12-17). Kept in code.
 const SHOW_FOOTER_LABEL = false;
 
@@ -181,8 +188,9 @@ function ShowroomCard() {
 function LinkColumns() {
   return (
     <>
-      {/* Desktop: five columns. */}
-      <div className="hidden gap-x-4 md:grid md:grid-cols-5">
+      {/* Tablet (768-1023): the five columns need ~800px, more than the content width, so they sit in a 3 + 2 grid.
+          lg and up: one row, first column on the left edge and last on the right edge, equal gaps between them. */}
+      <div className="hidden gap-x-8 gap-y-10 md:grid md:grid-cols-3 lg:flex lg:justify-between">
         {FOOTER_COLS.map((c) => (
           <div key={c.t}>
             <p className="text-[length:calc(14px*var(--fd-body-scale))] font-semibold text-ink">{c.t}</p>
@@ -264,49 +272,157 @@ function FooterWordsLoop({ target }: { target: React.RefObject<HTMLElement | nul
   );
 }
 
+/** Canvas metrics of an element's text (upper case, as rendered), measured with its own font at 1000px: canvas rounds
+ * letter bounds to whole pixels, so a large reference keeps the error under 0.1px once scaled to the real size. All
+ * values are shares of the font size. `above` / `under`: from a leading-[0.88] line box's top to the capitals' top, and
+ * from their bottom to the box bottom. `inkLeft`: from the text origin to the first letter's ink. `inkWidth`: first
+ * letter's ink to last letter's ink, with no letter spacing. `advance`: the advance width with no letter spacing. */
+const METRIC_REF = 1000;
+function textMetrics(el: HTMLElement) {
+  const cs = getComputedStyle(el);
+  const ctx = document.createElement("canvas").getContext("2d");
+  const text = (el.textContent ?? "").toUpperCase();
+  if (!ctx) return null;
+  ctx.font = `${cs.fontWeight} ${METRIC_REF}px ${cs.fontFamily}`;
+  ctx.fontKerning = "normal";
+  const m = ctx.measureText(text);
+  const a = m.fontBoundingBoxAscent;
+  const d = m.fontBoundingBoxDescent;
+  const lineH = 0.88 * METRIC_REF;
+  const baseline = (lineH - (a + d)) / 2 + a;
+  return {
+    chars: text.length,
+    above: Math.max(0, baseline - m.actualBoundingBoxAscent) / METRIC_REF,
+    under: Math.max(0, lineH - baseline - m.actualBoundingBoxDescent) / METRIC_REF,
+    inkLeft: -m.actualBoundingBoxLeft / METRIC_REF,
+    inkWidth: (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / METRIC_REF,
+    advance: m.width / METRIC_REF,
+    tightest: tightestSpacing(ctx, text),
+  };
+}
+
+// Smallest visible gap allowed between neighbouring letters, as a share of the font size, so they never touch.
+const MIN_LETTER_GAP = 0.02;
+
+/** The most negative letter spacing (share of the font size) at which no two neighbouring letters of `text` come closer
+ * than MIN_LETTER_GAP. Each letter's ink is placed at its kerned position; letter spacing moves letter i by i x spacing,
+ * so a pair k positions apart (2 across a space) closes by k x spacing. `ctx` already has the font at METRIC_REF. */
+function tightestSpacing(ctx: CanvasRenderingContext2D, text: string) {
+  const glyphs = [...text]
+    .map((ch, i) => {
+      const x = ctx.measureText(text.slice(0, i + 1)).width - ctx.measureText(ch).width;
+      const m = ctx.measureText(ch);
+      return { ch, i, left: x - m.actualBoundingBoxLeft, right: x + m.actualBoundingBoxRight };
+    })
+    .filter((g) => g.ch.trim());
+  let floor = -Infinity;
+  for (let k = 1; k < glyphs.length; k++) {
+    const a = glyphs[k - 1];
+    const b = glyphs[k];
+    const gap = (b.left - a.right) / METRIC_REF;
+    floor = Math.max(floor, (MIN_LETTER_GAP - gap) / (b.i - a.i));
+  }
+  return Number.isFinite(floor) ? floor : 0;
+}
+
+type WordsFit = { size: number; lift: number | null; lines: { spacing: number; shift: number }[] | null };
+
 /**
  * Decoration behind the footer content: two huge, very faint lines, "BY DENTS" and "FOR DENTS". While the footer
- * scrolls into view, line 1 slides in from the right and line 2 from the left (opposite directions). When the page
- * reaches the end they land fully readable: both start on the content's left edge and "FOR DENTS" fills the content
- * width exactly (the font size is fitted to it). Absolute, so it adds no height; aria-hidden. Reduced motion: end state.
+ * scrolls into view, line 1 slides in from the right and line 2 from the left (opposite directions), landing at rest when
+ * the page reaches the end. Phone: "FOR DENTS" fills the content width, behind the legal links. md and up: the pair fills
+ * the whole footer between its content edges (top/bottom padding and side edges), behind all content, and each line's
+ * letter spacing is set so its ink runs exactly from the left content edge to the right one. Absolute, so it adds no
+ * height; aria-hidden. Reduced motion: end state.
  */
 function FooterWords({ target }: { target: React.RefObject<HTMLElement | null> }) {
   const reduced = useFxReduced();
   const box = React.useRef<HTMLDivElement>(null);
+  const firstLine = React.useRef<HTMLParagraphElement>(null);
   const longLine = React.useRef<HTMLParagraphElement>(null);
-  const [size, setSize] = React.useState<number | null>(null);
+  const [fit, setFit] = React.useState<WordsFit | null>(null);
   const { scrollYProgress } = useScroll({ target, offset: ["start end", "end end"] });
   const right = useTransform(scrollYProgress, [0, 1], ["30%", "0%"]); // line 1 comes from the right
   const left = useTransform(scrollYProgress, [0, 1], ["-30%", "0%"]); // line 2 comes from the left
 
-  // Fit "FOR DENTS" to the content width: measure it at the current size and scale.
+  // Everything is read from the DOM and the font inside, so the deps stay [] (constant size and order).
   React.useLayoutEffect(() => {
     const el = box.current;
-    const ln = longLine.current;
-    if (!el || !ln) return;
-    const fit = () => {
-      const cur = parseFloat(getComputedStyle(ln).fontSize) || 100;
-      const w = ln.scrollWidth;
+    const l1 = firstLine.current;
+    const l2 = longLine.current;
+    if (!el || !l1 || !l2) return;
+    const footerEl = el.closest("footer");
+    const run = () => {
+      const m1 = textMetrics(l1);
+      const m2 = textMetrics(l2);
+      if (!m1 || !m2) return;
       const cs = getComputedStyle(el);
       const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (w > 0) setSize(Math.floor(((cur * inner) / w) * 1000) / 1000);
+      const content = footerEl?.querySelector<HTMLElement>("[data-footer-content]");
+      const last = footerEl?.querySelector<HTMLElement>("[data-footer-divider]");
+      const md = window.matchMedia("(min-width: 768px)").matches;
+      if (!md || !footerEl || !content || !last) {
+        // Phone (unchanged, same measurement as before): "FOR DENTS" at the class tracking fills the content width.
+        // Clear any desktop spacing first so the ruler reads the phone tracking.
+        for (const l of [l1, l2]) {
+          l.style.letterSpacing = "";
+          l.style.marginLeft = "";
+        }
+        const cur = parseFloat(getComputedStyle(l2).fontSize) || 100;
+        const w = l2.scrollWidth;
+        if (w > 0) setFit({ size: Math.floor(((cur * inner) / w) * 1000) / 1000, lift: null, lines: null });
+        return;
+      }
+      // md and up: the pair fills the whole footer behind all its content. Height: line 1's letter tops sit on the
+      // footer's top content edge and line 2's letter bottoms on its bottom content edge, i.e. inset by the footer's
+      // own top padding (content container) and bottom padding (legal block), the same inset logic as the sides.
+      const insetTop = parseFloat(getComputedStyle(content).paddingTop) || 0;
+      const insetBottom = parseFloat(getComputedStyle(last).paddingBottom) || 0;
+      const band = footerEl.getBoundingClientRect().height - insetTop - insetBottom;
+      const letters = 1.76 - m1.above - m2.under; // letters' top (line 1) to bottom (line 2), per px of font size
+      let size = band / letters;
+      // Width: each line must still reach exactly edge to edge. From lg up the letters may close in to the tightest
+      // spacing that keeps a visible gap between neighbours (negative spacing), so wide screens fill the full height
+      // and narrower ones shrink only as much as that floor needs. Tablet (md to lg) keeps 0 spacing as its floor.
+      const lg = window.matchMedia("(min-width: 1024px)").matches;
+      for (const m of [m1, m2]) {
+        const floor = lg ? Math.min(0, m.tightest) : 0;
+        size = Math.min(size, inner / (m.inkWidth + floor * (m.chars - 1)));
+      }
+      size = Math.floor(size * 1000) / 1000;
+      // Letter spacing per line so its ink runs exactly from the left content edge to the right one: n letters have
+      // n - 1 gaps that widen the ink (the trailing spacing after the last letter does not). Shift by the first
+      // letter's side bearing so the ink, not the text origin, starts on the edge.
+      const lines = [m1, m2].map((m) => ({ spacing: (inner - m.inkWidth * size) / (m.chars - 1), shift: -m.inkLeft * size }));
+      // When width limits the size, the spare height is split evenly above and below.
+      const spare = Math.max(0, band - letters * size);
+      const lift = insetBottom + spare / 2 - m2.under * size;
+      setFit({ size, lift, lines });
     };
-    fit();
-    const ro = new ResizeObserver(fit);
+    run();
+    const ro = new ResizeObserver(run);
     ro.observe(el);
-    document.fonts?.ready.then(fit);
+    // Watch the footer too (its height moves the divider). Found from the box, not via `target`: this layout effect runs
+    // before the parent's ref is attached, so target.current is still null here on first mount.
+    if (footerEl) ro.observe(footerEl);
+    document.fonts?.ready.then(run);
     return () => ro.disconnect();
   }, []);
 
   const line = "w-max select-none whitespace-nowrap font-semibold uppercase leading-[0.88] tracking-[-0.04em] text-white/[0.06]";
+  const lineStyle = (i: number) => ({
+    fontSize: fit?.size ?? 100,
+    ...(fit?.lines ? { letterSpacing: fit.lines[i].spacing, marginLeft: fit.lines[i].shift } : {}),
+  });
   return (
-    // Phone: bottom-12, behind the legal links and copyright (ends level with the copyright). Desktop: anchored to the footer bottom.
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-12 z-0 md:bottom-0">
-      <div ref={box} className="mx-auto max-w-[1280px] px-5 md:px-6" style={{ opacity: size ? 1 : 0 }}>
-        <motion.p className={line} style={{ x: reduced ? 0 : right, fontSize: size ?? 100 }}>
+    // Phone: bottom-12, behind the legal links and copyright (ends level with the copyright). md and up: lifted so the
+    // letters end on the footer's bottom content edge (measured in run).
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-12 z-0" style={fit?.lift != null ? { bottom: fit.lift } : undefined}>
+      <div ref={box} className={FOOTER_EDGES} style={{ opacity: fit ? 1 : 0 }}>
+        <motion.p ref={firstLine} className={line} style={{ x: reduced ? 0 : right, ...lineStyle(0) }}>
           By Dents
         </motion.p>
-        <motion.p ref={longLine} className={line} style={{ x: reduced ? 0 : left, fontSize: size ?? 100 }}>
+        <motion.p ref={longLine} className={line} style={{ x: reduced ? 0 : left, ...lineStyle(1) }}>
           For Dents
         </motion.p>
       </div>
@@ -422,7 +538,6 @@ export function SingleFooter() {
         ["--color-brand" as string]: "#ffffff",
       }}
     >
-      {/* Same container as the header (max 1280px, 24px sides). */}
       {/* Soft join: 120px above the footer's top edge, clear at the top and night at the bottom, so the light section above
           melts into the dark footer. Absolute and pointer-free, so it adds no height. */}
       {FX_FOOTER_BLEND && (
@@ -437,7 +552,7 @@ export function SingleFooter() {
         />
       )}
       {FX_FOOTER_WORDS && <FooterWords target={ref} />}
-      <div className="relative z-10 mx-auto max-w-[1280px] px-5 pt-12 md:px-6">
+      <div data-footer-content className={cn("relative z-10 pt-12", FOOTER_EDGES)}>
         <div className="flex flex-col gap-12">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <BrandBlock />
@@ -448,14 +563,17 @@ export function SingleFooter() {
 
           <Socials className="flex md:hidden" />
 
-          <div className="border-t border-line pb-12 pt-9">
+          <div data-footer-divider className="border-t border-line pb-12 pt-9">
             {FX_FOOTER_SIGNATURE ? (
               <FooterSignature />
             ) : (
               SHOW_FOOTER_LABEL && <p className="text-[length:calc(14px*var(--fd-body-scale))] font-semibold uppercase leading-none tracking-[0.08em] text-ink">By Dents, For Dents</p>
             )}
-            {/* Legal links and copyright face each other on one row (stacked on phones). */}
-            <div className={cn((FX_FOOTER_SIGNATURE || SHOW_FOOTER_LABEL) && "mt-4", "flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between")}>
+            {/* Legal links and copyright face each other on one row from xl (1280) up; together they need ~1035px, more than
+                the content width below that, so up to 1279 they stack: links on one line, copyright on one line under them.
+                Stacked from md: no box gap, because the links' 44px tap rows already leave ~16px between the link text and
+                the copyright text. Phones keep gap-4 as before. */}
+            <div className={cn((FX_FOOTER_SIGNATURE || SHOW_FOOTER_LABEL) && "mt-4", "flex flex-col gap-4 md:gap-0 xl:flex-row xl:items-center xl:justify-between xl:gap-4")}>
               <ul className="flex flex-wrap gap-x-6 gap-y-0.5 text-[length:calc(15px*var(--fd-body-scale))] text-ink">
                 {["Privacy policy", "Terms of use", "Accessibility statement", "Cookie choices"].map((l) => (
                   <li key={l}>

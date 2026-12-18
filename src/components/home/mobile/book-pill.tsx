@@ -3,7 +3,8 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { usePlan } from "@/components/plan/plan-provider";
-import { SERVICE_ICONS, ICON_STROKE } from "@/components/site/icons";
+import { SERVICE_ICONS, ICON_STROKE, USE_CUSTOM_ICONS } from "@/components/site/icons";
+import { DARK_ICON_VARS } from "@/components/site/brand-icons/brand-icon";
 import { navClick } from "../shared/scroll-nav";
 
 
@@ -90,7 +91,7 @@ export function PhoneBookPill() {
       // Inline, so the fade wins over the global brand-button transition in globals.css (which leaves opacity out).
       style={{ transition: `opacity 200ms ${PILL_EASE}, transform 200ms ${PILL_EASE}, background-color 200ms` }}
     >
-      <Cal aria-hidden className="size-[18px]" strokeWidth={ICON_STROKE} />
+      <Cal aria-hidden className={USE_CUSTOM_ICONS ? "size-5" : "size-[18px]"} strokeWidth={ICON_STROKE} style={DARK_ICON_VARS} />
       Book a visit
     </a>
   );

@@ -16,7 +16,7 @@ import { useBookingState } from "./home-state";
 export const VISIT_TYPES = [
   { id: "showroom", icon: SERVICE_ICONS.showroom, t: "Showroom visit", d: "Orlando · 60 min" },
   { id: "call", icon: SERVICE_ICONS.call, t: "Planning call", d: "Video · 30 min" },
-  { id: "demo", icon: SERVICE_ICONS.software, t: "Digital demo", d: "Scanner and mill · 45 min" },
+  { id: "demo", icon: SERVICE_ICONS.demo, t: "Digital demo", d: "Scanner and mill · 45 min" },
 ];
 export const SLOTS = ["9:00 AM", "10:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"];
 

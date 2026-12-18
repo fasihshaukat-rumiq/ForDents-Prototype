@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { CHECKLIST, FAQS } from "@/lib/data";
 import { Sample } from "@/components/site/shared";
+import { USE_CUSTOM_ICONS } from "@/components/site/icons";
 import { ToothMark } from "@/components/motion/dental-motion";
 import { Accordion, PhoneHead } from "./ui";
 
@@ -14,7 +15,7 @@ export function PhoneFaq() {
 
       <div data-fd-reveal className="fd-card shadow-card mt-6 rounded-card border border-line bg-surface p-5">
         <span className="grid size-11 place-items-center rounded-full bg-brand text-white">
-          <ToothMark className="size-5" />
+          <ToothMark className={USE_CUSTOM_ICONS ? "size-10" : "size-5"} />
         </span>
         <p className="mt-4 text-xl font-semibold tracking-tight">{CHECKLIST.title}</p>
         <p className="mt-2 text-[length:calc(15px*var(--fd-body-scale))] leading-relaxed text-ink-2">{CHECKLIST.desc}</p>

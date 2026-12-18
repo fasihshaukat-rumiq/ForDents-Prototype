@@ -8,7 +8,8 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform, type Mo
 import { FX_JOURNEY_LINE, useFxReduced, useIsPhone } from "@/components/motion/fx";
 import { cn } from "@/lib/utils";
 import { MEDIA, type Media } from "@/lib/media";
-import { IconBadge, SERVICE_ICONS } from "@/components/site/icons";
+import { IconBadge, SERVICE_ICONS, USE_CUSTOM_ICONS } from "@/components/site/icons";
+import { DARK_ICON_VARS } from "@/components/site/brand-icons/brand-icon";
 import { Sample } from "@/components/site/shared";
 import { usePlan } from "@/components/plan/plan-provider";
 import { useResponse } from "@/components/devtools/tweaks-provider";
@@ -807,7 +808,7 @@ function Steps({ steps, lines, tourRoot }: { steps: Step[]; lines: boolean; tour
           const panelId = `${uid}-m-${s.id}-panel`;
           const head = (
             <>
-              <IconBadge icon={s.Icon} size="md" className={cn("transition-colors duration-300 motion-reduce:transition-none", isOpen && !lines && "bg-glow text-brand")} />
+              <IconBadge icon={s.Icon} size="md" className={cn("transition-colors duration-300 motion-reduce:transition-none", isOpen && !lines && "bg-glow text-brand [--fd-icon-gold:currentColor] [--fd-icon-gold-solid:none]")} />
               <span className="min-w-0 flex-1">
                 <span className={cn("text-[length:calc(12px*var(--fd-body-scale))]", "block font-mono", isOpen && !lines ? "text-brand" : "text-ink-2")}>{String(i + 1).padStart(2, "0")}</span>
                 <span className={cn("text-[length:calc(16px*var(--fd-body-scale))]", "block font-semibold leading-snug", isOpen && !lines && "text-brand")}>{s.name}</span>
@@ -959,6 +960,9 @@ function ChoiceCards({ stages, asked, onPick }: { stages: JStage[]; asked: boole
   );
 }
 
+/** Stage tabs show a text label only (user decision, 2026-12-18). true brings the icons back; the code is kept. */
+const SHOW_TAB_ICONS = false;
+
 /** After a choice (layout "tabs"): the four choices as tabs. Phone: a 2×2 grid, so all four stay visible with no sideways scroll. */
 function StageTabs({ stages, id, onPick }: { stages: JStage[]; id: string; onPick: (id: string) => void }) {
   return (
@@ -977,7 +981,7 @@ function StageTabs({ stages, id, onPick }: { stages: JStage[]; id: string; onPic
               on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink hover:border-brand",
             )}
           >
-            <s.Icon aria-hidden className="size-4 shrink-0" />
+            {SHOW_TAB_ICONS && <s.Icon aria-hidden className={cn("shrink-0", USE_CUSTOM_ICONS ? "size-6" : "size-4")} style={on ? DARK_ICON_VARS : undefined} />}
             {s.tab}
           </button>
         );

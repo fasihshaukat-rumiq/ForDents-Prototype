@@ -1,7 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, ClipboardList, Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
+import { SERVICE_ICONS } from "@/components/site/icons";
+import { DARK_ICON_VARS } from "@/components/site/brand-icons/brand-icon";
+
+// My Practice Plan: the concept icon comes from the site registry (custom set, or lucide when USE_CUSTOM_ICONS is off).
+const ClipboardList = SERVICE_ICONS.plan;
 import { cn } from "@/lib/utils";
 import { usePlan } from "./plan-provider";
 import { flyToPlan } from "@/components/motion/dental-motion";
@@ -106,7 +111,7 @@ export function PlanButton({ dark, className }: { dark?: boolean; className?: st
         className,
       )}
     >
-      <ClipboardList className="size-4" />
+      <ClipboardList className="size-4" style={dark ? DARK_ICON_VARS : undefined} />
       <span className="hidden sm:inline">My Plan</span>
       <span
         key={plan.items.length}
@@ -132,7 +137,7 @@ export function PlanFab({ className }: { className?: string }) {
         className,
       )}
     >
-      <ClipboardList className="size-5" />
+      <ClipboardList className="size-5" style={DARK_ICON_VARS} />
       My Practice Plan
       <span
         key={plan.items.length}

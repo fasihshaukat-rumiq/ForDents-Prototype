@@ -7,6 +7,7 @@ import { DUR, EASE } from "@/lib/motion";
 import { monthlyPayment } from "@/lib/data";
 import { Sample } from "@/components/site/shared";
 import { ToothMark, useFx } from "@/components/motion/dental-motion";
+import { USE_CUSTOM_ICONS } from "@/components/site/icons";
 import { usd } from "./format";
 
 /* Shared by the desktop and phone payment calculators. All the maths is the same as before; this only adds the extra results. */
@@ -193,7 +194,7 @@ export function CrownsCard({ monthly, crownFee }: { monthly: number; crownFee: n
   return (
     <div className="flex min-h-16 items-center gap-4 rounded-xl bg-night-2 px-5 py-3 ring-1 ring-white/10">
       <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-night">
-        <ToothMark className="size-6" />
+        <ToothMark className={USE_CUSTOM_ICONS ? "size-10" : "size-6"} />
       </span>
       <div className="min-w-0">
         <p className="text-[length:calc(17px*var(--fd-body-scale))] font-semibold leading-snug">

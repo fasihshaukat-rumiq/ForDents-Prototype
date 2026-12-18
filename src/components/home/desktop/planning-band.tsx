@@ -10,7 +10,7 @@ export function PlanningBand() {
       <div className="mx-auto max-w-[1100px] px-6 max-md:px-5">
         <Reveal>
           <div className="flex flex-col gap-4 rounded-card border border-line bg-mist p-6 md:flex-row md:items-center md:gap-6">
-            <IconBadge icon={SERVICE_ICONS.call} size="lg" />
+            <IconBadge icon={SERVICE_ICONS.call} size="lg" look="B" />
             <div className="min-w-0">
               <p className="text-[length:calc(18px*var(--fd-body-scale))] font-semibold leading-snug">Not sure which pack fits?</p>
               <p className="mt-0.5 text-[length:calc(15px*var(--fd-body-scale))] leading-snug text-ink-2">Get a free 30-minute planning call with a dentist.</p>
